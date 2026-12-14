@@ -10,6 +10,7 @@ import { getEditions, longDate } from '../lib/radar';
 
 const posts = await getPosts();
 const latest = posts.slice(0, 5);
+const restoreLab = posts.find((post) => post.id === 'backup-restore-drill');
 const [today] = await getEditions();
 ---
 
@@ -26,7 +27,11 @@ const [today] = await getEditions();
 				trusted blindly, and running all of it at cloud scale. Lessons from more than two decades of running data platforms.
 			</p>
 			<div class="cta">
-				<a class="btn btn-primary" href={u('/blog/')}>Read the writing →</a>
+				{restoreLab ? (
+					<a class="btn btn-primary" href={u(`/blog/${restoreLab.id}/`)}>Try the backup restore lab →</a>
+				) : (
+					<a class="btn btn-primary" href={u('/blog/')}>Read the writing →</a>
+				)}
 				<a class="btn btn-ghost" href={u('/about/')}>About me</a>
 			</div>
 		</div>
@@ -67,6 +72,18 @@ const [today] = await getEditions();
 						<p>{t.blurb}</p>
 					</a>
 				))}
+			</div>
+		</section>
+
+		<section class="section">
+			<div class="section-head">
+				<h2>Tools & resources</h2>
+				<a href={u('/tools/')}>All tools →</a>
+			</div>
+			<div class="card-grid">
+				<a class="link-card" href={u('/tools/ai-sql-risk/')}><span class="label">Tool</span><h2>AI SQL recommendation risk checker</h2><p>Ten questions before an AI-suggested index, rewrite or parameter change reaches production.</p></a>
+				<a class="link-card" href={u('/tools/anomaly-baseline/')}><span class="label">Tool</span><h2>Telemetry anomaly baseline calculator</h2><p>Robust, seasonal thresholds for database metrics, and which points would have paged you.</p></a>
+				<a class="link-card" href={u('/resources/readiness-checklist/')}><span class="label">Checklist</span><h2>AI in DB ops readiness</h2><p>Thirty checks before an agent or model is allowed to act on a production database.</p></a>
 			</div>
 		</section>
 

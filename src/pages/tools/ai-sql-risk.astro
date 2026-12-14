@@ -1,0 +1,184 @@
+---
+import { u } from '../../lib/url';
+import Base from '../../layouts/Base.astro';
+
+type Opt = { v: string; label: string; risk: number; fix?: string };
+type Q = { id: string; text: string; opts: Opt[] };
+
+// risk: points added (0 = safest). `fix` is shown when the chosen option carries risk.
+const questions: Q[] = [
+	{
+		id: 'type', text: 'What kind of change is it?',
+		opts: [
+			{ v: 'idx-add', label: 'Add an index', risk: 8, fix: 'Measure DML overhead and storage for the new index on a write-heavy replay, not only the read query it speeds up.' },
+			{ v: 'rewrite', label: 'Rewrite a query', risk: 10 },
+			{ v: 'hint', label: 'Hint / plan pin / outline', risk: 12, fix: 'Plan pins outlive the data they were tuned for. Record an expiry or review date and the baseline you pinned against.' },
+			{ v: 'stats', label: 'Statistics change', risk: 14, fix: 'Statistics changes can flip plans for many statements at once. Capture plan hashes for the top SQL before and after.' },
+			{ v: 'idx-drop', label: 'Drop or modify an index', risk: 20, fix: 'Make the index invisible (or equivalent) first and watch for regressions before dropping it.' },
+			{ v: 'param', label: 'Instance or optimizer parameter', risk: 24, fix: 'Parameter changes affect every statement. Test with a representative workload replay, not a single query.' },
+			{ v: 'schema', label: 'Schema change', risk: 22, fix: 'Check online DDL behaviour, locking and replication lag for this engine and version before scheduling.' },
+		],
+	},
+	{
+		id: 'scope', text: 'How much does it affect?',
+		opts: [
+			{ v: 'one', label: 'One statement', risk: 0 },
+			{ v: 'table', label: 'Everything touching one table', risk: 6 },
+			{ v: 'all', label: 'Whole database / instance', risk: 14, fix: 'Wide blast radius: canary on one database or shard before fleet rollout.' },
+		],
+	},
+	{
+		id: 'context', text: 'What did the model actually see?',
+		opts: [
+			{ v: 'plan', label: 'Real plan, stats and DDL', risk: 0 },
+			{ v: 'ddl', label: 'DDL and query only', risk: 7, fix: 'Without statistics and the actual plan the model is guessing at cardinalities. Re-run the advice with real execution plans attached.' },
+			{ v: 'query', label: 'Just the query text', risk: 14, fix: 'The model never saw your schema: verify every object, column and index it names actually exists.' },
+		],
+	},
+	{
+		id: 'verified', text: 'Have you verified the objects and syntax it references?',
+		opts: [
+			{ v: 'yes', label: 'Yes, parsed and checked', risk: 0 },
+			{ v: 'no', label: 'Not yet', risk: 10, fix: 'Parse the statement against the target version and confirm every referenced object exists. LLMs invent columns, hints and parameters.' },
+		],
+	},
+	{
+		id: 'equiv', text: 'For rewrites: is result equivalence proven?',
+		opts: [
+			{ v: 'na', label: 'Not a rewrite', risk: 0 },
+			{ v: 'proven', label: 'Compared results on real data incl. NULLs and edge cases', risk: 0 },
+			{ v: 'eyeball', label: 'Looked right', risk: 16, fix: 'Diff the result sets of old and new SQL on production-like data, including NULLs, duplicates and empty inputs. Faster but wrong is worse than slow.' },
+		],
+	},
+	{
+		id: 'test', text: 'Where has it been tested?',
+		opts: [
+			{ v: 'prodlike', label: 'Prod-like data volume and concurrency', risk: 0 },
+			{ v: 'small', label: 'Dev / small data only', risk: 12, fix: 'Plans differ at production cardinalities. Test against a clone or branch with production-sized data.' },
+			{ v: 'none', label: 'Not tested', risk: 20, fix: 'No test evidence at all. Run it in a cloned or branched environment first.' },
+		],
+	},
+	{
+		id: 'measure', text: 'Do you have a before/after measurement?',
+		opts: [
+			{ v: 'yes', label: 'Yes: elapsed, buffer gets / IO, plan hash', risk: 0 },
+			{ v: 'partial', label: 'Timing only', risk: 5, fix: 'Timing alone is noisy (cache warmth, concurrency). Compare logical reads and plan shape too.' },
+			{ v: 'no', label: 'No', risk: 12, fix: 'Capture a baseline first so you can prove the change helped and detect regressions.' },
+		],
+	},
+	{
+		id: 'rollback', text: 'How fast can you undo it?',
+		opts: [
+			{ v: 'instant', label: 'Instantly, scripted and tested', risk: 0 },
+			{ v: 'scripted', label: 'Scripted but untested', risk: 6, fix: 'Test the rollback script in the same environment you tested the change.' },
+			{ v: 'slow', label: 'Slow or no rollback', risk: 18, fix: 'Write and test a rollback before applying. For irreversible changes, require a second reviewer.' },
+		],
+	},
+	{
+		id: 'rollout', text: 'How will it roll out?',
+		opts: [
+			{ v: 'canary', label: 'Canary, then widen', risk: 0 },
+			{ v: 'window', label: 'Maintenance window, all at once', risk: 5 },
+			{ v: 'now', label: 'Immediately, everywhere', risk: 14, fix: 'Stage the rollout: one database, watch key metrics for a full business cycle, then widen.' },
+		],
+	},
+	{
+		id: 'review', text: 'Has a human who knows this system reviewed it?',
+		opts: [
+			{ v: 'yes', label: 'Yes', risk: 0 },
+			{ v: 'no', label: 'No', risk: 10, fix: 'Get a review from someone who owns this workload. The model has no memory of last quarter\'s incident.' },
+		],
+	},
+];
+const max = questions.reduce((s, q) => s + Math.max(...q.opts.map((o) => o.risk)), 0);
+---
+
+<Base title="AI SQL recommendation risk checker" description="Rate the risk of applying an AI-generated SQL, index, statistics or parameter recommendation and get the checks still missing before production.">
+	<div class="wrap">
+		<header class="page-head">
+			<span class="label"><a href={u('/tools/')}>Tools</a> / Risk checker</span>
+			<h1>AI SQL recommendation risk checker</h1>
+			<p>An assistant suggested an index, a rewrite or a parameter change. Before you apply it, answer the questions below. You'll get a risk rating and a list of the checks still missing.</p>
+		</header>
+
+		<form class="tool" id="risk-form" data-max={max}>
+			<fieldset>
+				<legend>The recommendation</legend>
+				{questions.map((q) => (
+					<div class="q">
+						<span>{q.text}</span>
+						<div class="opts">
+							{q.opts.map((o, i) => (
+								<label>
+									<input type="radio" name={q.id} value={o.v} data-risk={o.risk} data-fix={o.fix ?? ''} checked={i === 0} />
+									{o.label}
+								</label>
+							))}
+						</div>
+					</div>
+				))}
+			</fieldset>
+		</form>
+
+		<section class="result tool" aria-live="polite">
+			<span class="label">Assessment</span>
+			<div class="verdict" id="verdict">Low risk</div>
+			<div class="risk-meter"><div id="meter"></div></div>
+			<p id="summary"></p>
+			<h3 style="margin:16px 0 4px;font-size:1rem">Before you apply it</h3>
+			<ul id="fixes"></ul>
+		</section>
+
+		<div class="prose">
+			<h2>How the score works</h2>
+			<p>
+				Each answer adds points for risk. The score is the share of the maximum possible risk. Three things weigh most:
+				how wide the change reaches (a parameter affects every statement, a hint affects one), whether there is real test
+				evidence at production scale, and whether you can undo it quickly. The weights are a starting point, not a standard;
+				adjust them to your own change-management policy.
+			</p>
+			<p class="privacy-note">Runs entirely in your browser. Nothing is stored or sent.</p>
+		</div>
+	</div>
+
+	<script>
+		const form = document.getElementById('risk-form') as HTMLFormElement;
+		const max = Number(form.dataset.max);
+		const verdict = document.getElementById('verdict')!;
+		const meter = document.getElementById('meter') as HTMLDivElement;
+		const summary = document.getElementById('summary')!;
+		const fixes = document.getElementById('fixes')!;
+
+		function update() {
+			const chosen = [...form.querySelectorAll<HTMLInputElement>('input[type=radio]:checked')];
+			const score = chosen.reduce((s, i) => s + Number(i.dataset.risk), 0);
+			const pct = Math.round((score / max) * 100);
+			// Missing test evidence, unproven rewrite semantics or no rollback are each serious on their own.
+			const hard = chosen.filter((i) => ['none', 'eyeball', 'slow'].includes(i.value)).length;
+			let level: [string, string, string];
+			if (pct >= 55 || hard >= 2) level = ['Do not apply yet', '#c2410c', 'Too many unknowns for a production change. Close the gaps below first.'];
+			else if (pct >= 35 || hard === 1) level = ['High risk', '#d97706', 'Apply only after the checks below, with a tested rollback and a staged rollout.'];
+			else if (pct >= 18) level = ['Moderate risk', '#ca8a04', 'Reasonable to proceed in a controlled way once the remaining checks are done.'];
+			else level = ['Low risk', '#0b7a6b', 'Evidence and safeguards look solid. Proceed with normal change control.'];
+			verdict.textContent = `${level[0]} · ${pct}/100`;
+			verdict.style.color = level[1];
+			meter.style.width = Math.max(4, pct) + '%';
+			meter.style.background = level[1];
+			summary.textContent = level[2];
+			const items = chosen.filter((i) => i.dataset.fix && Number(i.dataset.risk) > 0).sort((a, b) => Number(b.dataset.risk) - Number(a.dataset.risk));
+			fixes.innerHTML = '';
+			if (items.length === 0) {
+				const li = document.createElement('li');
+				li.textContent = 'No gaps flagged. Keep the before/after evidence with the change record.';
+				fixes.append(li);
+			}
+			for (const i of items) {
+				const li = document.createElement('li');
+				li.textContent = i.dataset.fix!;
+				fixes.append(li);
+			}
+		}
+		form.addEventListener('change', update);
+		update();
+	</script>
+</Base>

@@ -1,0 +1,38 @@
+---
+import { u } from '../../lib/url';
+import Base from '../../layouts/Base.astro';
+
+const tools = [
+	{
+		href: '/tools/ai-sql-risk/',
+		tag: 'Checklist tool',
+		title: 'AI SQL recommendation risk checker',
+		blurb: 'An LLM suggested an index, a rewrite or a parameter change. Answer ten questions and get a risk rating plus the checks still missing before it goes near production.',
+	},
+	{
+		href: '/tools/anomaly-baseline/',
+		tag: 'Calculator',
+		title: 'Telemetry anomaly baseline calculator',
+		blurb: 'Paste a metric series (AAS, latency, redo rate, CPU). Get a robust baseline using median and MAD, optional seasonality, suggested alert thresholds and the points that would have fired.',
+	},
+];
+---
+
+<Base title="Tools" description="Free, in-browser tools for DBAs and platform engineers working with AI: an AI SQL recommendation risk checker and a telemetry anomaly baseline calculator.">
+	<div class="wrap">
+		<header class="page-head">
+			<span class="label">Tools</span>
+			<h1>Practical tools</h1>
+			<p>Small, free utilities for engineers bringing AI into database operations. Everything runs in your browser; nothing you enter is sent anywhere.</p>
+		</header>
+		<div class="card-grid">
+			{tools.map((t) => (
+				<a class="link-card" href={u(t.href)}>
+					<span class="label">{t.tag}</span>
+					<h2>{t.title}</h2>
+					<p>{t.blurb}</p>
+				</a>
+			))}
+		</div>
+	</div>
+</Base>

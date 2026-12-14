@@ -1,0 +1,73 @@
+---
+import { u } from '../../lib/url';
+import Base from '../../layouts/Base.astro';
+
+type Tool = { name: string; url: string; what: string };
+const groups: { title: string; why: string; tools: Tool[] }[] = [
+	{
+		title: 'Telemetry: the raw material',
+		why: 'Every AI technique downstream depends on good, retained workload data.',
+		tools: [
+			{ name: 'pg_stat_statements', url: 'https://www.postgresql.org/docs/current/pgstatstatements.html', what: 'PostgreSQL extension that aggregates execution statistics per normalized statement. The first thing to enable.' },
+			{ name: 'auto_explain', url: 'https://www.postgresql.org/docs/current/auto-explain.html', what: 'Logs execution plans of slow statements automatically, so you have plans to give a model or a human.' },
+			{ name: 'MySQL Performance Schema', url: 'https://dev.mysql.com/doc/refman/8.4/en/performance-schema.html', what: 'Built-in instrumentation for statements, waits and stages in MySQL.' },
+			{ name: 'SQL Server Query Store', url: 'https://learn.microsoft.com/en-us/sql/relational-databases/performance/monitoring-performance-by-using-the-query-store', what: 'Keeps query plans and runtime statistics over time; underpins SQL Server automatic plan correction.' },
+			{ name: 'Prometheus postgres_exporter', url: 'https://github.com/prometheus-community/postgres_exporter', what: 'Exposes PostgreSQL metrics for Prometheus, ready for baselining and alerting.' },
+			{ name: 'Percona Monitoring and Management', url: 'https://www.percona.com/software/database-tools/percona-monitoring-and-management', what: 'Open-source monitoring and query analytics for MySQL, PostgreSQL and MongoDB.' },
+		],
+	},
+	{
+		title: 'Tuning and index advice',
+		why: 'Classic advisors give you a deterministic second opinion to check LLM suggestions against.',
+		tools: [
+			{ name: 'HypoPG', url: 'https://github.com/HypoPG/hypopg', what: 'Hypothetical indexes for PostgreSQL: see whether the planner would use an index without building it. Ideal for checking AI index suggestions.' },
+			{ name: 'Dexter', url: 'https://github.com/ankane/dexter', what: 'Automatic index advisor for PostgreSQL built on HypoPG.' },
+			{ name: 'pgBadger', url: 'https://github.com/darold/pgbadger', what: 'Fast PostgreSQL log analyzer producing workload reports.' },
+			{ name: 'pt-query-digest', url: 'https://docs.percona.com/percona-toolkit/pt-query-digest.html', what: 'Analyzes MySQL slow logs and ranks statements by impact.' },
+			{ name: 'Oracle SQL Plan Management', url: 'https://docs.oracle.com/en/database/oracle/oracle-database/19/tgsql/overview-of-sql-plan-management.html', what: 'Accepts only verified plans for a statement, a safety net when experimenting with recommendations.' },
+		],
+	},
+	{
+		title: 'Vector search',
+		why: 'For RAG over runbooks and incident history, or AI features inside your applications.',
+		tools: [
+			{ name: 'pgvector', url: 'https://github.com/pgvector/pgvector', what: 'Vector similarity search in PostgreSQL with HNSW and IVFFlat indexes.' },
+			{ name: 'pgvectorscale', url: 'https://github.com/timescale/pgvectorscale', what: 'Adds a disk-friendly DiskANN-style index and quantization alongside pgvector.' },
+			{ name: 'Qdrant', url: 'https://github.com/qdrant/qdrant', what: 'Open-source vector database with strong filtering.' },
+			{ name: 'Milvus', url: 'https://github.com/milvus-io/milvus', what: 'Distributed open-source vector database for large collections.' },
+		],
+	},
+	{
+		title: 'Text-to-SQL and agent connectivity',
+		why: 'Connecting models to databases safely, and measuring how well they write SQL.',
+		tools: [
+			{ name: 'MCP Toolbox for Databases', url: 'https://github.com/googleapis/genai-toolbox', what: 'Open-source MCP server for exposing curated database tools to agents, with connection pooling and auth.' },
+			{ name: 'Vanna', url: 'https://github.com/vanna-ai/vanna', what: 'Open-source RAG framework for text-to-SQL that learns from your schema, documentation and example queries.' },
+			{ name: 'BIRD benchmark', url: 'https://bird-bench.github.io/', what: 'Text-to-SQL benchmark on large, messy real-world databases. Useful for model comparisons.' },
+			{ name: 'Spider 2.0', url: 'https://spider2-sql.github.io/', what: 'Benchmark of enterprise text-to-SQL workflows across real cloud warehouses.' },
+		],
+	},
+];
+---
+
+<Base title="The AI-era DBA toolbox" description="A curated list of open-source and built-in tools for database telemetry, tuning, vector search, text-to-SQL and agent connectivity, grouped by the job they do.">
+	<div class="wrap narrow">
+		<header class="page-head">
+			<span class="label"><a href={u('/resources/')}>Resources</a> / Toolbox</span>
+			<h1>The AI-era DBA toolbox</h1>
+			<p>Tools grouped by the job they do. Mostly open source or built into the engine. No sponsorships; check licensing and current status before adopting anything.</p>
+		</header>
+		<div class="prose">
+			{groups.map((g) => (
+				<section>
+					<h2>{g.title}</h2>
+					<p>{g.why}</p>
+					<ul>
+						{g.tools.map((t) => <li><a href={t.url} rel="noopener">{t.name}</a>: {t.what}</li>)}
+					</ul>
+				</section>
+			))}
+			<p class="privacy-note">Missing something useful? This list is maintained by hand and grows over time.</p>
+		</div>
+	</div>
+</Base>

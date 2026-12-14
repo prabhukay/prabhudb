@@ -1,0 +1,29 @@
+---
+import { u } from '../../lib/url';
+import Base from '../../layouts/Base.astro';
+
+const items = [
+	{ href: '/resources/readiness-checklist/', tag: 'Checklist', title: 'AI in database operations: readiness checklist', blurb: '30 checks across data, guardrails, observability, change control and people, before you let an agent or model act on a production database.' },
+	{ href: '/resources/glossary/', tag: 'Reference', title: 'AI + database glossary', blurb: 'Plain definitions of the terms that come up when AI meets databases: from ASH and MAD to RAG, HNSW, MCP and text-to-SQL.' },
+	{ href: '/resources/toolbox/', tag: 'Curated list', title: 'The AI-era DBA toolbox', blurb: 'Open-source and built-in tools for telemetry, tuning, vector search, text-to-SQL and evaluation, grouped by the job they do.' },
+];
+---
+
+<Base title="Resources" description="Evergreen resources for DBAs and platform engineers adopting AI: a readiness checklist, a glossary and a curated toolbox.">
+	<div class="wrap">
+		<header class="page-head">
+			<span class="label">Resources</span>
+			<h1>Practitioner resources</h1>
+			<p>Reference material to keep open while you work. Updated as the field moves.</p>
+		</header>
+		<div class="card-grid">
+			{items.map((t) => (
+				<a class="link-card" href={u(t.href)}>
+					<span class="label">{t.tag}</span>
+					<h2>{t.title}</h2>
+					<p>{t.blurb}</p>
+				</a>
+			))}
+		</div>
+	</div>
+</Base>

@@ -1,0 +1,75 @@
+---
+import { u } from '../../lib/url';
+import Base from '../../layouts/Base.astro';
+
+const terms: [string, string][] = [
+	['Agent (AI agent)', 'A system that uses a language model to decide on and take actions through tools, such as running a diagnostic query or opening a ticket, rather than only producing text.'],
+	['Agentic DBOps', 'Database operations in which AI agents handle part of the detect, diagnose and remediate loop, usually for known failure patterns, with humans supervising and handling the rest.'],
+	['AIOps', 'Applying machine learning to IT operations data (metrics, logs, events) for anomaly detection, event correlation and automated response.'],
+	['ANN (approximate nearest neighbour)', 'Search that finds vectors close to a query vector quickly by accepting a small chance of missing the true nearest ones. The basis of practical vector search.'],
+	['ASH / AWR', 'Oracle Active Session History (sampled session activity) and Automatic Workload Repository (periodic performance snapshots). Rich telemetry for diagnosis; separately licensed on most editions.'],
+	['Average active sessions (AAS)', 'Database time divided by wall-clock time. A single number for how busy a database is, and a good input for anomaly detection.'],
+	['Baseline', 'The expected range of a metric under normal conditions, often specific to time of day or day of week, against which anomalies are judged.'],
+	['Blast radius', 'How much could be affected if an action goes wrong. A single statement has a small blast radius; an instance parameter or fleet-wide rollout has a large one.'],
+	['Cardinality estimation', 'The optimizer\'s prediction of how many rows each step of a plan will produce. Bad estimates are a leading cause of bad plans.'],
+	['Context window', 'The amount of text a language model can consider at once. Limits how much schema, plan and telemetry you can give it in one request.'],
+	['Embedding', 'A list of numbers representing the meaning of a piece of text, image or other data, such that similar items have nearby vectors.'],
+	['Escalation', 'Handing a problem from automation to a human, ideally with the evidence and hypotheses gathered so far.'],
+	['Evaluation set (eval)', 'A fixed collection of inputs with known correct outputs used to measure a model or prompt before and after changes.'],
+	['Guardrail', 'A control that limits what an AI system can do or say, such as an action allow-list, approval step, rate limit or output validator.'],
+	['Hallucination', 'Confident model output that is not grounded in reality, for example a column, hint or parameter that does not exist.'],
+	['HNSW', 'Hierarchical Navigable Small World: a graph-based ANN index used by many vector databases and pgvector. Fast and accurate, but memory-hungry and weaker with highly selective filters.'],
+	['Human in the loop', 'A design where a person approves, corrects or can veto an automated decision before or after it takes effect.'],
+	['IVF', 'Inverted file index: an ANN method that clusters vectors and searches only the nearest clusters. Often combined with quantization to save memory.'],
+	['Learned optimizer', 'A query optimizer, or component such as a cardinality estimator, that uses machine learning trained on past executions.'],
+	['MAD (median absolute deviation)', 'A robust measure of spread: the median of absolute differences from the median. Unlike standard deviation, it is barely moved by outliers.'],
+	['MCP (Model Context Protocol)', 'An open protocol for connecting AI assistants and agents to tools and data sources, including databases, through a standard server interface.'],
+	['Modified z-score', 'A robust anomaly score: 0.6745 × (x − median) / MAD. Values above about 3.5 are commonly treated as outliers.'],
+	['NL2SQL', 'Another name for text-to-SQL: translating a natural-language question into a SQL query.'],
+	['Plan regression', 'A statement becoming slower because the optimizer chose a worse execution plan, often after statistics, data volume, version or parameter changes.'],
+	['Precision and recall (for alerts)', 'Precision: share of fired alerts that were real problems. Recall: share of real problems that fired an alert. Tuning trades one against the other.'],
+	['Prompt injection', 'Text placed in data an AI system reads, such as a table row or ticket, that tries to make it follow new instructions. A real risk for agents with database access.'],
+	['Quantization', 'Storing vectors with fewer bits per value to cut memory and speed up search, at some cost in accuracy.'],
+	['RAG (retrieval-augmented generation)', 'Retrieving relevant documents or rows and giving them to a model alongside the question, so its answer is grounded in your data.'],
+	['Runbook', 'Step-by-step instructions for handling a known situation. Well-written runbooks are the raw material for safe automation.'],
+	['Schema linking', 'In text-to-SQL, matching words in the question to the right tables and columns. The step where most errors start.'],
+	['Seasonality', 'Regular repeating patterns in a metric, such as daily business hours or month-end batch, which a baseline must account for.'],
+	['Semantic layer', 'Curated business definitions (what "revenue" or "active customer" means) that sit between users or agents and raw tables.'],
+	['SQL plan baseline / plan pinning', 'Mechanisms that fix a statement to a known-good execution plan. Useful protection; needs periodic review as data changes.'],
+	['Text-to-SQL', 'Generating SQL from a natural-language question, usually with a language model plus schema context.'],
+	['Tool calling', 'A model\'s ability to request that a specific function be run with specific arguments, such as run_query(sql) or get_plan(sql_id). How agents act.'],
+	['Vector database', 'A database, or a feature of one, built to store embeddings and run similarity search over them, often combined with ordinary filters.'],
+];
+const sorted = terms.sort((a, b) => a[0].localeCompare(b[0]));
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+const letters = [...new Set(sorted.map(([t]) => t[0].toUpperCase()))];
+const definedTermSet = {
+	'@context': 'https://schema.org',
+	'@type': 'DefinedTermSet',
+	name: 'AI + database glossary',
+	hasDefinedTerm: sorted.map(([name, description]) => ({ '@type': 'DefinedTerm', name, description })),
+};
+---
+
+<Base title="AI + database glossary" description="Plain-English definitions of AI and database terms for DBAs and platform engineers: agents, AIOps, MAD, HNSW, RAG, MCP, text-to-SQL and more.">
+	<script slot="head" type="application/ld+json" set:html={JSON.stringify(definedTermSet)} />
+	<div class="wrap narrow">
+		<header class="page-head">
+			<span class="label"><a href={u('/resources/')}>Resources</a> / Glossary</span>
+			<h1>AI + database glossary</h1>
+			<p>Short, practical definitions of the terms that come up when AI meets database operations.</p>
+		</header>
+		<nav class="az" aria-label="Jump to letter">
+			{letters.map((l) => <a href={`#letter-${l}`}>{l}</a>)}
+		</nav>
+		<dl class="glossary prose">
+			{sorted.map(([t, d], i) => (
+				<>
+					{(i === 0 || sorted[i - 1][0][0].toUpperCase() !== t[0].toUpperCase()) && <span id={`letter-${t[0].toUpperCase()}`}></span>}
+					<dt id={slug(t)}>{t}</dt>
+					<dd>{d}</dd>
+				</>
+			))}
+		</dl>
+	</div>
+</Base>

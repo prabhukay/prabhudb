@@ -1,0 +1,27 @@
+---
+import { u } from '../lib/url';
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Search" description="Search posts, tools, resources and the AI + DB Radar." noindex>
+	<div class="wrap narrow">
+		<header class="page-head" data-pagefind-ignore>
+			<span class="label">Search</span>
+			<h1>Search the site</h1>
+			<p>Posts, tools, resources and every edition of the AI + DB Radar.</p>
+		</header>
+		<div id="search" class="search-wrap" data-pagefind-ignore></div>
+		<noscript><p>Search needs JavaScript. You can browse <a href={u('/blog/')}>all posts</a> or <a href={u('/tags/')}>topics</a> instead.</p></noscript>
+	</div>
+	<link rel="stylesheet" href={u('/pagefind/pagefind-ui.css')} slot="head" />
+	<script is:inline define:vars={{ bundle: u('/pagefind/') }}>
+		const s = document.createElement('script');
+		s.src = bundle + 'pagefind-ui.js';
+		s.onload = () => {
+			const q = new URLSearchParams(location.search).get('q') || '';
+			const ui = new PagefindUI({ element: '#search', bundlePath: bundle, showSubResults: true, showImages: false, resetStyles: false });
+			if (q) ui.triggerSearch(q);
+		};
+		document.head.append(s);
+	</script>
+</Base>

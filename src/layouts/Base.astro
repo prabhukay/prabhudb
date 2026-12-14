@@ -8,20 +8,37 @@ interface Props {
 	description?: string;
 	type?: 'website' | 'article';
 	canonical?: string;
+	/** Unlisted pages: reachable by URL, hidden from search engines and site search. */
+	noindex?: boolean;
 }
 
-const { title, description = SITE.description, type = 'website', canonical } = Astro.props;
+const { title, description = SITE.description, type = 'website', canonical, noindex = false } = Astro.props;
 const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} · ${SITE.tagline}`;
 const canonicalURL = canonical ?? new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL(u('/og.png'), Astro.site).href;
 const path = Astro.url.pathname;
 const nav = [
 	{ href: u('/blog/'), label: 'Writing' },
 	{ href: u('/radar/'), label: 'Radar' },
-	{ href: u('/tags/'), label: 'Topics' },
-	{ href: u('/books/'), label: 'Books' },
+	{ href: u('/tools/'), label: 'Tools' },
+	{ href: u('/resources/'), label: 'Resources' },
 	{ href: u('/about/'), label: 'About' },
 ];
 const year = new Date().getFullYear();
+const isHome = path === u('/');
+const siteLd = {
+	'@context': 'https://schema.org',
+	'@graph': [
+		{ '@type': 'WebSite', name: SITE.name, url: new URL(u('/'), Astro.site).href, description: SITE.description, inLanguage: 'en' },
+		{
+			'@type': 'Person',
+			name: SITE.author,
+			url: new URL(u('/about/'), Astro.site).href,
+			jobTitle: 'Database platform engineer',
+			sameAs: [LINKS.scholar, LINKS.linkedin, LINKS.github].filter(Boolean),
+		},
+	],
+};
 ---
 
 <!doctype html>
@@ -32,17 +49,24 @@ const year = new Date().getFullYear();
 		<title>{fullTitle}</title>
 		<meta name="description" content={description} />
 		<meta name="author" content={SITE.author} />
+		{noindex && <meta name="robots" content="noindex, nofollow" />}
 		<link rel="canonical" href={canonicalURL} />
 		<link rel="icon" type="image/svg+xml" href={u('/favicon.svg')} />
 		<link rel="alternate" type="application/rss+xml" title={SITE.name} href={new URL(u('/rss.xml'), Astro.site)} />
+		<link rel="alternate" type="application/rss+xml" title="AI + DB Radar" href={new URL(u('/radar.xml'), Astro.site)} />
 		<link rel="sitemap" href={u('/sitemap-index.xml')} />
 		<meta property="og:type" content={type} />
 		<meta property="og:site_name" content={SITE.name} />
 		<meta property="og:title" content={fullTitle} />
 		<meta property="og:description" content={description} />
 		<meta property="og:url" content={canonicalURL} />
-		<meta name="twitter:card" content="summary" />
+		<meta property="og:image" content={ogImage} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:image" content={ogImage} />
 		<meta name="generator" content={Astro.generator} />
+		{isHome && <script type="application/ld+json" set:html={JSON.stringify(siteLd)} />}
 		<slot name="head" />
 	</head>
 	<body>
@@ -57,11 +81,14 @@ const year = new Date().getFullYear();
 					{nav.map((n) => (
 						<a href={n.href} aria-current={path.startsWith(n.href) ? 'page' : undefined}>{n.label}</a>
 					))}
+					<a href={u('/search/')} class="nav-search" aria-label="Search" aria-current={path.startsWith(u('/search/')) ? 'page' : undefined}>
+						<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+					</a>
 				</nav>
 			</div>
 		</header>
 
-		<main id="main">
+		<main id="main" data-pagefind-body={noindex ? undefined : ''}>
 			<slot />
 		</main>
 
@@ -71,6 +98,8 @@ const year = new Date().getFullYear();
 					© {year} {SITE.author}. Views here are my own and do not represent my employer.
 				</p>
 				<p class="footer-links">
+					<a href={u('/tags/')}>Topics</a>
+					<a href={u('/books/')}>Books</a>
 					<a href={u('/rss.xml')}>RSS</a>
 					<a href={LINKS.scholar} rel="me">Google Scholar</a>
 					{LINKS.linkedin && <a href={LINKS.linkedin} rel="me">LinkedIn</a>}
@@ -78,5 +107,29 @@ const year = new Date().getFullYear();
 				</p>
 			</div>
 		</footer>
+
+		<script>
+			// Copy buttons on code blocks.
+			for (const pre of document.querySelectorAll('.prose pre')) {
+				const btn = document.createElement('button');
+				btn.type = 'button';
+				btn.className = 'copy-btn';
+				btn.textContent = 'Copy';
+				btn.addEventListener('click', async () => {
+					const code = pre.querySelector('code')?.innerText ?? pre.innerText;
+					try {
+						await navigator.clipboard.writeText(code);
+						btn.textContent = 'Copied';
+					} catch {
+						btn.textContent = 'Press Ctrl+C';
+					}
+					setTimeout(() => (btn.textContent = 'Copy'), 1600);
+				});
+				const wrap = document.createElement('div');
+				wrap.className = 'code-wrap';
+				pre.replaceWith(wrap);
+				wrap.append(pre, btn);
+			}
+		</script>
 	</body>
 </html>

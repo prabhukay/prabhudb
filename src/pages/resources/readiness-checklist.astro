@@ -1,0 +1,121 @@
+---
+import { u } from '../../lib/url';
+import Base from '../../layouts/Base.astro';
+
+const sections: { title: string; intro: string; items: string[] }[] = [
+	{
+		title: 'Data and context',
+		intro: 'A model or agent can only be as good as what it can see.',
+		items: [
+			'Telemetry (wait events, top SQL, resource usage) is retained long enough to establish baselines across at least one full business cycle.',
+			'Execution plans, statistics and DDL can be supplied to the model, not just query text.',
+			'Every alert or incident type you want to automate has a written runbook a human could follow.',
+			'Past incidents are recorded with cause, fix and outcome, so known failure signatures can be matched.',
+			'Sensitive data is masked or excluded from anything sent to a model, and you know where prompts and outputs are stored.',
+			'You have a clone, branch or snapshot environment with production-sized data for testing recommendations.',
+		],
+	},
+	{
+		title: 'Guardrails and permissions',
+		intro: 'Decide what the system may do before deciding how clever it is.',
+		items: [
+			'Actions are classified into tiers: read-only, reversible, and irreversible or wide-impact.',
+			'The agent runs as a dedicated least-privilege account, never a shared DBA or owner account.',
+			'Irreversible or instance-wide actions require human approval, enforced by permissions rather than prompt instructions.',
+			'There is an allow-list of actions the agent may take, not a deny-list of things it should avoid.',
+			'Rate limits and blast-radius limits exist (for example, no more than N databases changed per hour).',
+			'A kill switch can stop all automated actions immediately, and someone on call knows how to use it.',
+		],
+	},
+	{
+		title: 'Evaluation and change control',
+		intro: 'Treat model output like a change request from a new colleague.',
+		items: [
+			'Every recommendation is parsed and checked against the actual schema and engine version before use.',
+			'Query rewrites are verified for result equivalence, including NULLs, duplicates and empty inputs.',
+			'Before/after evidence (plan hash, logical reads, elapsed time) is captured for each applied change.',
+			'Every automated action has a tested rollback path.',
+			'Changes roll out in stages: one database or shard, observe, then widen.',
+			'Automated changes go through the same change record and audit trail as human ones.',
+		],
+	},
+	{
+		title: 'Observability of the automation itself',
+		intro: 'You need to be able to answer "what did the agent do, and why?" at 3 a.m.',
+		items: [
+			'Every agent decision logs its input signals, the action chosen, the reasoning and the outcome.',
+			'Escalations to humans include the evidence gathered so far, not just "something is wrong".',
+			'You track precision of automated actions: how often they fixed the problem versus needed a human.',
+			'Alerting baselines are robust to outliers and seasonality, so the agent is not reacting to noise.',
+			'There is a regular review of automated actions, with a way to retire rules that misfire.',
+			'The automation is monitored for silent failure: an agent that stops acting should alert someone.',
+		],
+	},
+	{
+		title: 'People and process',
+		intro: 'The DBA role shifts toward designing and supervising the system.',
+		items: [
+			'An owner is named for each automated workflow, responsible for its behaviour and its runbook.',
+			'The team agrees which decisions stay human, and writes that down.',
+			'On-call engineers have practised taking over from the automation mid-incident.',
+			'Model, prompt and tool versions are pinned and changed through review, like any other dependency.',
+			'Legal, security and data-protection teams have approved what data the model may see.',
+			'Success metrics are defined up front (for example, time to mitigate, escalation rate, false-action rate).',
+		],
+	},
+];
+const total = sections.reduce((n, s) => n + s.items.length, 0);
+---
+
+<Base title="AI in database operations: readiness checklist" description="A 30-point checklist for DBAs and platform engineers before letting AI agents or models act on production databases: data, guardrails, evaluation, observability and people.">
+	<div class="wrap narrow">
+		<header class="page-head">
+			<span class="label"><a href={u('/resources/')}>Resources</a> / Checklist</span>
+			<h1>AI in database operations: readiness checklist</h1>
+			<p>Thirty checks to work through before an AI agent or model is allowed to act on a production database. Tick them off as you go; progress is saved in this browser only.</p>
+			<p class="progress" style="margin-top:14px"><span id="done">0</span> / {total} complete</p>
+		</header>
+
+		<div class="prose" id="checklist">
+			{sections.map((s, si) => (
+				<section>
+					<h2>{s.title}</h2>
+					<p>{s.intro}</p>
+					<ul class="checklist">
+						{s.items.map((it, ii) => (
+							<li>
+								<input type="checkbox" id={`c${si}-${ii}`} />
+								<label for={`c${si}-${ii}`}>{it}</label>
+							</li>
+						))}
+					</ul>
+				</section>
+			))}
+			<p style="margin-top:2em"><button type="button" class="btn btn-ghost" id="reset">Clear all ticks</button></p>
+		</div>
+	</div>
+
+	<script>
+		const KEY = 'prabhudb-readiness-v1';
+		const boxes = [...document.querySelectorAll<HTMLInputElement>('#checklist input[type=checkbox]')];
+		const done = document.getElementById('done')!;
+		let saved: Record<string, boolean> = {};
+		try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch {}
+		const count = () => (done.textContent = String(boxes.filter((b) => b.checked).length));
+		for (const b of boxes) {
+			b.checked = !!saved[b.id];
+			b.addEventListener('change', () => {
+				saved[b.id] = b.checked;
+				try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {}
+				count();
+			});
+		}
+		document.getElementById('reset')!.addEventListener('click', () => {
+			boxes.forEach((b) => (b.checked = false));
+			saved = {};
+			try { localStorage.removeItem(KEY); } catch {}
+			count();
+		});
+		count();
+	</script>
+</Base>

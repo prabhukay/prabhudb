@@ -4,7 +4,7 @@ export type Post = CollectionEntry<'blog'>;
 
 /** Published posts, newest first. Drafts show only in `npm run dev`. */
 export async function getPosts(): Promise<Post[]> {
-	const posts = await getCollection('blog', ({ data }) => import.meta.env.DEV || !data.draft);
+	const posts = await getCollection('blog', ({ data }) => !data.draft);
 	return posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 }
 
@@ -21,4 +21,22 @@ export function tagCounts(posts: Post[]): [string, number][] {
 	const m = new Map<string, number>();
 	for (const p of posts) for (const t of p.data.tags) m.set(t, (m.get(t) ?? 0) + 1);
 	return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}
+
+/** Every post including drafts. Drafts get built as unlisted (noindex) preview pages. */
+export async function getAllPosts(): Promise<Post[]> {
+	const posts = await getCollection('blog');
+	return posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+}
+
+/** Published posts sharing the most tags with `post`. */
+export function relatedPosts(post: Post, pool: Post[], n = 3): Post[] {
+	const tags = new Set(post.data.tags);
+	return pool
+		.filter((p) => p.id !== post.id && !p.data.draft)
+		.map((p) => ({ p, score: p.data.tags.filter((t) => tags.has(t)).length }))
+		.filter((x) => x.score > 0)
+		.sort((a, b) => b.score - a.score || b.p.data.pubDate.valueOf() - a.p.data.pubDate.valueOf())
+		.slice(0, n)
+		.map((x) => x.p);
 }

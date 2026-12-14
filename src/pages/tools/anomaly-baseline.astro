@@ -1,0 +1,201 @@
+---
+import { u } from '../../lib/url';
+import Base from '../../layouts/Base.astro';
+---
+
+<Base title="Telemetry anomaly baseline calculator" description="Paste a database metric series and get a robust baseline (median and MAD), optional seasonality, suggested alert thresholds and the points that would have fired.">
+	<div class="wrap">
+		<header class="page-head">
+			<span class="label"><a href={u('/tools/')}>Tools</a> / Baseline calculator</span>
+			<h1>Telemetry anomaly baseline calculator</h1>
+			<p>
+				Paste a metric series such as average active sessions, p95 latency, redo per second or CPU. The calculator builds a
+				robust baseline, suggests alert thresholds, and shows which points would have fired, so you can tune before you page anyone.
+			</p>
+		</header>
+
+		<div class="tool">
+			<fieldset>
+				<legend>Data</legend>
+				<label for="series" class="label" style="display:block;margin-bottom:8px">Values, one per line or separated by commas or spaces</label>
+				<textarea id="series" rows="7" spellcheck="false" placeholder="12.1, 11.8, 13.0, 12.4, ..."></textarea>
+				<p style="margin:10px 0 0"><button type="button" class="btn btn-ghost" id="sample">Load sample data</button></p>
+			</fieldset>
+			<fieldset>
+				<legend>Settings</legend>
+				<div class="row">
+					<label>Sensitivity k (robust z)<input type="number" id="k" value="3.5" step="0.5" min="1" max="10" /></label>
+					<label>Season length (points, 0 = none)<input type="number" id="period" value="0" step="1" min="0" /></label>
+					<label>Consecutive points to fire<input type="number" id="run" value="1" step="1" min="1" max="20" /></label>
+					<div class="q" style="margin:0">
+						<span style="font-size:0.9rem">Direction</span>
+						<div class="opts">
+							<label><input type="radio" name="dir" value="up" checked /> High only</label>
+							<label><input type="radio" name="dir" value="both" /> High and low</label>
+						</div>
+					</div>
+				</div>
+			</fieldset>
+		</div>
+
+		<section class="result tool" aria-live="polite">
+			<span class="label">Result</span>
+			<div id="out"><p class="empty">Paste some numbers or load the sample.</p></div>
+			<svg class="chart" id="chart" role="img" aria-label="Metric series with baseline band and flagged anomalies"></svg>
+			<ul id="notes"></ul>
+		</section>
+
+		<div class="prose">
+			<h2>Method</h2>
+			<p>
+				Static thresholds and mean plus three standard deviations both break on real database telemetry: the data is skewed,
+				spiky and the spikes themselves inflate the standard deviation. This calculator uses the <strong>median</strong> as the
+				centre and the <strong>median absolute deviation (MAD)</strong> as the spread, then scores each point with the modified
+				z-score:
+			</p>
+			<pre><code>z = 0.6745 × (x − median) / MAD</code></pre>
+			<p>
+				A point is anomalous when <code>|z| &gt; k</code>. A common starting value is 3.5. With a season length (for example 24 for
+				hourly data with a daily cycle, or 168 for hourly data with a weekly cycle) the median and MAD are computed separately for
+				each position in the cycle, so a busy 9 a.m. isn't compared with a quiet 3 a.m. Requiring several consecutive points
+				before firing trades a little detection delay for far fewer one-sample blips.
+			</p>
+			<p class="privacy-note">Runs entirely in your browser. Nothing is stored or sent.</p>
+		</div>
+	</div>
+
+	<script>
+		const $ = (id: string) => document.getElementById(id)!;
+		const series = $('series') as HTMLTextAreaElement;
+		const kIn = $('k') as HTMLInputElement;
+		const periodIn = $('period') as HTMLInputElement;
+		const runIn = $('run') as HTMLInputElement;
+		const out = $('out');
+		const notes = $('notes');
+		const chart = $('chart') as unknown as SVGSVGElement;
+
+		const median = (a: number[]) => {
+			const s = [...a].sort((x, y) => x - y);
+			const m = s.length >> 1;
+			return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+		};
+		const quantile = (a: number[], q: number) => {
+			const s = [...a].sort((x, y) => x - y);
+			const pos = (s.length - 1) * q;
+			const lo = Math.floor(pos), hi = Math.ceil(pos);
+			return s[lo] + (s[hi] - s[lo]) * (pos - lo);
+		};
+		const mad = (a: number[], med: number) => median(a.map((x) => Math.abs(x - med)));
+		const fmt = (x: number) => (Math.abs(x) >= 1000 ? x.toFixed(0) : Math.abs(x) >= 10 ? x.toFixed(1) : x.toFixed(3));
+
+		function sample() {
+			// Deterministic synthetic hourly series: 10 days, daily cycle, noise, a few incidents.
+			let seed = 7;
+			const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+			const v: number[] = [];
+			for (let i = 0; i < 240; i++) {
+				const hour = i % 24;
+				const day = 6 + 5 * Math.max(0, Math.sin(((hour - 6) / 24) * 2 * Math.PI));
+				let x = day + (rnd() - 0.5) * 1.6;
+				if (i === 57 || i === 58 || i === 59) x += 9;
+				if (i === 150) x += 6;
+				if (i === 203) x -= 4.5;
+				v.push(Math.max(0, +x.toFixed(2)));
+			}
+			series.value = v.join(', ');
+			periodIn.value = '24';
+			runIn.value = '1';
+			update();
+		}
+
+		function update() {
+			const data = series.value.split(/[\s,;]+/).map(Number).filter((x) => Number.isFinite(x));
+			notes.innerHTML = '';
+			chart.innerHTML = '';
+			if (data.length < 8) {
+				out.innerHTML = '<p class="empty">Need at least 8 numeric values.</p>';
+				return;
+			}
+			const k = Math.max(0.5, Number(kIn.value) || 3.5);
+			let period = Math.max(0, Math.floor(Number(periodIn.value) || 0));
+			const run = Math.max(1, Math.floor(Number(runIn.value) || 1));
+			const both = (document.querySelector('input[name=dir]:checked') as HTMLInputElement).value === 'both';
+
+			const gMed = median(data);
+			let gMad = mad(data, gMed);
+			if (gMad === 0) gMad = (quantile(data, 0.75) - quantile(data, 0.25)) / 1.349 || 1e-9;
+
+			const warn: string[] = [];
+			if (period > 0 && data.length < period * 3) {
+				warn.push(`Season length ${period} needs at least ${period * 3} points (3 cycles). Falling back to no seasonality.`);
+				period = 0;
+			}
+			const phaseStats = new Map<number, { med: number; mad: number }>();
+			if (period > 0) {
+				for (let p = 0; p < period; p++) {
+					const vals = data.filter((_, i) => i % period === p);
+					const m = median(vals);
+					let d = mad(vals, m);
+					if (d === 0) d = gMad;
+					phaseStats.set(p, { med: m, mad: d });
+				}
+			}
+			const base = data.map((_, i) => (period > 0 ? phaseStats.get(i % period)! : { med: gMed, mad: gMad }));
+			const z = data.map((x, i) => (0.6745 * (x - base[i].med)) / base[i].mad);
+			const raw = z.map((s) => (both ? Math.abs(s) > k : s > k));
+			const flagged = raw.map((_, i) => {
+				if (!raw[i]) return false;
+				let n = 0;
+				for (let j = i; j >= 0 && raw[j]; j--) n++;
+				return n >= run;
+			});
+			const upper = base.map((b) => b.med + (k * b.mad) / 0.6745);
+			const lower = base.map((b) => b.med - (k * b.mad) / 0.6745);
+			const count = flagged.filter(Boolean).length;
+			const mean = data.reduce((a, b) => a + b, 0) / data.length;
+			const sd = Math.sqrt(data.reduce((a, b) => a + (b - mean) ** 2, 0) / (data.length - 1));
+			const naive = data.filter((x) => x > mean + 3 * sd).length;
+
+			out.innerHTML = `
+				<div class="stat-row">
+					<div class="stat"><span>Points</span><b>${data.length}</b></div>
+					<div class="stat"><span>Median</span><b>${fmt(gMed)}</b></div>
+					<div class="stat"><span>MAD</span><b>${fmt(gMad)}</b></div>
+					<div class="stat"><span>p95</span><b>${fmt(quantile(data, 0.95))}</b></div>
+					<div class="stat"><span>p99</span><b>${fmt(quantile(data, 0.99))}</b></div>
+					<div class="stat"><span>Flagged</span><b>${count}</b></div>
+				</div>
+				<p><strong>Suggested upper alert threshold${period ? ' (varies by season position; global shown)' : ''}:</strong>
+				<code>${fmt(gMed + (k * gMad) / 0.6745)}</code>${both ? ` &nbsp; <strong>Lower:</strong> <code>${fmt(gMed - (k * gMad) / 0.6745)}</code>` : ''}</p>
+				<p>For comparison, a naive <em>mean + 3σ</em> rule (${fmt(mean + 3 * sd)}) would flag ${naive} point${naive === 1 ? '' : 's'}.</p>`;
+
+			const addNote = (t: string) => { const li = document.createElement('li'); li.textContent = t; notes.append(li); };
+			warn.forEach(addNote);
+			const idx = flagged.map((f, i) => (f ? i : -1)).filter((i) => i >= 0);
+			if (idx.length) addNote(`Flagged positions (0-based): ${idx.slice(0, 40).join(', ')}${idx.length > 40 ? ' …' : ''}`);
+			const rate = count / data.length;
+			if (rate > 0.05) addNote(`${(rate * 100).toFixed(1)}% of points fire. That is noisy for paging: raise k, add seasonality, or require more consecutive points.`);
+			if (count === 0) addNote('Nothing fires at this sensitivity. If you know incidents happened in this window, lower k.');
+
+			// Chart
+			const W = chart.clientWidth || 800, H = 220, P = 28;
+			const lo = Math.min(...data, ...lower.filter(Number.isFinite)), hi = Math.max(...data, ...upper);
+			const x = (i: number) => P + (i / (data.length - 1)) * (W - 2 * P);
+			const y = (v: number) => H - P - ((v - lo) / (hi - lo || 1)) * (H - 2 * P);
+			chart.setAttribute('viewBox', `0 0 ${W} ${H}`);
+			const band = upper.map((v, i) => `${x(i)},${y(v)}`).join(' ') + ' ' + lower.map((v, i) => `${x(i)},${y(v)}`).reverse().join(' ');
+			const line = data.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+			const dots = idx.map((i) => `<circle cx="${x(i)}" cy="${y(data[i])}" r="4" fill="#dc2626"></circle>`).join('');
+			chart.innerHTML = `
+				<polygon points="${band}" fill="var(--accent-soft)" stroke="none"></polygon>
+				<path d="${line}" fill="none" stroke="var(--ink-2)" stroke-width="1.4"></path>
+				${dots}
+				<text x="${P}" y="14" font-size="11" fill="var(--ink-3)" font-family="ui-monospace,monospace">max ${fmt(hi)}</text>
+				<text x="${P}" y="${H - 8}" font-size="11" fill="var(--ink-3)" font-family="ui-monospace,monospace">min ${fmt(lo)}</text>`;
+		}
+
+		$('sample').addEventListener('click', sample);
+		for (const el of [series, kIn, periodIn, runIn]) el.addEventListener('input', update);
+		document.querySelectorAll('input[name=dir]').forEach((r) => r.addEventListener('change', update));
+	</script>
+</Base>
