@@ -1,0 +1,61 @@
+---
+import { u } from '../lib/url';
+import Base from '../layouts/Base.astro';
+import { SITE, LINKS } from '../consts';
+---
+
+<Base title="About" description={`About ${SITE.author}: database platform engineer, author and IEEE Senior Member.`}>
+	<div class="wrap">
+		<header class="page-head">
+			<span class="label">About</span>
+			<h1>Hi, I'm Prabhu.</h1>
+			<p>I've spent more than two decades keeping databases fast, safe and boring, and the last few years teaching them to look after themselves.</p>
+		</header>
+
+		<div class="split">
+			<div class="prose">
+				<p>
+					I'm a Consulting Member of Technical Staff at Oracle in Seattle, working on database
+					platform engineering for cloud applications at fleet scale: provisioning automation,
+					health checks, compliance monitoring and the ETL pipelines that tie them together.
+				</p>
+				<p>
+					Before that I worked across Oracle Cloud Infrastructure, Amazon (AWS RDS, big data and
+					marketplace data engineering), SAP Ariba, Symantec, IBM and several consulting firms.
+					I've been working with databases since 2000.
+				</p>
+				<h2>Why this site</h2>
+				<p>
+					AI is changing how databases are operated, but most of what's written about it is either
+					vendor marketing or toy demos. I write for practicing DBAs, SREs and platform engineers
+					who need to know what actually works in production, what to automate, what to keep a
+					human on, and how to check a model's recommendation before it touches a live system.
+				</p>
+				<h2>Publications</h2>
+				<ul>
+					<li><strong>Winning with DataOps</strong> (2023), a book on building reliable, automated data operations. <a href={u('/books/')}>More →</a></li>
+					<li>Peer-reviewed journal articles on data engineering and database operations. Full list on <a href={LINKS.scholar}>Google Scholar</a>.</li>				</ul>
+				<p class="label" style="margin-top:2em">Views on this site are my own and do not represent my employer.</p>
+			</div>
+
+			<aside class="card">
+				<dl>
+					<div><dt>Role</dt><dd>Consulting Member of Technical Staff, Oracle</dd></div>
+					<div><dt>Based in</dt><dd>Seattle, WA</dd></div>
+					<div><dt>Focus</dt><dd>AI for database operations, autonomous databases, DataOps</dd></div>
+					<div><dt>Credentials</dt><dd>IEEE Senior Member · AWS Certified Solutions Architect, Professional · Oracle Autonomous Database Cloud Professional</dd></div>
+					<div><dt>Education</dt><dd>MBA, Alagappa University · BSc Mathematics, University of Madras</dd></div>
+					<div>
+						<dt>Elsewhere</dt>
+						<dd>
+							<a href={LINKS.scholar} rel="me">Google Scholar</a>
+							{LINKS.linkedin && <> · <a href={LINKS.linkedin} rel="me">LinkedIn</a></>}
+							{LINKS.github && <> · <a href={LINKS.github} rel="me">GitHub</a></>}
+							{LINKS.email && <> · <a href={`mailto:${LINKS.email}`}>Email</a></>}
+						</dd>
+					</div>
+				</dl>
+			</aside>
+		</div>
+	</div>
+</Base>

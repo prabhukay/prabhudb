@@ -1,0 +1,25 @@
+---
+import { u } from '../../lib/url';
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { getPosts, tagCounts } from '../../lib/posts';
+
+const posts = await getPosts();
+const tags = tagCounts(posts);
+---
+
+<Base title="Writing" description="All posts on AI for database operations, DataOps and cloud databases.">
+	<div class="wrap">
+		<header class="page-head">
+			<span class="label">Writing</span>
+			<h1>All posts</h1>
+			<p>Field notes on AI for database operations, DataOps and cloud databases.</p>
+		</header>
+		{tags.length > 0 && (
+			<ul class="tags" style="margin-bottom: 28px">
+				{tags.map(([t, n]) => <li><a class="tag" href={u(`/tags/${t}/`)}>#{t}<span class="n">{n}</span></a></li>)}
+			</ul>
+		)}
+		<PostList posts={posts} />
+	</div>
+</Base>

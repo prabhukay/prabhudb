@@ -1,0 +1,37 @@
+---
+import { u } from '../../lib/url';
+import Base from '../../layouts/Base.astro';
+import { TOPICS } from '../../consts';
+import { getPosts, tagCounts } from '../../lib/posts';
+
+const posts = await getPosts();
+const counts = new Map(tagCounts(posts));
+const others = [...counts.keys()].filter((t) => !TOPICS.some((x) => x.tag === t));
+---
+
+<Base title="Topics" description="Browse posts by topic.">
+	<div class="wrap">
+		<header class="page-head">
+			<span class="label">Topics</span>
+			<h1>Browse by topic</h1>
+			<p>Every post is tagged. Pick a thread and follow it.</p>
+		</header>
+		<div class="topic-grid">
+			{TOPICS.map((t) => (
+				<a class="topic" href={u(`/tags/${t.tag}/`)}>
+					<span class="label">#{t.tag} · {counts.get(t.tag) ?? 0} posts</span>
+					<h3>{t.label}</h3>
+					<p>{t.blurb}</p>
+				</a>
+			))}
+		</div>
+		{others.length > 0 && (
+			<section class="section">
+				<h2 style="font-size:1.1rem;margin-top:0">More tags</h2>
+				<div class="tag-cloud">
+					{others.map((t) => <a class="tag" href={u(`/tags/${t}/`)}>#{t}<span class="n">{counts.get(t)}</span></a>)}
+				</div>
+			</section>
+		)}
+	</div>
+</Base>

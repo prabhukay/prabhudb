@@ -1,0 +1,59 @@
+---
+import { u } from '../lib/url';
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import Newsletter from '../components/Newsletter.astro';
+import { SITE, TOPICS } from '../consts';
+import { getPosts } from '../lib/posts';
+
+const posts = await getPosts();
+const latest = posts.slice(0, 5);
+---
+
+<Base>
+	<section class="hero">
+		<div class="wrap">
+			<p class="query" aria-hidden="true">
+				SQL&gt; <span class="kw">SELECT</span> insight <span class="kw">FROM</span> databases <span class="kw">JOIN</span> ai <span class="kw">JOIN</span> cloud<span class="cursor"></span>
+			</p>
+			<h1>Databases that run themselves, and the engineers who <em>make them</em>.</h1>
+			<p class="lede">
+				I'm {SITE.author}. I write about databases, AI and the cloud: agents that handle
+				routine fixes, telemetry that predicts failure, LLMs that help tune SQL without being
+				trusted blindly, and running all of it at cloud scale. Lessons from more than two decades of running data platforms.
+			</p>
+			<div class="cta">
+				<a class="btn btn-primary" href={u('/blog/')}>Read the writing →</a>
+				<a class="btn btn-ghost" href={u('/about/')}>About me</a>
+			</div>
+		</div>
+	</section>
+
+	<div class="wrap">
+		<section class="section">
+			<div class="section-head">
+				<h2>Latest writing</h2>
+				<a href={u('/blog/')}>All posts →</a>
+			</div>
+			<PostList posts={latest} />
+		</section>
+
+		<section class="section">
+			<div class="section-head">
+				<h2>What I write about</h2>
+				<a href={u('/tags/')}>All topics →</a>
+			</div>
+			<div class="topic-grid">
+				{TOPICS.map((t) => (
+					<a class="topic" href={u(`/tags/${t.tag}/`)}>
+						<span class="label">#{t.tag}</span>
+						<h3>{t.label}</h3>
+						<p>{t.blurb}</p>
+					</a>
+				))}
+			</div>
+		</section>
+
+		<Newsletter />
+	</div>
+</Base>

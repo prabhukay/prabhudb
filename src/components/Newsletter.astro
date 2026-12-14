@@ -1,0 +1,25 @@
+---
+import { u } from '../lib/url';
+import { NEWSLETTER } from '../consts';
+const user = NEWSLETTER.buttondownUser;
+---
+
+<section class="newsletter" aria-labelledby="nl-title">
+	<div>
+		<span class="label">Newsletter</span>
+		<h2 id="nl-title">New posts, straight to your inbox</h2>
+		<p>One email when something new is published. Practical, vendor-neutral, no spam.</p>
+	</div>
+	<div>
+		{user ? (
+			<form action={`https://buttondown.com/api/emails/embed-subscribe/${user}`} method="post" target="_blank">
+				<label for="nl-email" class="skip">Email address</label>
+				<input id="nl-email" type="email" name="email" placeholder="you@company.com" required autocomplete="email" />
+				<button class="btn btn-primary" type="submit">Subscribe</button>
+			</form>
+		) : (
+			<p>Signups open soon. Meanwhile, follow along with <a href={u('/rss.xml')}>RSS</a>.</p>
+		)}
+		{user && <p class="note">Prefer a feed reader? <a href={u('/rss.xml')}>Subscribe via RSS</a>.</p>}
+	</div>
+</section>

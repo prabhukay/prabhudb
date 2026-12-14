@@ -1,0 +1,32 @@
+---
+import { u } from '../../lib/url';
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { TOPICS } from '../../consts';
+import { getPosts, type Post } from '../../lib/posts';
+
+export async function getStaticPaths() {
+	const posts = await getPosts();
+	const tags = new Set<string>([...TOPICS.map((t) => t.tag), ...posts.flatMap((p) => p.data.tags)]);
+	return [...tags].map((tag) => ({
+		params: { tag },
+		props: { posts: posts.filter((p) => p.data.tags.includes(tag)) },
+	}));
+}
+
+interface Props { posts: Post[] }
+const { tag } = Astro.params;
+const { posts } = Astro.props;
+const topic = TOPICS.find((t) => t.tag === tag);
+---
+
+<Base title={topic?.label ?? `#${tag}`} description={topic?.blurb ?? `Posts tagged ${tag}.`}>
+	<div class="wrap">
+		<header class="page-head">
+			<span class="label"><a href={u('/tags/')}>Topics</a> / #{tag}</span>
+			<h1>{topic?.label ?? `#${tag}`}</h1>
+			{topic && <p>{topic.blurb}</p>}
+		</header>
+		<PostList posts={posts} />
+	</div>
+</Base>

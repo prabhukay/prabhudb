@@ -1,0 +1,14 @@
+---
+import { u } from '../lib/url';
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Not found">
+	<div class="wrap">
+		<header class="page-head">
+			<p class="label">ORA-01403</p>
+			<h1>No data found.</h1>
+			<p>That page doesn't exist. Try the <a href={u('/blog/')}>full list of posts</a> or head <a href={u('/')}>home</a>.</p>
+		</header>
+	</div>
+</Base>
