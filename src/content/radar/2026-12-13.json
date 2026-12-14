@@ -1,0 +1,62 @@
+{
+  "date": "2026-12-13",
+  "headline": "Databases are being reshaped around AI agents: AWS makes Aurora branchable for agents, Oracle argues the database should be the agent trust layer, and Datadog launches an agent-oriented analytics database.",
+  "items": [
+    {
+      "category": "agents",
+      "title": "Oracle wants the database, not the model, to be the trust layer for agentic AI",
+      "url": "https://siliconangle.com/2026/12/10/ai-agents-trust-oracle-puts-governance-database-oracleaiworld/",
+      "source": "SiliconANGLE",
+      "summary": "Oracle's database leadership makes the case for enforcing governance and access control in the data layer before agents scale, rather than relying on guardrails in the model."
+    },
+    {
+      "category": "agents",
+      "title": "AWS re:Invent 2026: Aurora gets agent-ready previews, Ops Agent goes GA",
+      "url": "https://builder.aws.com/content/3MxF6Q3oUMigIelb03zsXYkaIxB/aws-reinvent-2026-data-and-ai-keynote-what-was-announced",
+      "source": "AWS Builder Center",
+      "summary": "Recap of the Data & AI keynote. The headline for DBAs is copy-on-write database branching for Aurora PostgreSQL, giving agents isolated, masked copies of production to test schema changes against."
+    },
+    {
+      "category": "vendors",
+      "title": "Datadog enters the analytical database market with Dogbase",
+      "url": "https://www.hpcwire.com/bigdatawire/2026/12/11/datadog-enters-the-analytical-database-market-with-dogbase/",
+      "source": "BigDATAwire",
+      "summary": "The observability vendor announced a managed real-time analytics database on Dec 10, pitched at workloads where AI agents issue unpredictable query volumes."
+    },
+    {
+      "category": "vendors",
+      "title": "Autonomous AI Database: external identity providers for the MCP Server",
+      "url": "https://docs.oracle.com/en-us/iaas/autonomous-database-serverless/doc/whats-new-adwc.html",
+      "source": "Oracle docs",
+      "summary": "December release notes add sign-in to the database's MCP Server through OCI IAM, Entra ID, Google Cloud, AWS Cognito and Okta, which matters for anyone wiring agents to Autonomous."
+    },
+    {
+      "category": "vendors",
+      "title": "Databricks December release notes: Genie Agents can now use subagents",
+      "url": "https://docs.databricks.com/aws/en/release-notes/product/2026/december",
+      "source": "Databricks docs",
+      "summary": "One Genie Agent can now delegate to others, so a single natural-language interface can answer questions spanning several data domains."
+    },
+    {
+      "category": "vector",
+      "title": "Pinecone releases pg_pinecone, an open-source vector search extension for Postgres",
+      "url": "https://www.infoq.com/news/2026/11/pinecone-postgresql-vector/",
+      "source": "InfoQ",
+      "summary": "Indexes existing pgvector columns locally with an IVF index and RaBitQ quantization, applying filters during search instead of after, a known weak spot of HNSW for selective queries. No Pinecone account needed."
+    },
+    {
+      "category": "research",
+      "title": "SQLoom: Set-contrastive learning of syntactic, semantic and logical dependencies for text-to-SQL",
+      "url": "https://arxiv.org/pdf/2611.03298",
+      "source": "arXiv",
+      "summary": "A November 2026 paper on training text-to-SQL models to capture how clauses depend on each other, aimed at the structural errors that slip past single-query training."
+    },
+    {
+      "category": "research",
+      "title": "The case for text-to-SQL friendly logical database design",
+      "url": "https://arxiv.org/html/2606.03145",
+      "source": "arXiv",
+      "summary": "Argues schema design itself should be optimized for how easily an LLM can map questions to correct SQL, a database-side lever complementary to better prompting and models."
+    }
+  ]
+}

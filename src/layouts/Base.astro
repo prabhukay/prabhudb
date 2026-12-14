@@ -16,6 +16,7 @@ const canonicalURL = canonical ?? new URL(Astro.url.pathname, Astro.site).href;
 const path = Astro.url.pathname;
 const nav = [
 	{ href: u('/blog/'), label: 'Writing' },
+	{ href: u('/radar/'), label: 'Radar' },
 	{ href: u('/tags/'), label: 'Topics' },
 	{ href: u('/books/'), label: 'Books' },
 	{ href: u('/about/'), label: 'About' },

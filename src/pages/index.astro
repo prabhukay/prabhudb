@@ -5,9 +5,12 @@ import PostList from '../components/PostList.astro';
 import Newsletter from '../components/Newsletter.astro';
 import { SITE, TOPICS } from '../consts';
 import { getPosts } from '../lib/posts';
+import RadarEdition from '../components/RadarEdition.astro';
+import { getEditions, longDate } from '../lib/radar';
 
 const posts = await getPosts();
 const latest = posts.slice(0, 5);
+const [today] = await getEditions();
 ---
 
 <Base>
@@ -37,6 +40,19 @@ const latest = posts.slice(0, 5);
 			</div>
 			<PostList posts={latest} />
 		</section>
+
+		{today && (
+			<section class="section">
+				<div class="section-head">
+					<h2>Today's AI + DB Radar</h2>
+					<a href={u('/radar/')}>Full radar →</a>
+				</div>
+				<div class="radar-home">
+					<p class="meta">{longDate(today.data.date)}</p>
+					<RadarEdition edition={today} perCategory={1} />
+				</div>
+			</section>
+		)}
 
 		<section class="section">
 			<div class="section-head">

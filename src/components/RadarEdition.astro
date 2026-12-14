@@ -1,0 +1,28 @@
+---
+import { CATEGORIES, type Edition } from '../lib/radar';
+
+interface Props { edition: Edition; perCategory?: number }
+const { edition, perCategory } = Astro.props;
+const order = Object.keys(CATEGORIES) as (keyof typeof CATEGORIES)[];
+const items = edition.data.items;
+const groups = order
+	.map((c) => ({ c, label: CATEGORIES[c], items: items.filter((i) => i.category === c).slice(0, perCategory ?? Infinity) }))
+	.filter((g) => g.items.length > 0);
+---
+
+<div class="radar">
+	{groups.map((g) => (
+		<section class="radar-group">
+			<h3 class="label">{g.label}</h3>
+			<ul>
+				{g.items.map((i) => (
+					<li>
+						<a href={i.url} rel="noopener" target="_blank">{i.title}</a>
+						<span class="src">{i.source}</span>
+						<p>{i.summary}</p>
+					</li>
+				))}
+			</ul>
+		</section>
+	))}
+</div>
