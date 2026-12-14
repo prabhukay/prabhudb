@@ -1,9 +1,8 @@
 ---
 title: 'Automate the known, escalate the unknown: design patterns for AI agents in database operations'
 description: 'How to let an AI agent handle routine database incidents without handing it the keys: action tiers, runbook allow-lists, narrow tools, budgets, verification and escalation packets, with a runnable skeleton.'
-pubDate: 2026-12-14
+pubDate: 2026-12-21
 tags: ['ai-agents', 'autonomous-db', 'observability']
-draft: true
 ---
 
 Most database incidents are not new. A session left idle in a transaction holds a lock. A tablespace or volume fills up. A replication slot stops advancing. A plan flips after a statistics refresh. Each has a known signature, a known diagnosis and a known fix, and each still wakes someone up because the fix needs judgement about *this* database at *this* moment.

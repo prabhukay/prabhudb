@@ -4,10 +4,15 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import { readdirSync, readFileSync } from 'node:fs';
 
-// Draft posts are built as unlisted previews; keep them out of the sitemap.
-const draftSlugs = readdirSync('./src/content/blog')
+// Draft and future-dated posts are built as unlisted previews; keep them out of the sitemap.
+const now = Date.now();
+const hiddenSlugs = readdirSync('./src/content/blog')
 	.filter((f) => /\.mdx?$/.test(f))
-	.filter((f) => /^draft:\s*true\s*$/m.test(readFileSync(`./src/content/blog/${f}`, 'utf8')))
+	.filter((f) => {
+		const text = readFileSync(`./src/content/blog/${f}`, 'utf8');
+		const date = text.match(/^pubDate:\s*['"]?([0-9-]+)/m)?.[1];
+		return /^draft:\s*true\s*$/m.test(text) || (date && Date.parse(date) > now);
+	})
 	.map((f) => f.replace(/\.mdx?$/, ''));
 
 // Site lives at https://prabhukay.github.io/prabhudb/.
@@ -19,7 +24,7 @@ export default defineConfig({
 	integrations: [
 		mdx(),
 		sitemap({
-			filter: (page) => !draftSlugs.some((s) => page.includes(`/blog/${s}/`)) && !page.includes('/search/'),
+			filter: (page) => !hiddenSlugs.some((s) => page.includes(`/blog/${s}/`)) && !page.includes('/search/'),
 		}),
 	],
 	markdown: {

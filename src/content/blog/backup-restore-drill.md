@@ -3,7 +3,6 @@ title: 'The backup job succeeded. Can you restore the last order?'
 description: 'Restore two SQLite snapshots and investigate a missing third backup. Use an independent receipt to decide which one meets the recovery target.'
 pubDate: 2026-12-13
 tags: ['dataops', 'observability']
-draft: true
 ---
 
 A customer has a receipt for order 102. After a database recovery, support can find order 101. The backup dashboard shows a successful job. Before reopening checkout, what would you ask the on-call engineer to prove?

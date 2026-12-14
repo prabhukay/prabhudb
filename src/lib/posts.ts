@@ -2,9 +2,14 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 
 export type Post = CollectionEntry<'blog'>;
 
-/** Published posts, newest first. Drafts show only in `npm run dev`. */
+/** A post is live when it is not a draft and its pubDate has arrived (checked at build time). */
+export function isLive(p: Post): boolean {
+	return !p.data.draft && p.data.pubDate.valueOf() <= Date.now();
+}
+
+/** Live posts, newest first. Future-dated posts are built as unlisted previews until their date. */
 export async function getPosts(): Promise<Post[]> {
-	const posts = await getCollection('blog', ({ data }) => !data.draft);
+	const posts = await getCollection('blog', (p) => isLive(p));
 	return posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 }
 
@@ -33,7 +38,7 @@ export async function getAllPosts(): Promise<Post[]> {
 export function relatedPosts(post: Post, pool: Post[], n = 3): Post[] {
 	const tags = new Set(post.data.tags);
 	return pool
-		.filter((p) => p.id !== post.id && !p.data.draft)
+		.filter((p) => p.id !== post.id && isLive(p))
 		.map((p) => ({ p, score: p.data.tags.filter((t) => tags.has(t)).length }))
 		.filter((x) => x.score > 0)
 		.sort((a, b) => b.score - a.score || b.p.data.pubDate.valueOf() - a.p.data.pubDate.valueOf())
