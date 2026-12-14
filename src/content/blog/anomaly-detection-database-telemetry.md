@@ -1,7 +1,7 @@
 ---
 title: 'Anomaly detection on database telemetry that does not cry wolf'
 description: 'Why static thresholds and mean-plus-three-sigma fail on database metrics, and how to build robust, seasonal baselines with median and MAD in plain SQL, plus the persistence and floor rules that keep pages meaningful.'
-pubDate: 2026-12-28
+pubDate: 2026-12-14
 tags: ['observability', 'autonomous-db']
 ---
 

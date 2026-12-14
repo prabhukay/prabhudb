@@ -1,7 +1,7 @@
 ---
 title: 'Automate the known, escalate the unknown: design patterns for AI agents in database operations'
 description: 'How to let an AI agent handle routine database incidents without handing it the keys: action tiers, runbook allow-lists, narrow tools, budgets, verification and escalation packets, with a runnable skeleton.'
-pubDate: 2026-12-21
+pubDate: 2026-12-14
 tags: ['ai-agents', 'autonomous-db', 'observability']
 ---
 

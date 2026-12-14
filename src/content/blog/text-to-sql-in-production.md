@@ -1,7 +1,7 @@
 ---
 title: 'Text-to-SQL in production: schema, security and evaluation'
 description: 'Natural-language querying fails at schema linking and fails dangerously at permissions. A practical design: curated views, a locked-down role, a SQL guard, and an execution-accuracy harness that catches answers that are right by coincidence.'
-pubDate: 2027-01-04
+pubDate: 2026-12-14
 tags: ['sql-tuning', 'ai-agents']
 ---
 
