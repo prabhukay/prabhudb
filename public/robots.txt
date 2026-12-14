@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://prabhukay.github.io/prabhudb/sitemap-index.xml
+Sitemap: https://prabhudb.com/sitemap-index.xml

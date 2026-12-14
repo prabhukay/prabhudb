@@ -26,7 +26,7 @@ Republishing a trade article? Add `canonicalURL: 'https://original-url'` so sear
 
 ## Live site
 
-https://prabhukay.github.io/prabhudb/ (repo: https://github.com/prabhukay/prabhudb)
+https://prabhudb.com (repo: https://github.com/prabhukay/prabhudb)
 
 ## Publish on GitHub Pages (one-time setup)
 
@@ -50,7 +50,7 @@ https://prabhukay.github.io/prabhudb/ (repo: https://github.com/prabhukay/prabhu
 3. In the repo: **Settings → Pages → Custom domain**, enter the domain, then tick **Enforce HTTPS** once it's available.
 4. Make sure `public/CNAME`, `site` in `astro.config.mjs` and `public/robots.txt` all use the same domain.
 
-No domain yet? Delete `public/CNAME`, set `site: 'https://<your-username>.github.io'` and `base: '/prabhudb'` in `astro.config.mjs`.
+The site runs on the custom domain prabhudb.com. To fall back to github.io: delete `public/CNAME`, set `site: 'https://prabhukay.github.io'` and `base: '/prabhudb'` in `astro.config.mjs`.
 
 ## Customize
 

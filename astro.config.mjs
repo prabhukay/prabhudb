@@ -15,12 +15,9 @@ const hiddenSlugs = readdirSync('./src/content/blog')
 	})
 	.map((f) => f.replace(/\.mdx?$/, ''));
 
-// Site lives at https://prabhukay.github.io/prabhudb/.
-// If you move to a custom domain (e.g. prabhudb.dev): set `site` to it, remove `base`,
-// and add public/CNAME containing the domain.
+// Site lives at https://prabhudb.com (custom domain; public/CNAME holds the domain).
 export default defineConfig({
-	site: 'https://prabhukay.github.io',
-	base: '/prabhudb',
+	site: 'https://prabhudb.com',
 	integrations: [
 		mdx(),
 		sitemap({
