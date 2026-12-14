@@ -14,7 +14,7 @@ const restoreLab = posts.find((post) => post.id === 'backup-restore-drill');
 const [today] = await getEditions();
 ---
 
-<Base>
+<Base title={`${SITE.author}’s Blog on Databases, AI and Cloud`}>
 	<section class="hero">
 		<div class="wrap">
 			<p class="query" aria-hidden="true">
@@ -22,7 +22,7 @@ const [today] = await getEditions();
 			</p>
 			<h1>Databases that run themselves, and the engineers who <em>make them</em>.</h1>
 			<p class="lede">
-				I'm {SITE.author}. I write about databases, AI and the cloud: agents that handle
+				I’m <a href={u('/about/')}>{SITE.author}</a>, and {SITE.name} is my technical blog. I write about agents that handle
 				routine fixes, telemetry that predicts failure, LLMs that help tune SQL without being
 				trusted blindly, and running all of it at cloud scale. Lessons from more than two decades of running data platforms.
 			</p>

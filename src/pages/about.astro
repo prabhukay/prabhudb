@@ -4,11 +4,11 @@ import Base from '../layouts/Base.astro';
 import { SITE, LINKS } from '../consts';
 ---
 
-<Base title="About" description={`About ${SITE.author}: database platform engineer, author and IEEE Senior Member.`}>
+<Base title={`About ${SITE.author}`} description={`About ${SITE.author}: database platform engineer, author and IEEE Senior Member.`}>
 	<div class="wrap">
 		<header class="page-head">
 			<span class="label">About</span>
-			<h1>Hi, I'm Prabhu.</h1>
+			<h1 id="author">Hi, I’m {SITE.author}.</h1>
 			<p>I've spent more than two decades keeping databases fast, safe and boring, and the last few years teaching them to look after themselves.</p>
 		</header>
 

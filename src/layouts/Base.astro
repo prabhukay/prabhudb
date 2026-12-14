@@ -26,12 +26,14 @@ const nav = [
 ];
 const year = new Date().getFullYear();
 const isHome = path === u('/');
+const authorId = new URL(u('/about/#author'), Astro.site).href;
 const siteLd = {
 	'@context': 'https://schema.org',
 	'@graph': [
-		{ '@type': 'WebSite', name: SITE.name, url: new URL(u('/'), Astro.site).href, description: SITE.description, inLanguage: 'en' },
+		{ '@type': 'WebSite', name: SITE.name, url: new URL(u('/'), Astro.site).href, description: SITE.description, inLanguage: 'en', author: { '@id': authorId } },
 		{
 			'@type': 'Person',
+			'@id': authorId,
 			name: SITE.author,
 			url: new URL(u('/about/'), Astro.site).href,
 			jobTitle: 'Database platform engineer',
