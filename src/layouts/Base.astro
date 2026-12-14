@@ -20,6 +20,7 @@ const path = Astro.url.pathname;
 const nav = [
 	{ href: u('/blog/'), label: 'Writing' },
 	{ href: u('/radar/'), label: 'Radar' },
+	{ href: u('/digest/'), label: 'Digest' },
 	{ href: u('/tools/'), label: 'Tools' },
 	{ href: u('/resources/'), label: 'Resources' },
 	{ href: u('/about/'), label: 'About' },
@@ -56,6 +57,7 @@ const siteLd = {
 		<link rel="icon" type="image/svg+xml" href={u('/favicon.svg')} />
 		<link rel="alternate" type="application/rss+xml" title={SITE.name} href={new URL(u('/rss.xml'), Astro.site)} />
 		<link rel="alternate" type="application/rss+xml" title="AI + DB Radar" href={new URL(u('/radar.xml'), Astro.site)} />
+	<link rel="alternate" type="application/rss+xml" title="Tech Digest" href={new URL(u('/digest.xml'), Astro.site)} />
 		<link rel="sitemap" href={u('/sitemap-index.xml')} />
 		<meta property="og:type" content={type} />
 		<meta property="og:site_name" content={SITE.name} />

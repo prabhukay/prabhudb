@@ -34,4 +34,24 @@ const radar = defineCollection({
 	}),
 });
 
-export const collections = { blog, radar };
+// Daily "Tech Digest" editions: broad tech news from around the world, one JSON file per day.
+const digest = defineCollection({
+	loader: glob({ base: './src/content/digest', pattern: '*.json' }),
+	schema: z.object({
+		date: z.coerce.date(),
+		headline: z.string(),
+		items: z.array(
+			z.object({
+				category: z.enum(['ai', 'cloud', 'data', 'security', 'dev']),
+				title: z.string(),
+				url: z.string().url(),
+				source: z.string(),
+				region: z.string().optional(), // where the story or source is from, e.g. "India", "EU", "Japan"
+				summary: z.string(),
+				why: z.string().optional(), // one sentence: why it matters to practitioners
+			}),
+		),
+	}),
+});
+
+export const collections = { blog, radar, digest };

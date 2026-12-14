@@ -250,7 +250,7 @@ nav a[aria-current='page'] { color: var(--ink); background: var(--surface); }
 .radar-edition .dek { font-size: 1.15rem; color: var(--ink-2); margin: 0 0 28px; }
 .radar-home { border: 1px solid var(--rule); border-radius: 12px; padding: 24px 26px 8px; }
 .radar-home .radar-group { margin-bottom: 16px; }
-@media (max-width: 560px) { nav a { padding: 5px 7px; } }
+@media (max-width: 560px) { nav a { padding: 5px 7px; } .radar-group .src { white-space: normal; display: inline-block; } }
 
 /* Nav search icon */
 .nav-search { display: inline-flex; align-items: center; }

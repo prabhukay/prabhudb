@@ -1,0 +1,27 @@
+---
+import { DIGEST_CATEGORIES, type DigestEdition } from '../lib/digest';
+
+interface Props { edition: DigestEdition }
+const { edition } = Astro.props;
+const order = Object.keys(DIGEST_CATEGORIES) as (keyof typeof DIGEST_CATEGORIES)[];
+const groups = order
+	.map((c) => ({ label: DIGEST_CATEGORIES[c], items: edition.data.items.filter((i) => i.category === c) }))
+	.filter((g) => g.items.length > 0);
+---
+
+<div class="radar">
+	{groups.map((g) => (
+		<section class="radar-group">
+			<h3 class="label">{g.label}</h3>
+			<ul>
+				{g.items.map((i) => (
+					<li>
+						<a href={i.url} rel="noopener" target="_blank">{i.title}</a>
+						<span class="src">{i.source}{i.region ? ` · ${i.region}` : ''}</span>
+						<p>{i.summary}{i.why ? <> <strong>Why it matters:</strong> {i.why}</> : null}</p>
+					</li>
+				))}
+			</ul>
+		</section>
+	))}
+</div>
