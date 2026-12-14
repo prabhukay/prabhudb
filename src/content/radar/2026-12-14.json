@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-14",
+  "headline": "The race to give agents better context continues: Databricks ships a dedicated retrieval model for its agents, Snowflake opens Cortex Sense to public preview, and AWS open-sources a graph-backed memory server for coding agents.",
+  "items": [
+    {
+      "category": "agents",
+      "title": "Amazon Neptune releases open-source NeptuneMemory for persistent AI agent memory",
+      "url": "https://letsdatascience.com/news/amazon-neptune-releases-open-source-neptunememory-for-persis-c8f722de",
+      "source": "Let's Data Science",
+      "summary": "AWS published an Apache 2.0 MCP server that keeps agent decisions, rules and procedures in a shared graph on Neptune Analytics so they carry across sessions and teams. AWS says its own tests show far fewer context tokens than loading the same knowledge from markdown files, though that figure is vendor-reported."
+    },
+    {
+      "category": "agents",
+      "title": "Databricks builds a small AI model to search company data for its agents",
+      "url": "https://thenextweb.com/news/databricks-instructed-retriever-2-search-model-genie-agents",
+      "source": "The Next Web",
+      "summary": "Instructed-Retriever-2 is a purpose-built search model that Genie Agents call to find evidence across tables, documents and connected apps, returning only top-ranked results to keep the main agent's context small. Databricks claims frontier-level retrieval quality at roughly half the latency, with no independent benchmarks yet."
+    },
+    {
+      "category": "vendors",
+      "title": "Snowflake release notes: Cortex Sense enters public preview",
+      "url": "https://docs.snowflake.com/en/release-notes/all-release-notes",
+      "source": "Snowflake docs",
+      "summary": "As of Dec 9, Cortex Sense gives Cortex Agents business context mined from semantic views, query history, dbt models and dashboards rather than requiring everything to be modeled by hand. The same week's notes also background long-running tool calls in Snowflake's managed MCP server and add composable semantic views in preview."
+    },
+    {
+      "category": "vendors",
+      "title": "Amazon Aurora now supports PostgreSQL 19.0 in the RDS Database Preview Environment",
+      "url": "https://aws-news.com/article/2026-12-08-amazon-aurora-now-supports-postgresql-190-in-the-amazon-rds-database-preview-environment",
+      "source": "AWS What's New (via aws-news.com)",
+      "summary": "Aurora PostgreSQL 19.0 is available for testing with BM25 ranking via pg_textsearch for hybrid keyword and vector search, a non-blocking REPACK command, parallel index vacuuming and plan-advice modules. Preview clusters are capped at 60 days, so this is for upgrade rehearsal, not production."
+    },
+    {
+      "category": "vector",
+      "title": "Pinecone API 2026-10 goes stable with replica autoscaling for dedicated read nodes",
+      "url": "https://docs.pinecone.io/release-notes/2026",
+      "source": "Pinecone docs",
+      "summary": "The Dec 12 release lets dedicated read nodes scale replicas automatically between a set minimum and maximum, and ships new major SDK versions that carry breaking API changes. The Node.js and Go SDK updates also stop API keys from leaking into logs, and Pinecone advises rotating keys that may have been exposed."
+    },
+    {
+      "category": "research",
+      "title": "SQLConsensus: Confidence estimation in text-to-SQL from structural and execution agreement",
+      "url": "https://arxiv.org/abs/2612.05176",
+      "source": "arXiv",
+      "summary": "Scores how much to trust a generated SQL query by checking whether multiple candidates agree on both result and clause structure, improving calibration over prior baselines across four LLMs. Useful for anyone deciding when a text-to-SQL answer can run unattended and when it needs a human."
+    }
+  ]
+}
