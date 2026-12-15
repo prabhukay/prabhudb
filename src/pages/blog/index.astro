@@ -3,6 +3,7 @@ import { u } from '../../lib/url';
 import Base from '../../layouts/Base.astro';
 import PostList from '../../components/PostList.astro';
 import { getPosts, tagCounts } from '../../lib/posts';
+import { SERIES } from '../../lib/series';
 
 const posts = await getPosts();
 const tags = tagCounts(posts);
@@ -14,6 +15,9 @@ const tags = tagCounts(posts);
 			<span class="label">Writing</span>
 			<h1>All posts</h1>
 			<p>Field notes on AI for database operations, DataOps and cloud databases.</p>
+			{SERIES.map((s) => (
+				<p class="series-callout">Series: <a href={u(`/series/${s.id}/`)}>{s.title}</a>, {s.parts.length} parts with runnable code.</p>
+			))}
 		</header>
 		{tags.length > 0 && (
 			<ul class="tags" style="margin-bottom: 28px">
@@ -23,3 +27,7 @@ const tags = tagCounts(posts);
 		<PostList posts={posts} />
 	</div>
 </Base>
+
+<style>
+	.series-callout { font: 0.95rem var(--sans); margin-top: 10px; }
+</style>

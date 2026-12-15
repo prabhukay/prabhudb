@@ -1,0 +1,7 @@
+anthropic>=2.21
+sqlglot>=30
+pymongo>=4.13
+mongomock>=4.3
+mcp>=2.3
+voyageai>=0.6
+pytest>=8

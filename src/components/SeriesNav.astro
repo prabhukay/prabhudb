@@ -1,0 +1,42 @@
+---
+// Shows "Part N of M" and the list of parts, at the top of a post that belongs to a series.
+import { u } from '../lib/url';
+import { seriesFor } from '../lib/series';
+import { getAllPosts, isLive } from '../lib/posts';
+
+interface Props { slug: string }
+const { slug } = Astro.props;
+const found = seriesFor(slug);
+const posts = found ? await getAllPosts() : [];
+const byId = new Map(posts.map((p) => [p.id, p]));
+---
+
+{found && (
+	<nav class="series-nav" aria-label={`Series: ${found.series.title}`} data-pagefind-ignore>
+		<p class="series-head">
+			<span class="label">Series · Part {found.index + 1} of {found.series.parts.length}</span>
+			<a href={u(`/series/${found.series.id}/`)}>{found.series.title}</a>
+		</p>
+		<ol>
+			{found.series.parts.map((part, i) => {
+				const post = part.slug ? byId.get(part.slug) : undefined;
+				const live = post && isLive(post);
+				if (i === found.index) return <li class="current" aria-current="page">{post?.data.title}</li>;
+				if (live) return <li><a href={u(`/blog/${post.id}/`)}>{post.data.title}</a></li>;
+				return <li class="planned">{post?.data.title ?? part.planned} <span>coming next</span></li>;
+			})}
+		</ol>
+	</nav>
+)}
+
+<style>
+	.series-nav { font: 0.92rem/1.5 var(--sans); border: 1px solid var(--rule); border-left: 3px solid var(--accent); border-radius: 10px; padding: 14px 20px; margin: 0 0 32px; max-width: var(--measure); background: var(--surface); }
+	.series-head { margin: 0 0 8px; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+	.series-head a { font-weight: 600; color: var(--ink); }
+	.label { font: 600 0.72rem var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
+	ol { margin: 0; padding-left: 22px; }
+	li { margin: 4px 0; color: var(--ink-2); }
+	li.current { color: var(--ink); font-weight: 600; }
+	li.planned { color: var(--ink-3); }
+	li.planned span { font: 0.75rem var(--mono); color: var(--ink-3); margin-left: 6px; }
+</style>
