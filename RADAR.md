@@ -1,10 +1,16 @@
 # AI + DB Radar: how each daily edition is made
 
-One JSON file per day in `src/content/radar/`, named `YYYY-MM-DD.json` (UTC date). Editions are written automatically every day (see "Daily automation" below); you can still add or edit one by hand. The site, home page and `/radar.xml` feed update automatically on push.
+One JSON file per day in `src/content/radar/`, named `YYYY-MM-DD.json` (UTC date). The site, home page and `/radar.xml` feed update automatically on push.
 
-## Daily automation
+## Who writes the daily edition
 
-`.github/workflows/radar.yml` runs every day at 00:30 UTC (6:00 AM in India, 9:30 AM in Japan, 1:30 AM in Central Europe, 4:30 PM Pacific the evening before). It:
+A scheduled Claude run writes each day's edition around 00:15 UTC (4:15 PM Pacific, 5:45 AM in India), following the schema, categories and rules in this file, and pushes it to `main`. You can still add or edit an edition by hand.
+
+The GitHub Action below can do the same job with the Claude API, but it has no schedule, so the two never publish twice. Use it for manual runs, or switch the daily job over to it by adding the API key and restoring the cron line noted at the top of `.github/workflows/radar.yml`.
+
+## The GitHub Action (optional, needs an API key)
+
+`.github/workflows/radar.yml`, when started from the Actions tab:
 
 1. Reads the feeds listed in `scripts/radar/config.json` (vendor blogs, arXiv, community sources) and keeps items from the last 36 hours (72 if it's a slow day) that haven't appeared in the last 14 editions.
 2. Sends the candidates to Claude (`claude-opus-5-5`) with the editorial rules from the config. Claude scores each one, drops weak items rather than filling a quota, and writes a 2 to 3 sentence summary plus a "why it matters" line for each pick.
@@ -18,9 +24,9 @@ One JSON file per day in `src/content/radar/`, named `YYYY-MM-DD.json` (UTC date
 
 Each run's summary on the Actions tab lists what was published or why the day was skipped.
 
-**One-time setup:** in the repo, go to **Settings → Secrets and variables → Actions → New repository secret**, name it `ANTHROPIC_API_KEY` and paste a key from the Claude Console (console.anthropic.com → API keys). Never put the key in a file or a commit.
+**Setup, only if you use the Action:** in the repo, go to **Settings → Secrets and variables → Actions → New repository secret**, name it `ANTHROPIC_API_KEY` and paste a key from the Claude Console (console.anthropic.com → API keys). Never put the key in a file or a commit.
 
-**Run it by hand:** Actions tab → "AI + DB Radar (daily)" → Run workflow. Tick "dry run" to see the edition in the log without publishing, or "force" to replace today's edition.
+**Run it by hand:** Actions tab → "AI + DB Radar (manual)" → Run workflow. Tick "dry run" to see the edition in the log without publishing, or "force" to replace today's edition.
 
 **Locally:**
 
