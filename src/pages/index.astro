@@ -6,6 +6,7 @@ import Newsletter from '../components/Newsletter.astro';
 import { SITE, TOPICS } from '../consts';
 import { getPosts } from '../lib/posts';
 import RadarEdition from '../components/RadarEdition.astro';
+import LocalTime from '../components/LocalTime.astro';
 import { getEditions, longDate } from '../lib/radar';
 
 const posts = await getPosts();
@@ -53,7 +54,10 @@ const [today] = await getEditions();
 					<a href={u('/radar/')}>Full radar →</a>
 				</div>
 				<div class="radar-home">
-					<p class="meta">{longDate(today.data.date)}</p>
+					<p class="meta">
+						<span>{longDate(today.data.date)}</span>
+						{today.data.publishedAt && <span>Published <LocalTime at={today.data.publishedAt} /></span>}
+					</p>
 					<RadarEdition edition={today} perCategory={1} />
 				</div>
 			</section>

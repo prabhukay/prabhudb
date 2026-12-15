@@ -2,6 +2,7 @@
 import { u } from '../../lib/url';
 import Base from '../../layouts/Base.astro';
 import RadarEdition from '../../components/RadarEdition.astro';
+import LocalTime from '../../components/LocalTime.astro';
 import { getEditions, longDate } from '../../lib/radar';
 
 const editions = await getEditions();
@@ -18,11 +19,15 @@ const [today, ...past] = editions;
 				vendor and cloud announcements, vector databases, and research. Links go to the original
 				sources; summaries are mine. <a href={u('/radar.xml')}>Subscribe via RSS</a>.
 			</p>
+			<p class="radar-when">A new edition is published every day at 00:30 UTC, which is <LocalTime daily="00:30" /> where you are.</p>
 		</header>
 
 		{today ? (
 			<article class="radar-edition">
-				<div class="meta"><time datetime={today.data.date.toISOString()}>{longDate(today.data.date)}</time></div>
+				<div class="meta">
+					<time datetime={today.data.date.toISOString().slice(0, 10)}>{longDate(today.data.date)}</time>
+					{today.data.publishedAt && <span>Published <LocalTime at={today.data.publishedAt} /></span>}
+				</div>
 				<p class="dek">{today.data.headline}</p>
 				<RadarEdition edition={today} />
 				<p><a href={u(`/radar/${today.id}/`)}>Permalink for this edition →</a></p>

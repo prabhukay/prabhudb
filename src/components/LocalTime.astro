@@ -1,0 +1,57 @@
+---
+// Shows a time in each reader's own time zone and locale. The page is built with a
+// UTC fallback, and a small script rewrites it in the browser.
+//   <LocalTime at={date} />                    -> "Tue, Dec 15, 2026, 6:00 AM GMT+5:30"
+//   <LocalTime daily="00:30" />                -> today's 00:30 UTC in the reader's zone, e.g. "6:00 AM IST"
+interface Props {
+	at?: Date;
+	daily?: string; // a UTC time of day, "HH:MM"
+}
+const { at, daily } = Astro.props;
+
+let iso: string;
+let fallback: string;
+if (daily) {
+	iso = `${daily}Z`;
+	fallback = `${daily} UTC`;
+} else {
+	const d = at ?? new Date();
+	iso = d.toISOString();
+	fallback = d.toLocaleString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'UTC' }) + ' UTC';
+}
+---
+
+<time class="local-time" datetime={iso} data-local-time={daily ? 'daily' : 'datetime'}>{fallback}</time>
+
+<script>
+	function renderLocalTimes() {
+		let zone = '';
+		try {
+			zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+		} catch {}
+		document.querySelectorAll<HTMLTimeElement>('time[data-local-time]').forEach((el) => {
+			const raw = el.getAttribute('datetime') ?? '';
+			let d: Date;
+			let opts: Intl.DateTimeFormatOptions;
+			if (el.dataset.localTime === 'daily') {
+				const m = raw.match(/^(\d{1,2}):(\d{2})Z$/);
+				if (!m) return;
+				d = new Date();
+				d.setUTCHours(Number(m[1]), Number(m[2]), 0, 0);
+				opts = { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' };
+			} else {
+				d = new Date(raw);
+				opts = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' };
+			}
+			if (Number.isNaN(d.getTime())) return;
+			try {
+				el.textContent = new Intl.DateTimeFormat(undefined, opts).format(d);
+				if (zone) el.title = `Shown in your time zone (${zone})`;
+			} catch {
+				// keep the UTC fallback
+			}
+		});
+	}
+	renderLocalTimes();
+	document.addEventListener('astro:page-load', renderLocalTimes);
+</script>

@@ -2,6 +2,7 @@
 import { u } from '../../lib/url';
 import Base from '../../layouts/Base.astro';
 import RadarEdition from '../../components/RadarEdition.astro';
+import LocalTime from '../../components/LocalTime.astro';
 import { getEditions, longDate, type Edition } from '../../lib/radar';
 
 export async function getStaticPaths() {
@@ -22,6 +23,7 @@ const title = `AI + DB Radar · ${longDate(edition.data.date)}`;
 		<header class="article-head">
 			<span class="label"><a href={u('/radar/')}>AI + DB Radar</a></span>
 			<h1>{longDate(edition.data.date)}</h1>
+			{edition.data.publishedAt && <p class="radar-when">Published <LocalTime at={edition.data.publishedAt} /></p>}
 			<p class="dek">{edition.data.headline}</p>
 		</header>
 		<RadarEdition edition={edition} />
