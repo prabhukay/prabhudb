@@ -25,20 +25,23 @@
     "Favour substance: new releases and features with real detail, benchmarks with numbers, research papers, postmortems, and serious engineering write-ups from database and cloud vendors.",
     "Drop press-release fluff, funding news with no technical content, listicles, webinars, event promotions, hiring posts, opinion pieces without evidence and generic AI hype that is not about data or databases.",
     "Prefer primary sources (vendor blogs, docs, release notes, arXiv) over coverage of the same story by aggregators.",
-    "Only pick items that are genuinely about AI and databases or data infrastructure: AI agents and LLMs for database operations, text-to-SQL, AI features in database products, vector search and RAG data infrastructure, learned database components, and notable database releases that matter for AI workloads.",
+    "Only pick items that are genuinely about AI and databases or data infrastructure: AI agents and LLMs for database operations, text-to-SQL, AI features in database products, vector search and RAG data infrastructure, learned database components, notable database releases that matter for AI workloads, and Python for databases and AI agents (drivers, ORMs, agent frameworks working with SQL, MongoDB and vector stores, MCP servers for databases, text-to-SQL tooling).",
+    "Python items: favour releases with real changes (new features, async support, vector or agent integrations, breaking changes), solid tutorials with working code and engineering write-ups. Skip routine patch releases unless they fix something serious, beginner Python content and generic Python news with no database or agent angle. When a strong Python item exists, include one; never force it.",
+    "MongoDB counts as a core database: cover MongoDB server and Atlas releases, Atlas Vector Search and AI features, and PyMongo or MongoDB integrations with agent frameworks, under the best-fitting category.",
     "Aim for a spread across vendors, open source and research, and across regions when that comes naturally. Never pad: fewer strong items beat a full quota.",
     "If two candidates cover the same story, pick the better primary source and drop the other.",
     "Skip anything that repeats a story already covered in the recent editions listed in the prompt.",
     "Only publicly announced information: no leaks, rumours, internal systems, customer names or unreleased plans.",
     "Vendor-neutral tone. Say when a performance claim is vendor-reported. No stock opinions, no rumours presented as fact.",
-    "Summaries are 2 to 3 sentences in your own words: what happened, with the key specifics (versions, numbers, availability). Never copy sentences from the snippet.",
+    "Summaries are 2 to 3 sentences in your own words: what happened, with the key specifics (versions, numbers, availability). Never copy sentences from the snippet, and never state a change, number or feature that the candidate text does not give. If a candidate has too little detail to summarise honestly, skip it.",
     "The 'why' line is one sentence on why it matters to DBAs and data engineers in practice."
   ],
 
   "categories": {
     "agents": "AI agents, AIOps and LLMs for database operations (tuning, triage, provisioning, text-to-SQL in ops)",
-    "vendors": "Oracle, AWS, Azure, Google Cloud, Snowflake, Databricks, Postgres/MySQL ecosystem AI features and releases",
-    "vector": "Vector search, pgvector, vector databases, RAG data infrastructure",
+    "python": "Python for databases and AI agents: drivers and ORMs (SQLAlchemy, psycopg, python-oracledb, PyMongo), agent frameworks with SQL, MongoDB and vector stores (LangChain, LlamaIndex), MCP servers for databases, text-to-SQL libraries and hands-on tutorials",
+    "vendors": "Oracle, AWS, Azure, Google Cloud, MongoDB, Snowflake, Databricks, Postgres/MySQL ecosystem AI features and releases",
+    "vector": "Vector search, pgvector, MongoDB Atlas Vector Search, vector databases, RAG data infrastructure",
     "research": "arXiv, VLDB, SIGMOD, CIDR and similar papers on LLMs + databases or learned database systems"
   },
 
@@ -63,14 +66,26 @@
     { "name": "Supabase Blog", "type": "rss", "url": "https://supabase.com/rss.xml", "hint": "vendors", "region": "Global" },
     { "name": "PingCAP (TiDB) Blog", "type": "rss", "url": "https://www.pingcap.com/blog/feed/", "hint": "vendors", "region": "Asia" },
     { "name": "Yugabyte Blog", "type": "rss", "url": "https://www.yugabyte.com/blog/feed/", "hint": "vendors", "region": "Global" },
+    { "name": "MongoDB Blog", "type": "rss", "url": "https://www.mongodb.com/blog/rss", "hint": "vendors", "region": "Global" },
+
+    { "name": "Planet Python", "type": "rss", "url": "https://planetpython.org/rss20.xml", "hint": "python", "region": "Global", "keywords": "databases?|SQL|SQLAlchemy|SQLite|Postgres|PostgreSQL|psycopg|asyncpg|MySQL|Oracle|oracledb|MongoDB|PyMongo|DuckDB|vectors?|pgvector|embeddings?|RAG|agents?|LLMs?|LangChain|LlamaIndex|MCP|text-to-SQL" },
+    { "name": "Real Python", "type": "rss", "url": "https://realpython.com/atom.xml", "hint": "python", "region": "Global", "keywords": "databases?|SQL|SQLAlchemy|SQLite|Postgres|PostgreSQL|MySQL|MongoDB|DuckDB|vectors?|embeddings?|RAG|agents?|LLMs?|LangChain|LlamaIndex|MCP" },
+    { "name": "LangChain Blog", "type": "rss", "url": "https://blog.langchain.com/rss/", "hint": "python", "region": "US", "keywords": "databases?|SQL|Postgres|PostgreSQL|MongoDB|vectors?|text-to-SQL|retrieval|RAG|memory|MCP" },
+    { "name": "SQLAlchemy releases", "type": "rss", "url": "https://github.com/sqlalchemy/sqlalchemy/releases.atom", "hint": "python", "region": "Global" },
+    { "name": "PyMongo releases", "type": "rss", "url": "https://github.com/mongodb/mongo-python-driver/releases.atom", "hint": "python", "region": "US" },
+    { "name": "python-oracledb releases", "type": "rss", "url": "https://github.com/oracle/python-oracledb/releases.atom", "hint": "python", "region": "US" },
+    { "name": "LangChain MongoDB releases", "type": "rss", "url": "https://github.com/langchain-ai/langchain-mongodb/releases.atom", "hint": "python", "region": "US" },
+    { "name": "MongoDB MCP Server releases", "type": "rss", "url": "https://github.com/mongodb-js/mongodb-mcp-server/releases.atom", "hint": "agents", "region": "US" },
+    { "name": "MCP Toolbox for Databases releases", "type": "rss", "url": "https://github.com/googleapis/genai-toolbox/releases.atom", "hint": "agents", "region": "US" },
+    { "name": "Vanna (text-to-SQL) releases", "type": "rss", "url": "https://github.com/vanna-ai/vanna/releases.atom", "hint": "python", "region": "Global" },
 
     { "name": "Qdrant Blog", "type": "rss", "url": "https://qdrant.tech/blog/index.xml", "hint": "vector", "region": "EU" },
     { "name": "Weaviate Blog", "type": "rss", "url": "https://weaviate.io/blog/rss.xml", "hint": "vector", "region": "EU" },
 
-    { "name": "InfoQ", "type": "rss", "url": "https://feed.infoq.com/", "hint": "agents", "region": "Global", "keywords": "databases?|SQL|Postgres|PostgreSQL|MySQL|vectors?|data platform|lakehouse|Snowflake|Databricks|Oracle|MongoDB|DynamoDB|Spanner|Aurora|text-to-SQL" },
+    { "name": "InfoQ", "type": "rss", "url": "https://feed.infoq.com/", "hint": "agents", "region": "Global", "keywords": "databases?|SQL|Postgres|PostgreSQL|MySQL|vectors?|data platform|lakehouse|Snowflake|Databricks|Oracle|MongoDB|DynamoDB|Spanner|Aurora|text-to-SQL|SQLAlchemy|PyMongo" },
     { "name": "Analytics India Magazine", "type": "rss", "url": "https://analyticsindiamag.com/feed/", "hint": "agents", "region": "India", "keywords": "databases?|SQL|Postgres|PostgreSQL|MySQL|vectors?|data platform|lakehouse|Snowflake|Databricks|Oracle|MongoDB|text-to-SQL" },
     { "name": "DB-Engines Blog", "type": "rss", "url": "https://db-engines.com/en/blog_rss", "hint": "vendors", "region": "EU" },
 
-    { "name": "Hacker News", "type": "hn", "queries": ["database AI", "text-to-SQL", "vector database", "Postgres LLM", "pgvector", "database agent", "MCP database"], "minPoints": 20, "hint": "agents", "region": "Global" }
+    { "name": "Hacker News", "type": "hn", "queries": ["database AI", "text-to-SQL", "vector database", "Postgres LLM", "pgvector", "database agent", "MCP database", "MongoDB", "Atlas Vector Search", "PyMongo", "SQLAlchemy", "Python database", "Python SQL agent"], "minPoints": 20, "hint": "agents", "region": "Global" }
   ]
 }

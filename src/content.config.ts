@@ -25,7 +25,7 @@ const radar = defineCollection({
 		headline: z.string(), // one-sentence summary of the day
 		items: z.array(
 			z.object({
-				category: z.enum(['agents', 'vendors', 'vector', 'research']),
+				category: z.enum(['agents', 'python', 'vendors', 'vector', 'research']),
 				title: z.string(),
 				url: z.string().url(),
 				source: z.string(),

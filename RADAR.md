@@ -53,7 +53,7 @@ Editions are dated in UTC. Each edition stores `publishedAt` (UTC), and the Rada
   "headline": "One sentence on the day's main theme.",
   "items": [
     {
-      "category": "agents | vendors | vector | research",
+      "category": "agents | python | vendors | vector | research",
       "title": "Headline of the source article (may be lightly shortened)",
       "url": "https://original-source",
       "source": "Publication name",
@@ -67,8 +67,9 @@ Editions are dated in UTC. Each edition stores `publishedAt` (UTC), and the Rada
 ## Categories
 
 - `agents`: AI agents, AIOps and LLMs for database operations (tuning, triage, provisioning, text-to-SQL in ops)
-- `vendors`: Oracle, AWS, Azure, Google Cloud, Snowflake, Databricks, Postgres/MySQL ecosystem AI features and releases
-- `vector`: vector search, pgvector, vector databases, RAG data infrastructure
+- `python`: Python for databases and AI agents: drivers and ORMs (SQLAlchemy, psycopg, python-oracledb, PyMongo), agent frameworks with SQL, MongoDB and vector stores (LangChain, LlamaIndex), MCP servers for databases, text-to-SQL libraries and hands-on tutorials
+- `vendors`: Oracle, AWS, Azure, Google Cloud, MongoDB, Snowflake, Databricks, Postgres/MySQL ecosystem AI features and releases
+- `vector`: vector search, pgvector, MongoDB Atlas Vector Search, vector databases, RAG data infrastructure
 - `research`: arXiv, VLDB, SIGMOD, CIDR and similar papers on LLMs + databases or learned database systems
 
 ## Rules

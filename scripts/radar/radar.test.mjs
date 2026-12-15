@@ -108,6 +108,27 @@ test('edition takes links only from candidates and drops weak or invented picks'
 	assert.deepEqual(checkEditionShape(edition), []);
 });
 
+test('python picks are accepted and placed after agents', () => {
+	const c = [
+		{ id: 1, title: 'PyMongo 4.20 adds async vector search helpers', url: 'https://github.com/mongodb/mongo-python-driver/releases/tag/4.20.0', sourceName: 'PyMongo releases', snippet: '' },
+		{ id: 2, title: 'Agents that tune Postgres indexes', url: 'https://a.example.com/agents', sourceName: 'A', snippet: '' },
+		{ id: 3, title: 'MongoDB Atlas Vector Search adds quantization', url: 'https://www.mongodb.com/blog/post/quantization', sourceName: 'MongoDB Blog', snippet: '' },
+	];
+	const why = 'It changes how teams build retrieval on the database they already run.';
+	const output = { headline: 'Python drivers and MongoDB both move closer to AI workloads today.', notes: '', picks: [
+		{ candidate: 3, score: 9, category: 'vector', title: 'MongoDB Atlas Vector Search adds quantization', summary: goodSummary, why },
+		{ candidate: 1, score: 8, category: 'python', title: 'PyMongo 4.20 adds async vector search helpers', summary: goodSummary, why },
+		{ candidate: 2, score: 8, category: 'agents', title: 'Agents that tune Postgres indexes', summary: goodSummary, why },
+	] };
+	const cfg = { ...config, rules: { ...config.rules, minItems: 3 } };
+	const { ok, problems, edition } = assembleEdition(output, { candidates: c, config: cfg, date: '2026-12-15', publishedAt: '2026-12-15T00:31:00Z' });
+	assert.ok(ok, problems.join('; '));
+	assert.deepEqual(edition.items.map((i) => i.category), ['agents', 'python', 'vector']);
+	assert.deepEqual(checkEditionShape(edition), []);
+	assert.ok(config.categories.python && config.sources.some((s) => s.hint === 'python'));
+	assert.ok(config.sources.some((s) => /mongodb/i.test(s.name)));
+});
+
 test('edition is refused when too few items pass', () => {
 	const c = sampleCandidates();
 	const output = { headline: 'A quiet day with one story worth reading for database engineers.', notes: '', picks: [{ candidate: 1, score: 9, category: 'vector', title: 'Only one story', summary: goodSummary, why: 'Only one item is not enough for an edition.' }] };

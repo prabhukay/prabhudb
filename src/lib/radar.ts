@@ -4,6 +4,7 @@ export type Edition = CollectionEntry<'radar'>;
 
 export const CATEGORIES = {
 	agents: 'AI agents & LLMs for DB ops',
+	python: 'Python for databases & AI agents',
 	vendors: 'Vendor & cloud database news',
 	vector: 'Vector & AI-native databases',
 	research: 'Research papers',

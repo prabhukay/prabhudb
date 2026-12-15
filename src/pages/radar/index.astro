@@ -9,14 +9,15 @@ const editions = await getEditions();
 const [today, ...past] = editions;
 ---
 
-<Base title="AI + DB Radar" description="A daily, curated feed of news and research on AI for databases: agents, vendor updates, vector databases and papers.">
+<Base title="AI + DB Radar" description="A daily, curated feed of news and research on AI for databases: agents, Python for databases and AI agents, vendor updates including MongoDB, vector databases and papers.">
 	<div class="wrap narrow">
 		<header class="page-head">
 			<span class="label">Daily feed</span>
 			<h1>AI + DB Radar</h1>
 			<p>
 				A daily pick of what's new in AI for databases: agents and LLMs for database operations,
-				vendor and cloud announcements, vector databases, and research. Links go to the original
+				Python for databases and AI agents, vendor and cloud announcements (MongoDB included),
+				vector databases, and research. Links go to the original
 				sources; summaries are mine. <a href={u('/radar.xml')}>Subscribe via RSS</a>.
 			</p>
 			<p class="radar-when">A new edition is published every day at 00:30 UTC, which is <LocalTime daily="00:30" /> where you are.</p>

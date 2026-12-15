@@ -1,7 +1,7 @@
 // Pure helpers for the AI + DB Radar generator: feed parsing, URL handling,
 // prompt building and validation. No network calls here, so it is easy to test.
 
-export const CATEGORY_ORDER = ['agents', 'vendors', 'vector', 'research'];
+export const CATEGORY_ORDER = ['agents', 'python', 'vendors', 'vector', 'research'];
 
 // ---------- text ----------
 
@@ -222,7 +222,7 @@ export function buildPrompt({ config, candidates, recentEditions, date }) {
 		.map(([k, v]) => `- ${k}: ${v}`)
 		.join('\n');
 	const system = [
-		'You are the editor of "AI + DB Radar", a daily, curated feed of news and research on AI for databases, published on a database engineering blog.',
+		'You are the editor of "AI + DB Radar", a daily, curated feed of news and research on AI for databases, including Python for databases and AI agents, published on a database engineering blog.',
 		'',
 		'Editorial rules:',
 		...config.editorial.map((e) => `- ${e}`),
