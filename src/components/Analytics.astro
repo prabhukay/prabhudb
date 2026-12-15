@@ -1,0 +1,16 @@
+---
+// Cloudflare Web Analytics beacon. Renders nothing until a token is set in src/consts.ts.
+import { ANALYTICS } from '../consts';
+
+const token = ANALYTICS.cloudflareToken.trim();
+const beacon = JSON.stringify({ token });
+---
+
+{token && (
+	<script
+		is:inline
+		defer
+		src="https://static.cloudflareinsights.com/beacon.min.js"
+		data-cf-beacon={beacon}
+	></script>
+)}

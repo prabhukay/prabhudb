@@ -2,6 +2,7 @@
 import { u } from '../lib/url';
 import '../styles/global.css';
 import { SITE, LINKS } from '../consts';
+import Analytics from '../components/Analytics.astro';
 
 interface Props {
 	title?: string;
@@ -72,6 +73,7 @@ const siteLd = {
 		<meta name="generator" content={Astro.generator} />
 		{isHome && <script type="application/ld+json" set:html={JSON.stringify(siteLd)} />}
 		<slot name="head" />
+		<Analytics />
 	</head>
 	<body>
 		<a class="skip" href="#main">Skip to content</a>

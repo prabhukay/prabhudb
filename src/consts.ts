@@ -1,5 +1,5 @@
 // Everything site-wide lives here. Edit this file to rename the site,
-// change links, or switch on the newsletter.
+// change links, switch on the newsletter, or switch on analytics.
 
 export const SITE = {
 	name: 'PrabhuDB',
@@ -23,6 +23,14 @@ export const LINKS = {
 // Buttondown username here. Leave blank to show a "coming soon" note instead.
 export const NEWSLETTER = {
 	buttondownUser: '',
+};
+
+// Visitor analytics: Cloudflare Web Analytics (free, no cookies, shows visits,
+// top pages and countries). Paste the site token from Cloudflare → Web Analytics
+// → prabhudb.com → "Manage site" here. The token is public (it's in every page),
+// so it's safe to commit. Leave blank to switch analytics off. See ANALYTICS.md.
+export const ANALYTICS = {
+	cloudflareToken: '',
 };
 
 // Topics shown on the home page. `tag` must match the tags you use in posts.
