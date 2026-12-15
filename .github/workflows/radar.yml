@@ -1,13 +1,15 @@
-name: AI + DB Radar (daily)
+name: AI + DB Radar (manual)
 
-# Writes and publishes one Radar edition a day with the Claude API.
-# 00:30 UTC = 6:00 AM in India, 9:30 AM in Japan, 1:30 AM in Central Europe,
-# and 4:30 PM Pacific the evening before. GitHub may start scheduled runs a little late.
-# Needs the repository secret ANTHROPIC_API_KEY (see RADAR.md).
+# Writes and publishes a Radar edition with the Claude API, on demand.
+# The daily edition is written by a scheduled Claude run instead (see RADAR.md),
+# so this workflow has no schedule: it runs only when started by hand, and on pull
+# requests to test the generator. A manual run needs the repository secret
+# ANTHROPIC_API_KEY; without it the run stops cleanly and publishes nothing.
+# To make GitHub write the edition every day instead, add the secret and put back:
+#   schedule:
+#     - cron: '30 0 * * *'
 
 on:
-  schedule:
-    - cron: '30 0 * * *'
   workflow_dispatch:
     inputs:
       force:
@@ -69,6 +71,11 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::notice::ANTHROPIC_API_KEY is not set, so no edition was written. See RADAR.md."
+            echo "No API key set; nothing was written." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           args=""
           if [ "${{ inputs.force }}" = "true" ]; then args="$args --force"; fi
           if [ "${{ inputs.dry_run }}" = "true" ]; then args="$args --dry-run"; fi

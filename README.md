@@ -26,7 +26,7 @@ Republishing a trade article? Add `canonicalURL: 'https://original-url'` so sear
 
 ## Daily AI + DB Radar
 
-The Radar at `/radar/` is written automatically every day by `.github/workflows/radar.yml` using the Claude API. Setup (one repository secret), tuning and costs are in [RADAR.md](RADAR.md).
+The Radar at `/radar/` gets a new edition every day from a scheduled Claude run. `.github/workflows/radar.yml` can also write one with the Claude API when started by hand. The schema, categories, rules and the Action's setup are in [RADAR.md](RADAR.md).
 
 ## Live site
 
