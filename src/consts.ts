@@ -30,7 +30,7 @@ export const NEWSLETTER = {
 // → prabhudb.com → "Manage site" here. The token is public (it's in every page),
 // so it's safe to commit. Leave blank to switch analytics off. See ANALYTICS.md.
 export const ANALYTICS = {
-	cloudflareToken: '',
+	cloudflareToken: '556e00911e1d4328a918aac7dfc31cfb',
 };
 
 // Topics shown on the home page. `tag` must match the tags you use in posts.
