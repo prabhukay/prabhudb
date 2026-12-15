@@ -14,10 +14,10 @@ export async function GET(context) {
 		items: editions.map((e) => ({
 			title: `AI + DB Radar: ${longDate(e.data.date)}`,
 			description: e.data.headline,
-			pubDate: e.data.date,
+			pubDate: e.data.publishedAt ?? e.data.date,
 			link: `${base}/radar/${e.id}/`,
 			content: e.data.items
-				.map((i) => `<p><strong>${esc(CATEGORIES[i.category])}:</strong> <a href="${i.url}">${esc(i.title)}</a> (${esc(i.source)}). ${esc(i.summary)}</p>`)
+				.map((i) => `<p><strong>${esc(CATEGORIES[i.category])}:</strong> <a href="${esc(i.url)}">${esc(i.title)}</a> (${esc(i.source)}). ${esc(i.summary)}${i.why ? ` <em>Why it matters:</em> ${esc(i.why)}` : ''}</p>`)
 				.join(''),
 		})),
 	});

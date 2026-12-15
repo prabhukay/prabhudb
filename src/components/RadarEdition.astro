@@ -20,6 +20,7 @@ const groups = order
 						<a href={i.url} rel="noopener" target="_blank">{i.title}</a>
 						<span class="src">{i.source}</span>
 						<p>{i.summary}</p>
+						{i.why && <p class="why"><span class="label">Why it matters</span> {i.why}</p>}
 					</li>
 				))}
 			</ul>

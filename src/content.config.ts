@@ -20,15 +20,17 @@ const blog = defineCollection({
 const radar = defineCollection({
 	loader: glob({ base: './src/content/radar', pattern: '*.json' }),
 	schema: z.object({
-		date: z.coerce.date(),
+		date: z.coerce.date(), // edition date (UTC)
+		publishedAt: z.coerce.date().optional(), // exact publish time (UTC); shown in each reader's own time zone
 		headline: z.string(), // one-sentence summary of the day
 		items: z.array(
 			z.object({
-				category: z.enum(['agents', 'vendors', 'vector', 'research']),
+				category: z.enum(['agents', 'python', 'vendors', 'vector', 'research']),
 				title: z.string(),
 				url: z.string().url(),
 				source: z.string(),
-				summary: z.string(), // one or two sentences, in our own words
+				summary: z.string(), // two or three sentences, in our own words
+				why: z.string().optional(), // one sentence: why it matters to DBAs and data engineers
 			}),
 		),
 	}),

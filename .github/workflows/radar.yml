@@ -1,0 +1,100 @@
+name: AI + DB Radar (daily)
+
+# Writes and publishes one Radar edition a day with the Claude API.
+# 00:30 UTC = 6:00 AM in India, 9:30 AM in Japan, 1:30 AM in Central Europe,
+# and 4:30 PM Pacific the evening before. GitHub may start scheduled runs a little late.
+# Needs the repository secret ANTHROPIC_API_KEY (see RADAR.md).
+
+on:
+  schedule:
+    - cron: '30 0 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Replace today's edition if it already exists"
+        type: boolean
+        default: false
+      dry_run:
+        description: 'Only show the edition in the run log; publish nothing'
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - 'scripts/radar/**'
+      - 'src/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/radar.yml'
+
+concurrency:
+  group: radar-${{ github.event_name == 'pull_request' && github.ref || 'publish' }}
+  cancel-in-progress: false
+
+jobs:
+  # On pull requests: run the generator's tests and make sure the site still builds. No API key used.
+  check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:radar
+      - run: npm run build
+
+  publish:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # commit the new edition
+      actions: write # start the Pages deploy (pushes made with GITHUB_TOKEN don't trigger it)
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Write today's edition
+        id: radar
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          args=""
+          if [ "${{ inputs.force }}" = "true" ]; then args="$args --force"; fi
+          if [ "${{ inputs.dry_run }}" = "true" ]; then args="$args --dry-run"; fi
+          node scripts/radar/generate.mjs $args
+
+      - name: Check the site still builds
+        if: steps.radar.outputs.written == 'true'
+        run: npm run build
+
+      - name: Commit and push
+        if: steps.radar.outputs.written == 'true'
+        env:
+          FILE: ${{ steps.radar.outputs.file }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$FILE"
+          git commit -m "Radar: add $(basename "$FILE" .json) edition"
+          for i in 1 2 3; do
+            git pull --rebase origin "${{ github.event.repository.default_branch }}" && git push && exit 0
+            sleep 5
+          done
+          exit 1
+
+      - name: Publish the site
+        if: steps.radar.outputs.written == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref "${{ github.event.repository.default_branch }}"

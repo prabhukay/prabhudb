@@ -24,6 +24,10 @@ Tags that match the topics in `src/consts.ts` (`ai-agents`, `autonomous-db`, `ob
 
 Republishing a trade article? Add `canonicalURL: 'https://original-url'` so search engines credit the original.
 
+## Daily AI + DB Radar
+
+The Radar at `/radar/` is written automatically every day by `.github/workflows/radar.yml` using the Claude API. Setup (one repository secret), tuning and costs are in [RADAR.md](RADAR.md).
+
 ## Live site
 
 https://prabhudb.com (repo: https://github.com/prabhukay/prabhudb)

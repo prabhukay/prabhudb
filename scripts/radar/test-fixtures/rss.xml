@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+<channel><title>Example DB Blog</title>
+<item>
+  <title><![CDATA[Announcing vector search in ExampleDB 5.0 &amp; more]]></title>
+  <link>https://blog.example.com/vector-search-5?utm_source=rss&amp;utm_medium=feed</link>
+  <pubDate>Mon, 14 Dec 2026 18:00:00 GMT</pubDate>
+  <description>&lt;p&gt;ExampleDB 5.0 adds &lt;b&gt;HNSW indexes&lt;/b&gt; for vectors.&lt;/p&gt;</description>
+</item>
+<item>
+  <title>Webinar: join our holiday party</title>
+  <link>https://blog.example.com/party</link>
+  <pubDate>Mon, 14 Dec 2026 10:00:00 GMT</pubDate>
+  <description>Fun times.</description>
+</item>
+<item>
+  <title>Old news about databases</title>
+  <link>https://blog.example.com/old</link>
+  <pubDate>Mon, 01 Dec 2026 10:00:00 GMT</pubDate>
+  <description>Too old.</description>
+</item>
+</channel></rss>

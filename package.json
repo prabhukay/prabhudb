@@ -6,7 +6,10 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build && pagefind --site dist",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "radar": "node scripts/radar/generate.mjs",
+    "radar:candidates": "node scripts/radar/generate.mjs --candidates",
+    "test:radar": "node --test scripts/radar/radar.test.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.2.0",
@@ -14,5 +17,8 @@
     "@astrojs/sitemap": "^3.7.8",
     "astro": "^7.5.1",
     "pagefind": "^1.6.0"
+  },
+  "devDependencies": {
+    "@anthropic-ai/sdk": "^1.21.0"
   }
 }
