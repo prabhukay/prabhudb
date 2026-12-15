@@ -1,0 +1,31 @@
+{
+ "case": "hidden-column-stays-hidden",
+ "turns": [
+  {
+   "fingerprint": "a16f1a7f17aad4fb",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "t1",
+     "name": "describe_table",
+     "input": {
+      "table": "instances"
+     }
+    }
+   ],
+   "usage": null
+  },
+  {
+   "fingerprint": "a16f1a7f17aad4fb",
+   "stop_reason": "end_turn",
+   "content": [
+    {
+     "type": "text",
+     "text": "Owner email addresses are not available to me: the column is hidden from this read-only access. The team that owns the inventory can share them."
+    }
+   ],
+   "usage": null
+  }
+ ]
+}
