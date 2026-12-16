@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-15",
+  "headline": "An open-weight model reaches frontier-level results on UK government cyber ranges, AI agents now send most of the tokens on one large routing platform, and several API and Kubernetes deadlines land this week.",
+  "items": [
+    {
+      "category": "ai",
+      "title": "UK AI Security Institute says an open-weight Kimi model matches Claude Mythos 5 on new cyber ranges",
+      "url": "https://www.theregister.com/a/5315745",
+      "source": "The Register (reporting a UK AI Security Institute assessment)",
+      "region": "UK / China",
+      "summary": "On the institute's new simulated attack ranges, Moonshot AI's Kimi K3.1 Pro finished the intermediate range in 3 of 10 attempts against 2 of 10 for Claude Mythos 5, and neither cleared the hardest range. The institute also reports that the open-weight model refused none of the offensive tasks and needed no jailbreak. Results come from simulated networks with no active defenders, so they are not a measure of real-world attack success.",
+      "why": "Offensive-capable models with no refusals are now downloadable, so defenders should assume faster exploit development and patch internet-facing systems sooner."
+    },
+    {
+      "category": "ai",
+      "title": "OpenRouter's State of AI 2026 report: agents now send 79 percent of tokens",
+      "url": "https://www.i-scoop.eu/openrouter-state-of-ai-2026/",
+      "source": "i-SCOOP (reporting OpenRouter data)",
+      "region": "Europe / Global",
+      "summary": "Other findings from the report behind yesterday's open-weight item: traffic from API keys that behave like agents grew from 19 percent of tokens in December 2025 to 79 percent in November, while making only 21 percent of requests and 54 percent of spend. The report also says paid prices per token fell sharply, and that only about 4 percent of customer routing rules pin data to a region. It describes one platform's traffic, so treat the shares as indicative rather than market-wide.",
+      "why": "Agent workloads are long-context and cache-heavy, which changes how teams should size, price and monitor model usage."
+    },
+    {
+      "category": "security",
+      "title": "Cisco Secure Email Gateway flaw CVE-2026-131530 is being exploited and is on CISA's known-exploited list",
+      "url": "https://www.helpnetsecurity.com/2026/12/10/cve-2026-131530-cisco-email-gateway-exploitation/",
+      "source": "Help Net Security",
+      "region": "Global",
+      "summary": "A crafted email carrying code in certain SMTP headers can lead to code execution with root privileges on an affected gateway. Cisco published its advisory on December 9, the same day CISA added the flaw to its known-exploited catalog. A fixed Anti-Spam engine is available, and Cisco has not said who is behind the attacks or how widespread they are.",
+      "why": "Email gateways sit at the network edge with high privileges, so exposed appliances should be updated and checked for compromise first."
+    },
+    {
+      "category": "security",
+      "title": "Android's December security bulletin is small: 21 fixes after November's 216",
+      "url": "https://forest.watch.impress.co.jp/docs/news/2162656.html",
+      "source": "Impress Watch",
+      "region": "Japan",
+      "summary": "Google's December bulletin lists three Critical and 18 High issues, including a privilege-escalation bug that needs no user interaction. As usual it has two patch levels, and a device needs 2026-12-05 or later to have every fix.",
+      "why": "Fleet and device-management teams should check for the 2026-12-05 level rather than assuming a December update means full coverage."
+    },
+    {
+      "category": "dev",
+      "title": "Kubernetes 1.38 is scheduled for December 16, and older EKS versions now cost more",
+      "url": "https://tech-insider.org/kubernetes-1-38-release-date-eks-aks-gke-upgrade-deadlines/",
+      "source": "Tech Insider",
+      "region": "Global",
+      "summary": "Kubernetes 1.38 is planned for December 16, and managed services typically trail the upstream release by several weeks. The same coverage notes that Amazon EKS moved Kubernetes 1.34 out of standard support on December 2, so clusters still on it pay an extended-support rate, and that patch releases 1.37.4 and 1.36.8 shipped on December 8 with security fixes. A scheduled date is a plan, not a shipped release.",
+      "why": "Version support windows are a cost and security deadline, so upgrade plans should be driven by them rather than by release excitement."
+    },
+    {
+      "category": "dev",
+      "title": "Model deprecations and reroutes land this week for OpenAI and Gemini API users",
+      "url": "https://qcode.cc/en/ai-model-releases-december-2026",
+      "source": "qcode.cc model tracker (summarising vendor pages)",
+      "region": "Global",
+      "summary": "The tracker lists OpenAI's API shutdown of the gpt-5 family and the o3 models on December 11, and says calls to the Gemini 4 Argon model are routed to Gemini 4 Carbon from December 15 at a higher per-token price. These are third-party summaries of vendor notices, so confirm against the vendors' own deprecation pages before acting.",
+      "why": "Hard-coded model names in scripts and cron jobs can fail or change cost silently, so check them against current deprecation lists."
+    }
+  ]
+}
