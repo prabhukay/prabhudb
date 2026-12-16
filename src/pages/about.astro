@@ -4,32 +4,33 @@ import Base from '../layouts/Base.astro';
 import { SITE, LINKS } from '../consts';
 ---
 
-<Base title={`About ${SITE.author}`} description={`About ${SITE.author}: database platform engineer, author and IEEE Senior Member.`}>
+<Base title={`About ${SITE.author}`} description={`About ${SITE.author}: database leader, author and IEEE Senior Member.`}>
 	<div class="wrap">
 		<header class="page-head">
 			<span class="label">About</span>
 			<h1 id="author">Hi, I’m {SITE.author}.</h1>
-			<p>I've spent more than two decades keeping databases fast, safe and boring, and the last few years teaching them to look after themselves.</p>
+			<p>I created PrabhuDB to share what I’ve learned in more than two decades of building and running databases around the clock.</p>
 		</header>
 
 		<div class="split">
 			<div class="prose">
 				<p>
-					I'm a Consulting Member of Technical Staff at Oracle in Seattle, working on database
-					platform engineering for cloud applications at fleet scale: provisioning automation,
-					health checks, compliance monitoring and the ETL pipelines that tie them together.
+					Earlier in my career, I worked on a petabyte-scale enterprise data warehouse. Today, as a Consulting
+					Member of Technical Staff, I work on cloud fleets of thousands of databases. I’ve led work on provisioning, health checks, backup
+					verification, and the data pipelines that help engineers see when something has gone wrong.
 				</p>
 				<p>
-					Before that I worked across Oracle Cloud Infrastructure, Amazon (AWS RDS, big data and
-					marketplace data engineering), SAP Ariba, Symantec, IBM and several consulting firms.
-					I've been working with databases since 2000.
+					My focus now is how to use AI responsibly in database operations. When an AI assistant
+					recommends a faster SQL query, how do you prove it still returns the same results? When a
+					backup job reports success, how do you know you can recover the last order a customer placed?
+					I write for DBAs, SREs, and platform engineers who face questions like these. On PrabhuDB,
+					you’ll find runnable labs, practical tools, and field notes on what to automate, what to
+					verify, and when to bring in a person.
 				</p>
-				<h2>Why this site</h2>
 				<p>
-					AI is changing how databases are operated, but most of what's written about it is either
-					vendor marketing or toy demos. I write for practicing DBAs, SREs and platform engineers
-					who need to know what actually works in production, what to automate, what to keep a
-					human on, and how to check a model's recommendation before it touches a live system.
+					I’m the author of <em>Winning with DataOps</em> (2023) and <em>The AI-Augmented DBA</em> (2026),
+					and I’ve coauthored peer-reviewed research on data engineering and AI. I’m an IEEE Senior
+					Member and hold the AWS Certified Solutions Architect – Professional certification.
 				</p>
 				<h2>Publications</h2>
 				<ul>
@@ -40,11 +41,8 @@ import { SITE, LINKS } from '../consts';
 
 			<aside class="card">
 				<dl>
-					<div><dt>Role</dt><dd>Consulting Member of Technical Staff, Oracle</dd></div>
-					<div><dt>Based in</dt><dd>Seattle, WA</dd></div>
 					<div><dt>Focus</dt><dd>AI for database operations, autonomous databases, DataOps</dd></div>
-					<div><dt>Credentials</dt><dd>IEEE Senior Member · AWS Certified Solutions Architect, Professional · Oracle Autonomous Database Cloud Professional</dd></div>
-					<div><dt>Education</dt><dd>MBA, Alagappa University · BSc Mathematics, University of Madras</dd></div>
+					<div><dt>Credentials</dt><dd>IEEE Senior Member · AWS Certified Solutions Architect – Professional</dd></div>
 					<div>
 						<dt>Elsewhere</dt>
 						<dd>
