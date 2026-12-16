@@ -17,24 +17,33 @@ const [today] = await getEditions();
 
 <Base title={`${SITE.author}’s Blog on Databases, AI and Cloud`}>
 	<section class="hero">
-		<div class="wrap">
-			<p class="query" aria-hidden="true">
-				SQL&gt; <span class="kw">SELECT</span> insight <span class="kw">FROM</span> databases <span class="kw">JOIN</span> ai <span class="kw">JOIN</span> cloud<span class="cursor"></span>
-			</p>
-			<h1>Databases that run themselves, and the engineers who <em>make them</em>.</h1>
-			<p class="lede">
-				I’m <a href={u('/about/')}>{SITE.author}</a>, and {SITE.name} is my technical blog. I write about agents that handle
-				routine fixes, telemetry that predicts failure, LLMs that help tune SQL without being
-				trusted blindly, and running all of it at cloud scale. Lessons from more than two decades of running data platforms.
-			</p>
-			<div class="cta">
-				{restoreLab ? (
-					<a class="btn btn-primary" href={u(`/blog/${restoreLab.id}/`)}>Try the backup restore lab →</a>
-				) : (
-					<a class="btn btn-primary" href={u('/blog/')}>Read the writing →</a>
-				)}
-				<a class="btn btn-ghost" href={u('/about/')}>About me</a>
+		<div class="wrap hero-grid">
+			<div>
+				<h1>Databases that run themselves, and the engineers who make them.</h1>
+				<p class="lede">
+					I’m <a href={u('/about/')}>{SITE.author}</a>, and {SITE.name} is my technical blog. I write about agents that handle
+					routine fixes, telemetry that predicts failure, LLMs that help tune SQL without being
+					trusted blindly, and running all of it at cloud scale. Lessons from more than two decades of running data platforms.
+				</p>
+				<div class="cta">
+					{restoreLab ? (
+						<a class="btn btn-primary" href={u(`/blog/${restoreLab.id}/`)}>Try the backup restore lab →</a>
+					) : (
+						<a class="btn btn-primary" href={u('/blog/')}>Read the writing →</a>
+					)}
+					<a class="btn btn-ghost" href={u('/about/')}>About me</a>
+				</div>
 			</div>
+			<figure class="plan" aria-label="An AI-suggested index change shown as a plan with a human approval step">
+				<div class="plan-bar"><b>EXPLAIN agent_action</b><span>orders_db</span></div>
+				<ol>
+					<li style="--d:0"><span><span class="arrow">▸</span>Apply index change</span><span class="pill hold">waits</span><small>CREATE INDEX CONCURRENTLY on orders(customer_id)</small></li>
+					<li style="--d:1"><span><span class="arrow">↳</span>Human approval</span><span class="pill hold">required</span><small>Owner reviews the plan and the rollback</small></li>
+					<li style="--d:2"><span><span class="arrow">↳</span>Dry run on a replica</span><span class="pill ok">passed</span><small>p95 latency down, no new lock waits</small></li>
+					<li style="--d:3"><span><span class="arrow">↳</span>LLM suggestion</span><span class="pill">untrusted</span><small>Treated as a hint, never as a command</small></li>
+				</ol>
+				<div class="plan-foot">Read from the bottom up: the model proposes, the checks decide.</div>
+			</figure>
 		</div>
 	</section>
 
