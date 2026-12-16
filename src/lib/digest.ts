@@ -3,9 +3,13 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 export type DigestEdition = CollectionEntry<'digest'>;
 
 export const DIGEST_CATEGORIES = {
-	ai: 'AI & machine learning',
+	ai: 'AI & LLMs',
+	data: 'Databases',
+	python: 'Python',
+	mongodb: 'MongoDB',
+	etl: 'ETL & data pipelines',
+	// Older editions only
 	cloud: 'Cloud & infrastructure',
-	data: 'Data & analytics',
 	security: 'Security & reliability',
 	dev: 'Developer tools & open source',
 } as const;

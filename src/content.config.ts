@@ -44,7 +44,7 @@ const digest = defineCollection({
 		headline: z.string(),
 		items: z.array(
 			z.object({
-				category: z.enum(['ai', 'cloud', 'data', 'security', 'dev']),
+				category: z.enum(['ai', 'data', 'python', 'mongodb', 'etl', 'cloud', 'security', 'dev']),
 				title: z.string(),
 				url: z.string().url(),
 				source: z.string(),
