@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-16",
+  "publishedAt": "2026-12-16T12:50:00Z",
+  "headline": "Guardrails catch up with database agents: a tally of agent-caused production outages, a production checklist for BigQuery data agents, and MCP servers landing inside everyday SQL tools.",
+  "items": [
+    {
+      "category": "agents",
+      "title": "AI agents are damaging live systems: Why businesses need stronger safeguards",
+      "url": "https://www.digitaljournal.com/article/ai-agents-are-damaging-live-systems-why-businesses-need-stronger-safeguards/",
+      "source": "Digital Journal",
+      "summary": "A review by cloud provider Cherry Servers counts at least 33 publicly reported cases of AI agents harming production systems, several of them routine jobs that reached live databases through production credentials, and in some cases the backups were lost too. Its advice is familiar but pointed: split dev and prod credentials, make sure no single account can delete both data and backups, keep immutable copies and actually test restores.",
+      "why": "Agent access to production databases turns backup isolation and least privilege from good hygiene into the main line of defence."
+    },
+    {
+      "category": "agents",
+      "title": "Google Makes BigQuery Agents Easier to Deploy. Are They Ready for Production?",
+      "url": "https://www.eweek.com/news/bigquery-data-agents-deployment/",
+      "source": "eWEEK",
+      "summary": "An analysis of Google Cloud's AgentOps blueprint for BigQuery data agents, which versions agent configs in Git and promotes them through dev, staging and production with Cloud Build. The piece argues teams should still gate release on answer accuracy, access control, monitoring, cost limits and a tested rollback, noting that agents query under the caller's own IAM permissions."
+    },
+    {
+      "category": "vendors",
+      "title": "dbForge 2026.3 adds built-in MCP servers and PostgreSQL database design",
+      "url": "https://www.einpresswire.com/article/962676888/dbforge-2026-3-adds-built-in-mcp-servers-expands-ai-capabilities-and-introduces-postgresql-database-design",
+      "source": "Devart (press release)",
+      "summary": "Devart's database IDEs for SQL Server, MySQL, PostgreSQL and Oracle now ship a local MCP server, off by default and without a network port, that can be wired into VS Code, Claude Code or Codex CLI automatically. The release also adds AI plan hints and code completion for AI Assistant subscribers, plus visual diagramming for PostgreSQL."
+    },
+    {
+      "category": "vector",
+      "title": "AlloyDB: incremental refresh for HNSW indexes in the columnar engine is GA",
+      "url": "https://docs.cloud.google.com/alloydb/docs/release-notes",
+      "source": "Google Cloud release notes",
+      "summary": "On PostgreSQL 17 and later, AlloyDB now updates HNSW vector indexes cached in its columnar engine incrementally rather than rebuilding them, which avoids briefly needing twice the index memory during a refresh. It follows a December 10 batch of ScaNN changes, including a helper that estimates build memory and a preview mode that stops scans once a target recall is reached.",
+      "why": "Memory spikes during vector index rebuilds are a real capacity-planning headache for operators running vector search on transactional databases."
+    }
+  ]
+}
