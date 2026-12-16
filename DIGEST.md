@@ -14,7 +14,6 @@ One JSON file per day in `src/content/digest/`, named `YYYY-MM-DD.json` (Pacific
       "title": "Headline of the source article (may be lightly shortened)",
       "url": "https://original-source",
       "source": "Publication name",
-      "region": "Where the story or source is from, e.g. US, UK, India, Japan, Malaysia, Global",
       "summary": "Two or three sentences in our own words: what happened, with the key specifics.",
       "why": "One sentence: why it matters to working engineers."
     }
@@ -33,7 +32,7 @@ One JSON file per day in `src/content/digest/`, named `YYYY-MM-DD.json` (Pacific
 ## Rules
 
 - 6 to 10 items. Prefer items from the last 48 hours; never repeat a URL from the previous 7 editions.
-- **Global spread:** draw from sources across regions (North America, Europe, India, East and Southeast Asia, Middle East, Africa, Latin America). Aim for at least three different regions per edition and fill `region` on every item.
+- **Useful tech bites only.** Pick items an engineer can learn from or act on: releases, tools, techniques, vulnerabilities and patches, benchmarks, usage data. Skip country, politics, policy, funding, deal and company-drama news, and don't balance the edition by region or source country.
 - Every item links to the original or best available source. Prefer primary sources (vendor and project blogs, advisories, official statements) over aggregators.
 - Summaries are written fresh in our own words. No quotes, no copied sentences.
 - Verify every claim against a source you opened or a search result. If sources disagree on a number, say "more than" or note the disagreement. Mark unconfirmed reports as unconfirmed.

@@ -7,7 +7,6 @@
       "title": "South Korea launches free government-backed AI agents for the public",
       "url": "https://www.koreajoongangdaily.com/business/korea-launches-free-ai-agents-nationwide/13023255",
       "source": "Korea JoongAng Daily",
-      "region": "South Korea",
       "summary": "Three free agents from consortia led by SK Telecom, KT and Kakao went live on December 15 under the science ministry's AI for All project, reachable through channels such as text, phone calls and KakaoTalk. The government plans to spend 250 billion won (about $189 million) next year on unlimited access to general chatbots and government-linked services, with the programme running to at least 2030.",
       "why": "A national, state-funded agent service is a large test of how assistants behave at population scale, including over plain phone and SMS."
     },
@@ -16,7 +15,6 @@
       "title": "DeepSeek updates V4.1-Flash, trained on both Nvidia and Huawei Ascend chips",
       "url": "https://technode.com/2026/12/15/deepseek-updates-v4-1-flash-trained-jointly-on-nvidia-and-huawei-ascend-chips/",
       "source": "TechNode",
-      "region": "China",
       "summary": "DeepSeek released V4.1-Flash-1214 on December 14, with weights on Hugging Face and ModelScope and no change to API access or pricing. The company says it improves computer use and parallel tool calls; those performance claims are its own.",
       "why": "Teams calling the DeepSeek API are now on the new version, so agent workflows should be re-tested."
     },
@@ -25,7 +23,6 @@
       "title": "UK orders Meta to let rival AI agents operate on WhatsApp during its probe",
       "url": "https://www.gov.uk/government/news/cma-orders-meta-to-allow-rival-ai-agents-access-to-whatsapp",
       "source": "UK Competition and Markets Authority",
-      "region": "UK",
       "summary": "The regulator imposed interim measures on December 14 requiring Meta to allow other AI agents on WhatsApp on the terms that applied before its investigation opened on December 9. It has not concluded that Meta broke competition law.",
       "why": "Anyone building an assistant on a messaging platform depends on access terms that regulators are now actively shaping."
     },
@@ -34,7 +31,6 @@
       "title": "Omantel-led group plans a $1.5 billion-plus AI data center in Oman",
       "url": "https://www.zawya.com/en/press-release/companies-news/omantel-leads-consortium-for-an-ai-data-centre-development-in-oman-2941860",
       "source": "Zawya (company press release)",
-      "region": "Oman",
       "summary": "The consortium plans a 150 MW facility in Salalah using Nvidia's Vera Rubin architecture, with Brookfield-backed Radiant as a co-investor. A first 50 MW phase is targeted for the first half of 2028; the figures and timeline are plans, not completed work.",
       "why": "It adds another prospective region for AI compute in the Middle East, though capacity is more than a year away."
     },
@@ -43,7 +39,6 @@
       "title": "Nvidia agrees to take a 14 percent stake in L&T's AI infrastructure unit",
       "url": "https://inc42.com/buzz/nvidia-to-pick-up-14-stake-in-lts-ai-infra-arm-for-₹219-cr/",
       "source": "Inc42",
-      "region": "India",
       "summary": "Nvidia is to acquire up to 14.04 percent of LTN Compute, a Larsen & Toubro subsidiary, for 218.6 crore rupees, subject to customary closing conditions. The unit has an order from Together AI for an AI factory at L&T's Chennai data center.",
       "why": "Domestic GPU capacity in India is growing, which matters for teams with data residency or latency needs."
     },
@@ -52,7 +47,6 @@
       "title": "PgBouncer 1.26.2 fixes ten CVEs, including login and privilege flaws",
       "url": "https://www.pgbouncer.org/2026/12/pgbouncer-1-26-2",
       "source": "PgBouncer project",
-      "region": "Global",
       "summary": "The December 15 release fixes, among others, a case where a NULL password from auth_query lets an attacker who knows the role name log in, and a flaw that can run a client's queries with the auth_user's privileges. Another, limited to transaction and statement pooling, can run SQL as a different user in a different database. The project advises all users to upgrade.",
       "why": "PgBouncer sits in front of many PostgreSQL deployments, so check your auth and pooling settings and upgrade soon."
     },
@@ -61,7 +55,6 @@
       "title": "BigQuery previews in-place edition upgrades and makes pipeline property graphs generally available",
       "url": "https://docs.cloud.google.com/bigquery/docs/release-notes",
       "source": "Google Cloud release notes",
-      "region": "US",
       "summary": "A December 15 preview lets commitments and reservations move to a higher edition without being deleted and recreated. A day earlier, Google made property graphs in pipelines generally available, modelling tables and views as nodes and edges, along with custom constraints for several more resource types.",
       "why": "In-place upgrades remove a disruptive step from capacity changes, and graph modelling now fits inside existing pipelines."
     },
@@ -70,7 +63,6 @@
       "title": "VMware vCenter authentication bypass is being exploited",
       "url": "https://cybersecuritynews.com/vmware-vcenter-vulnerability-cve-2026-123903/",
       "source": "Cyber Security News",
-      "region": "Global",
       "summary": "CISA added CVE-2026-123903, rated 9.8, to its known-exploited list on December 15 and gave US federal agencies until December 18. The flaw in the VMware Directory Service lets an unauthenticated network attacker get past login; fixes include vCenter 9.1.2, 9.0.2.0300 and 8.0 Update 3m, and no workaround is listed.",
       "why": "vCenter controls whole virtual estates, so patch now and also look for unexpected admin accounts."
     },
@@ -79,7 +71,6 @@
       "title": "A self-spreading worm is exploiting the NemesIIS flaw in ASP.NET on IIS",
       "url": "https://thehackernews.com/2026/12/self-spreading-worm-exploits-critical.html",
       "source": "The Hacker News",
-      "region": "Global",
       "summary": "ESET has described a worm that scans for and exploits CVE-2026-142748, a remote code execution bug rated 9.8 that Microsoft fixed in December. Huntress counted at least 3,395 affected servers as of December 12, and ransomware has been among the payloads. Web shells that read machine keys can survive patching.",
       "why": "Patch and restart internet-facing IIS servers, then hunt for web shells and rotate keys if compromise is suspected."
     },
@@ -88,7 +79,6 @@
       "title": "GitHub estimates Copilot Fusion uses less energy per coding-agent task",
       "url": "https://blog.github.com/ai-and-ml/github-copilot/how-github-copilot-fusion-can-save-energy-on-coding-agent-tasks/",
       "source": "GitHub Blog",
-      "region": "US",
       "summary": "On Terminal-Bench 4.1, GitHub says its top multi-model setup used an estimated 41 percent less energy and cost 58 percent less per attempt than the runner-up, while succeeding more often. The energy figures are modelled from token use rather than measured, and come from the vendor of the product.",
       "why": "Routing work across several models can change agent cost and energy a lot, which is worth measuring on your own tasks."
     }

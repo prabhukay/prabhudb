@@ -17,7 +17,7 @@ const groups = order
 				{g.items.map((i) => (
 					<li>
 						<a href={i.url} rel="noopener" target="_blank">{i.title}</a>
-						<span class="src">{i.source}{i.region ? ` · ${i.region}` : ''}</span>
+						<span class="src">{i.source}</span>
 						<p>{i.summary}{i.why ? <> <strong>Why it matters:</strong> {i.why}</> : null}</p>
 					</li>
 				))}

@@ -7,7 +7,6 @@
       "title": "Microsoft's December Patch Tuesday fixes a critical .NET Framework flaw dubbed NemesIIS",
       "url": "https://cyberscoop.com/microsoft-december-2026-patch-tuesday-1329-vulnerabilities/",
       "source": "CyberScoop",
-      "region": "Global",
       "summary": "CVE-2026-142748 scores 9.8 and lets an unauthenticated attacker run code on IIS servers hosting ASP.NET Framework apps with a single HTTP request, across Windows Server 2012 through 2025. A Searchlight Cyber researcher found it with help from OpenAI models, and the technical writeup is being held back while people patch. The release as a whole fixes well over 1,300 flaws, though outlets count it slightly differently.",
       "why": "Internet-facing IIS servers are the first thing to inventory and patch; AI-assisted bug hunting is now producing headline-grade findings."
     },
@@ -16,7 +15,6 @@
       "title": "Google begins rolling out its Gemini agent and 'minis' across Workspace",
       "url": "https://9to5google.com/2026/12/09/gemini-agent-google-workspace/",
       "source": "9to5Google",
-      "region": "US",
       "summary": "The rollout started on December 9 in phases, reaching new self-serve Business customers first, with the agent working inside Gmail, Docs, Sheets and Chat. Minis, narrower agents with their own role or project, are launching in preview. Existing customers get access over the coming weeks.",
       "why": "Agents with their own identities and permissions make access control and audit trails a day-one design question, not a later one."
     },
@@ -25,25 +23,14 @@
       "title": "Open-weight models now carry most traffic on OpenRouter, mostly from Chinese labs",
       "url": "https://cryptobriefing.com/openrouter-open-weight-models-token-share-2026/",
       "source": "Crypto Briefing (reporting OpenRouter data)",
-      "region": "China / Global",
       "summary": "The reported figures put open-weight models at 31 percent of token traffic in early December 2025 and 78 percent by late November 2026, with Chinese-developed models making up most of that volume. This is one routing platform's traffic, and tokens are not spend: closed models still collect most of the revenue.",
       "why": "Model choice is increasingly a cost and procurement decision, and teams should be able to swap models without rewriting their application."
-    },
-    {
-      "category": "cloud",
-      "title": "Malaysia reportedly plans two separate sovereign AI systems, one US-based and one Chinese",
-      "url": "https://theedgemalaysia.com/node/829051",
-      "source": "The Edge Malaysia (citing Bloomberg)",
-      "region": "Malaysia",
-      "summary": "Anonymous sources say the plan follows US pressure on the prime minister, with a US-backed consortium led by IBM alongside a Chinese-technology build, and that officials are still deciding which government data each system would hold. Running both could raise infrastructure cost and complexity. These are unconfirmed reports.",
-      "why": "Data residency and sovereignty requirements are pushing governments toward multi-vendor, split-by-data-class architectures."
     },
     {
       "category": "cloud",
       "title": "UK AI cloud Nscale drops its $1.65 billion Anyscale acquisition",
       "url": "https://www.verdict.co.uk/nscale-anyscale-call-off-acquisition-deal/",
       "source": "Verdict",
-      "region": "UK",
       "summary": "The two companies agreed to end the deal and become partners instead, launching an inference service through OpenRouter. Reports link the change to Nscale's financing pressure after its IPO slipped to 2027. Anyscale stays independent and keeps serving customers on all infrastructure providers.",
       "why": "Capital-heavy GPU cloud providers carry financing risk, which is worth weighing in any long compute contract."
     },
@@ -52,7 +39,6 @@
       "title": "Google Quantum AI will install its first on-premises commercial quantum computer at MIT",
       "url": "https://blog.google/innovation-and-ai/models-and-research/quantum-computing/google-quantum-computer-mit/",
       "source": "Google",
-      "region": "US",
       "summary": "Google will build, operate and support the system at MIT's new Quantum Systems Laboratory in Cambridge, Massachusetts. Installation begins next year, and MIT says the machine becomes available to researchers in 2028. The contract value has not been disclosed.",
       "why": "A step from quantum as a cloud service toward installed, vendor-operated hardware, but still years from production use."
     }

@@ -48,7 +48,6 @@ const digest = defineCollection({
 				title: z.string(),
 				url: z.string().url(),
 				source: z.string(),
-				region: z.string().optional(), // where the story or source is from, e.g. "India", "EU", "Japan"
 				summary: z.string(),
 				why: z.string().optional(), // one sentence: why it matters to practitioners
 			}),
