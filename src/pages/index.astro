@@ -19,6 +19,9 @@ const [today] = await getEditions();
 	<section class="hero">
 		<div class="wrap hero-grid">
 			<div>
+				<p class="query" aria-hidden="true">
+					SQL&gt; <span class="kw">SELECT</span> insight <span class="kw">FROM</span> databases <span class="kw">JOIN</span> ai <span class="kw">JOIN</span> cloud<span class="cursor"></span>
+				</p>
 				<h1>Databases that run themselves, and the engineers who make them.</h1>
 				<p class="lede">
 					I’m <a href={u('/about/')}>{SITE.author}</a>, and {SITE.name} is my technical blog. I write about agents that handle
