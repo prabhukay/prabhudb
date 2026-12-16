@@ -32,3 +32,29 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # Tell Bing, Yandex, Naver, Seznam and other IndexNow search engines that pages
+  # changed, so new posts show up in their results within days, not weeks.
+  # The key file lives in public/ (see INDEXNOW_KEY). A failure here never breaks the deploy.
+  indexnow:
+    needs: deploy
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    env:
+      SITE: https://prabhudb.com
+      INDEXNOW_KEY: 6dfa4d1d308c2360540ddafd7ff687fe
+    steps:
+      - name: Submit sitemap URLs to IndexNow
+        run: |
+          sleep 30
+          curl -fsSL "$SITE/sitemap-0.xml" | grep -o '<loc>[^<]*</loc>' | sed 's/<\/\?loc>//g' > urls.txt
+          wc -l urls.txt
+          python3 - <<'PY'
+          import json, os
+          urls = [l.strip() for l in open('urls.txt') if l.strip()]
+          body = {"host": "prabhudb.com", "key": os.environ["INDEXNOW_KEY"],
+                  "keyLocation": f"{os.environ['SITE']}/{os.environ['INDEXNOW_KEY']}.txt", "urlList": urls}
+          json.dump(body, open('indexnow.json', 'w'))
+          PY
+          curl -sS -o /dev/null -w 'IndexNow HTTP %{http_code}\n' -X POST https://api.indexnow.org/indexnow \
+            -H 'Content-Type: application/json; charset=utf-8' --data @indexnow.json

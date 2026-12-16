@@ -15,7 +15,7 @@ export const LINKS = {
 	scholar: 'https://scholar.google.com/citations?user=qG4Yl5cAAAAJ',
 	// Fill these in (or leave blank to hide them).
 	linkedin: '',
-	github: '',
+	github: 'https://github.com/prabhukay',
 	email: '',
 };
 
