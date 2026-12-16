@@ -1,8 +1,8 @@
 ---
 import { CATEGORIES, type Edition } from '../lib/radar';
 
-interface Props { edition: Edition; perCategory?: number }
-const { edition, perCategory } = Astro.props;
+interface Props { edition: Edition; perCategory?: number; showLabels?: boolean }
+const { edition, perCategory, showLabels = true } = Astro.props;
 const order = Object.keys(CATEGORIES) as (keyof typeof CATEGORIES)[];
 const items = edition.data.items;
 const groups = order
@@ -13,7 +13,7 @@ const groups = order
 <div class="radar">
 	{groups.map((g) => (
 		<section class="radar-group">
-			<h3 class="label">{g.label}</h3>
+			{showLabels && <h3 class="label">{g.label}</h3>}
 			<ul>
 				{g.items.map((i) => (
 					<li>
