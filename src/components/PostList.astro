@@ -3,8 +3,8 @@ import { u } from '../lib/url';
 import type { Post } from '../lib/posts';
 import { formatDate } from '../lib/posts';
 
-interface Props { posts: Post[] }
-const { posts } = Astro.props;
+interface Props { posts: Post[]; showDate?: boolean }
+const { posts, showDate = true } = Astro.props;
 ---
 
 {posts.length === 0 ? (
@@ -12,8 +12,8 @@ const { posts } = Astro.props;
 ) : (
 	<ul class="post-list">
 		{posts.map((p) => (
-			<li class="post-item">
-				<time datetime={p.data.pubDate.toISOString()}>{formatDate(p.data.pubDate)}</time>
+			<li class={showDate ? "post-item" : "post-item no-date"}>
+				{showDate && <time datetime={p.data.pubDate.toISOString()}>{formatDate(p.data.pubDate)}</time>}
 				<div>
 					<h3>
 						<a href={u(`/blog/${p.id}/`)}>{p.data.title}</a>

@@ -144,6 +144,7 @@ nav a[aria-current='page'] { color: var(--ink); background: var(--surface); }
 .post-item p { margin: 0 0 10px; color: var(--ink-2); font-size: 1rem; }
 .draft-badge { font: 700 0.68rem var(--mono); color: #b45309; border: 1px solid currentColor; border-radius: 4px; padding: 1px 5px; margin-left: 8px; vertical-align: 3px; }
 @media (max-width: 640px) { .post-item { grid-template-columns: 1fr; gap: 4px; } }
+.post-item.no-date { grid-template-columns: 1fr; }
 
 .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .tag {

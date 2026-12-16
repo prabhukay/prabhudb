@@ -10,7 +10,7 @@ import LocalTime from '../components/LocalTime.astro';
 import { getEditions, longDate } from '../lib/radar';
 
 const posts = await getPosts();
-const latest = posts.slice(0, 5);
+const latest = posts; // list every post on the home page (no dates shown)
 const restoreLab = posts.find((post) => post.id === 'backup-restore-drill');
 const [today] = await getEditions();
 ---
@@ -44,7 +44,7 @@ const [today] = await getEditions();
 				<h2>Latest writing</h2>
 				<a href={u('/blog/')}>All posts →</a>
 			</div>
-			<PostList posts={latest} />
+			<PostList posts={latest} showDate={false} />
 		</section>
 
 		{today && (
