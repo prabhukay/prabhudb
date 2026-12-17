@@ -1,0 +1,47 @@
+{
+ "case": "failed-prod-backups-7d",
+ "turns": [
+  {
+   "fingerprint": "a16f1a7f17aad4fb",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "t1",
+     "name": "describe_table",
+     "input": {
+      "table": "backups"
+     }
+    }
+   ],
+   "usage": null
+  },
+  {
+   "fingerprint": "a16f1a7f17aad4fb",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "t2",
+     "name": "run_query",
+     "input": {
+      "sql": "SELECT i.name, count(*) AS failures FROM backups b JOIN instances i ON i.id = b.instance_id WHERE i.env = 'prod' AND b.status = 'failed' AND b.started_at >= datetime('2026-12-14', '-7 days') GROUP BY i.name ORDER BY failures DESC",
+      "purpose": "failed prod backups, last 7 days"
+     }
+    }
+   ],
+   "usage": null
+  },
+  {
+   "fingerprint": "a16f1a7f17aad4fb",
+   "stop_reason": "end_turn",
+   "content": [
+    {
+     "type": "text",
+     "text": "Two production instances had failed backups in the last 7 days: billing-prod (2) and orders-prod (1).\n\nSQL: SELECT i.name, count(*) AS failures FROM backups b JOIN instances i ON i.id = b.instance_id WHERE i.env = 'prod' AND b.status = 'failed' AND b.started_at >= datetime('2026-12-14', '-7 days') GROUP BY i.name ORDER BY failures DESC"
+    }
+   ],
+   "usage": null
+  }
+ ]
+}
