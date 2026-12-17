@@ -41,4 +41,5 @@ export const TOPICS = [
 	{ tag: 'sql-tuning', label: 'LLM-assisted SQL tuning', blurb: 'Using models to tune queries, and checking their work.' },
 	{ tag: 'dataops', label: 'DataOps & pipelines', blurb: 'ETL, compliance and the discipline that keeps data trustworthy.' },
 	{ tag: 'cloud', label: 'Cloud databases & migration', blurb: 'Running databases in the cloud, and getting them there from on-prem.' },
+	{ tag: 'goldengate', label: 'Oracle GoldenGate replication', blurb: 'Change data capture, migration and active-active replication with GoldenGate.' },
 ];

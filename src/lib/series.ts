@@ -33,6 +33,24 @@ export const SERIES: Series[] = [
 			{ planned: 'Agents at scale: async Python, connection pools, timeouts and cost budgets', blurb: 'What changes when fifty agents share one database.' },
 		],
 	},
+	{
+		id: 'oracle-goldengate',
+		title: 'Oracle GoldenGate, from migration to active-active',
+		description:
+			'A ten-part series on Oracle GoldenGate 26ai Microservices Architecture: how it works, preparing the database, a first replication, gap-free initial loads, zero-downtime migration, choosing a Replicat, lag monitoring, troubleshooting, DDL and active-active conflict handling. Independent notes based on Oracle\'s public documentation, not official Oracle material.',
+		parts: [
+			{ slug: 'goldengate-how-it-works', blurb: 'Extract, trails, distribution paths, Replicat, checkpoints and CSNs.' },
+			{ slug: 'goldengate-prepare-oracle-database', blurb: 'Archive logging, force logging, users, roles and supplemental logging.' },
+			{ slug: 'goldengate-first-replication', blurb: 'One table, end to end, with the Admin Client.' },
+			{ slug: 'goldengate-initial-load-instantiation', blurb: 'Instantiation CSNs and Data Pump: no gaps, no duplicates.' },
+			{ slug: 'goldengate-zero-downtime-migration', blurb: 'A cutover runbook with reverse replication as the way back.' },
+			{ slug: 'goldengate-choosing-replicat', blurb: 'Classic, coordinated, integrated or parallel, and the tuning knobs.' },
+			{ slug: 'goldengate-lag-heartbeat-monitoring', blurb: 'Heartbeat tables and GG_LAG for lag you can trust.' },
+			{ slug: 'goldengate-troubleshooting-replicat-errors', blurb: 'ORA-01403, ORA-00001, REPERROR, exceptions tables and Logdump.' },
+			{ slug: 'goldengate-ddl-replication', blurb: 'What DDL to replicate, what to keep out, and how to filter it.' },
+			{ slug: 'goldengate-active-active-conflicts', blurb: 'Loop prevention with tags and automatic conflict resolution.' },
+		],
+	},
 ];
 
 export function seriesFor(slug: string): { series: Series; index: number } | undefined {
