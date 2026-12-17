@@ -17,7 +17,9 @@ export async function GET(context) {
 			description: e.data.headline,
 			pubDate: e.data.date,
 			link: `${base}/digest/${e.id}/`,
-			content: e.data.items
+			content: (e.data.fromBlog ?? [])
+				.map((b) => `<p><strong>From PrabhuDB:</strong> <a href="${b.url}">${esc(b.title)}</a>. ${esc(b.summary)}</p>`)
+				.join('') + e.data.items
 				.map((i) => `<p><strong>${esc(DIGEST_CATEGORIES[i.category])}:</strong> <a href="${i.url}">${esc(i.title)}</a> (${esc(i.source)}${i.region ? ', ' + esc(i.region) : ''}). ${esc(i.summary)}${i.why ? ' Why it matters: ' + esc(i.why) : ''}</p>`)
 				.join(''),
 		})),

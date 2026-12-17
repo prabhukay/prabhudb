@@ -44,7 +44,7 @@ const digest = defineCollection({
 		headline: z.string(),
 		items: z.array(
 			z.object({
-				category: z.enum(['ai', 'data', 'python', 'mongodb', 'etl', 'cloud', 'security', 'dev']),
+				category: z.enum(['oracle', 'ai', 'clouddb', 'mongodb', 'goldengate', 'hana', 'data', 'python', 'etl', 'cloud', 'security', 'dev']),
 				title: z.string(),
 				url: z.string().url(),
 				source: z.string(),
@@ -52,6 +52,19 @@ const digest = defineCollection({
 				why: z.string().optional(), // one sentence: why it matters to practitioners
 			}),
 		),
+		// "From PrabhuDB": one or two of the site's own articles, shown above the news
+		fromBlog: z
+			.array(
+				z.object({
+					title: z.string(),
+					url: z.string().url().refine((u) => u.startsWith('https://prabhudb.com/blog/'), {
+						message: 'fromBlog links must point to a https://prabhudb.com/blog/ article',
+					}),
+					summary: z.string(),
+				}),
+			)
+			.max(2)
+			.optional(),
 	}),
 });
 
