@@ -3,11 +3,14 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 export type DigestEdition = CollectionEntry<'digest'>;
 
 export const DIGEST_CATEGORIES = {
+	oracle: 'Oracle Database',
 	ai: 'AI & LLMs',
-	data: 'Databases',
-	goldengate: 'GoldenGate & replication',
-	python: 'Python',
+	clouddb: 'Cloud database services',
 	mongodb: 'MongoDB',
+	goldengate: 'Oracle GoldenGate & replication',
+	hana: 'SAP HANA',
+	data: 'Other databases',
+	python: 'Python',
 	etl: 'ETL & data pipelines',
 	// Older editions only
 	cloud: 'Cloud & infrastructure',
