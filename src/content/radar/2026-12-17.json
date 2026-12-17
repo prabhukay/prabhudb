@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-17",
+  "publishedAt": "2026-12-17T13:00:00Z",
+  "headline": "A quieter mid-week: agents get a governed business-context layer they can reach over MCP, AI function calls inside the lakehouse become auditable, and coding agents learn to build specialised query engines under explicit, verified assumptions.",
+  "items": [
+    {
+      "category": "agents",
+      "title": "Use Unity Ontology from any agent with MCP tools",
+      "url": "https://learn.microsoft.com/en-us/azure/databricks/release-notes/product/2026/december",
+      "source": "Azure Databricks release notes",
+      "summary": "Databricks has renamed Genie Ontology to Unity Ontology and opened it up as a context layer for agents beyond its own: any agent can now pull governed business definitions and save draft Pages through MCP tools, always acting with the calling user's permissions. The Ontology Manager, which lets teams browse the ontology by domain and see which domains Genie conversations rely on, reached general availability the following day.",
+      "why": "Giving text-to-SQL and data agents a shared, permission-aware source of business meaning is one of the more practical answers to agents writing plausible but wrong queries."
+    },
+    {
+      "category": "vendors",
+      "title": "AI Functions usage tracking",
+      "url": "https://docs.databricks.com/aws/en/release-notes/product/2026/december#ai-functions-usage-tracking",
+      "source": "Databricks release notes",
+      "summary": "Calls to Databricks AI Functions made from SQL now show up in the system.ai_gateway.usage system table, recording who called them, latency, failures and, for document parsing, page counts. The same day, Unity Gateway began translating Anthropic Messages API requests so coding agents built on that API can be pointed at GPT, Gemini, GLM, Kimi or DeepSeek models.",
+      "why": "Once LLM calls run inside SQL, operators need the same per-caller accounting and failure visibility they already expect for queries."
+    },
+    {
+      "category": "replication",
+      "title": "Repair change data capture (CDC) target tables without a full refresh (Beta)",
+      "url": "https://docs.databricks.com/aws/en/release-notes/product/2026/december#repair-change-data-capture-cdc-target-tables-without-a-full-refresh-beta",
+      "source": "Databricks release notes",
+      "summary": "Lakeflow Connect can now fix a drifted SQL Server CDC target table by repositioning the change-capture cursor, optionally merging in a fresh snapshot, instead of reloading the whole table. The feature is in beta.",
+      "why": "Avoiding full re-snapshots after a replication hiccup saves hours of load and source-side pressure on large tables."
+    },
+    {
+      "category": "research",
+      "title": "ACES: Specializing Query Engines with AI Agents under Assumption Contracts",
+      "url": "https://arxiv.org/abs/2612.26905",
+      "source": "arXiv (cs.DB)",
+      "summary": "The authors have LLM coding agents generate query engines tailored to one workload, but only after the shortcuts the agent may take are written down as an explicit contract and checked with refinement-based verification. On TPC-H across five frontier models, agents exploited roughly 68 to 86 percent of the allowed assumptions, against at most about 27 percent for earlier methods, producing engines 2.1x to 5.9x faster than those approaches and up to 23.9x faster than DuckDB.",
+      "why": "Pairing agent-written database code with a checkable statement of what it is allowed to assume is a useful pattern for anyone wary of letting agents touch the engine itself."
+    }
+  ]
+}
