@@ -2,7 +2,7 @@
 import { u } from '../../lib/url';
 import Base from '../../layouts/Base.astro';
 import { SERIES, type Series } from '../../lib/series';
-import { getAllPosts, isLive, formatDate } from '../../lib/posts';
+import { getAllPosts, isLive } from '../../lib/posts';
 
 export function getStaticPaths() {
 	return SERIES.map((series) => ({ params: { series: series.id }, props: { series } }));
@@ -36,7 +36,7 @@ const published = parts.filter((p) => p.live).length;
 						<span class="title">{post?.data.title ?? part.planned}</span>
 					)}
 					{part.blurb && <p>{part.blurb}</p>}
-					<p class="meta">{live && post ? formatDate(post.data.pubDate) : 'Coming next'}</p>
+					{!(live && post) && <p class="meta">Coming next</p>}
 				</li>
 			))}
 		</ol>

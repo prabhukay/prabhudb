@@ -71,10 +71,7 @@ const jsonLd = {
 		)}
 		<header class="article-head">
 			<div class="meta">
-				<time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
-				<span>·</span>
 				<span>{minutes} min read</span>
-				{updatedDate && <><span>·</span><span>Updated {formatDate(updatedDate)}</span></>}
 			</div>
 			<h1>{title}</h1>
 			<p class="dek">{description}</p>

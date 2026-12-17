@@ -4,7 +4,7 @@ import type { Post } from '../lib/posts';
 import { formatDate } from '../lib/posts';
 
 interface Props { posts: Post[]; showDate?: boolean }
-const { posts, showDate = true } = Astro.props;
+const { posts, showDate = false } = Astro.props;
 ---
 
 {posts.length === 0 ? (
