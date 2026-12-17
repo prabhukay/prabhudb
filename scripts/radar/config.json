@@ -27,6 +27,7 @@
     "Prefer primary sources (vendor blogs, docs, release notes, arXiv) over coverage of the same story by aggregators.",
     "Only pick items that are genuinely about AI and databases or data infrastructure: AI agents and LLMs for database operations, text-to-SQL, AI features in database products, vector search and RAG data infrastructure, learned database components, notable database releases that matter for AI workloads, and Python for databases and AI agents (drivers, ORMs, agent frameworks working with SQL, MongoDB and vector stores, MCP servers for databases, text-to-SQL tooling).",
     "Python items: favour releases with real changes (new features, async support, vector or agent integrations, breaking changes), solid tutorials with working code and engineering write-ups. Skip routine patch releases unless they fix something serious, beginner Python content and generic Python news with no database or agent angle. When a strong Python item exists, include one; never force it.",
+    "Oracle GoldenGate counts as a core topic even without an AI angle: cover GoldenGate releases and features, OCI GoldenGate, zero-downtime migration and replication engineering write-ups, under replication. Other change data capture and replication news (logical replication, CDC tools) fits there too when it has real technical detail. When a strong GoldenGate item exists, include one; never force it.",
     "MongoDB counts as a core database: cover MongoDB server and Atlas releases, Atlas Vector Search and AI features, and PyMongo or MongoDB integrations with agent frameworks, under the best-fitting category.",
     "Aim for a spread across vendors, open source and research, and across regions when that comes naturally. Never pad: fewer strong items beat a full quota.",
     "If two candidates cover the same story, pick the better primary source and drop the other.",
@@ -41,6 +42,7 @@
     "agents": "AI agents, AIOps and LLMs for database operations (tuning, triage, provisioning, text-to-SQL in ops)",
     "python": "Python for databases and AI agents: drivers and ORMs (SQLAlchemy, psycopg, python-oracledb, PyMongo), agent frameworks with SQL, MongoDB and vector stores (LangChain, LlamaIndex), MCP servers for databases, text-to-SQL libraries and hands-on tutorials",
     "vendors": "Oracle, AWS, Azure, Google Cloud, MongoDB, Snowflake, Databricks, Postgres/MySQL ecosystem AI features and releases",
+    "replication": "Oracle GoldenGate (releases, features, OCI GoldenGate, migration and replication how-tos) and change data capture and database replication more broadly",
     "vector": "Vector search, pgvector, MongoDB Atlas Vector Search, vector databases, RAG data infrastructure",
     "research": "arXiv, VLDB, SIGMOD, CIDR and similar papers on LLMs + databases or learned database systems"
   },
@@ -57,6 +59,7 @@
     { "name": "Azure SQL Blog", "type": "rss", "url": "https://devblogs.microsoft.com/azure-sql/feed/", "hint": "vendors", "region": "US" },
     { "name": "Azure Cosmos DB Blog", "type": "rss", "url": "https://devblogs.microsoft.com/cosmosdb/feed/", "hint": "vendors", "region": "US" },
     { "name": "Oracle Database Insider", "type": "rss", "url": "https://blogs.oracle.com/database/rss", "hint": "vendors", "region": "US" },
+    { "name": "Oracle Data Integration Blog (GoldenGate)", "type": "rss", "url": "https://blogs.oracle.com/dataintegration/rss", "hint": "replication", "region": "US", "keywords": "GoldenGate|replication|change data capture|CDC|migration|Zero Downtime Migration|ZDM" },
     { "name": "Databricks Blog", "type": "rss", "url": "https://www.databricks.com/feed", "hint": "vendors", "region": "US" },
     { "name": "Snowflake Blog", "type": "rss", "url": "https://www.snowflake.com/feed/", "hint": "vendors", "region": "US" },
     { "name": "PostgreSQL News", "type": "rss", "url": "https://www.postgresql.org/news.rss", "hint": "vendors", "region": "Global" },
@@ -86,6 +89,6 @@
     { "name": "Analytics India Magazine", "type": "rss", "url": "https://analyticsindiamag.com/feed/", "hint": "agents", "region": "India", "keywords": "databases?|SQL|Postgres|PostgreSQL|MySQL|vectors?|data platform|lakehouse|Snowflake|Databricks|Oracle|MongoDB|text-to-SQL" },
     { "name": "DB-Engines Blog", "type": "rss", "url": "https://db-engines.com/en/blog_rss", "hint": "vendors", "region": "EU" },
 
-    { "name": "Hacker News", "type": "hn", "queries": ["database AI", "text-to-SQL", "vector database", "Postgres LLM", "pgvector", "database agent", "MCP database", "MongoDB", "Atlas Vector Search", "PyMongo", "SQLAlchemy", "Python database", "Python SQL agent"], "minPoints": 20, "hint": "agents", "region": "Global" }
+    { "name": "Hacker News", "type": "hn", "queries": ["database AI", "text-to-SQL", "vector database", "Postgres LLM", "pgvector", "database agent", "MCP database", "MongoDB", "Atlas Vector Search", "PyMongo", "SQLAlchemy", "Python database", "Python SQL agent", "GoldenGate", "change data capture"], "minPoints": 20, "hint": "agents", "region": "Global" }
   ]
 }
