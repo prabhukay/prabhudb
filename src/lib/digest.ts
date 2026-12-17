@@ -5,6 +5,7 @@ export type DigestEdition = CollectionEntry<'digest'>;
 export const DIGEST_CATEGORIES = {
 	ai: 'AI & LLMs',
 	data: 'Databases',
+	goldengate: 'GoldenGate & replication',
 	python: 'Python',
 	mongodb: 'MongoDB',
 	etl: 'ETL & data pipelines',

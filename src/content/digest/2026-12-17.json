@@ -1,6 +1,13 @@
 {
   "date": "2026-12-17",
   "headline": "A MongoDB query bug that can silently drop results is worth checking today, alongside Patroni 5.0.0, a Debezium 3.8 release candidate and Google's new decision model for agents.",
+  "fromBlog": [
+    {
+      "title": "How Oracle GoldenGate works: Extract, trails, paths and Replicat",
+      "url": "https://prabhudb.com/blog/goldengate-how-it-works/",
+      "summary": "Part 1 of the new GoldenGate series walks through how a committed change travels from the source database's logs to the target, and how checkpoints let replication restart without losing or repeating work."
+    }
+  ],
   "items": [
     {
       "category": "ai",
