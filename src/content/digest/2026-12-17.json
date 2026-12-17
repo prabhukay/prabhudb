@@ -1,0 +1,70 @@
+{
+  "date": "2026-12-17",
+  "headline": "A MongoDB query bug that can silently drop results is worth checking today, alongside Patroni 5.0.0, a Debezium 3.8 release candidate and Google's new decision model for agents.",
+  "items": [
+    {
+      "category": "ai",
+      "title": "Gemini Decision 2 returns scored choices instead of generated text",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/",
+      "source": "Google",
+      "summary": "Google released a model on December 15 that answers yes/no, multiple-choice and rubric questions with probabilities over the allowed options. It is priced at $0.10 per million input tokens with no output charge, takes a 256,000-token context and is generally available in Google AI Studio.",
+      "why": "Routing, classification and guardrail steps in a data or agent pipeline may not need a full generative model, so it is worth testing this on your own labelled examples."
+    },
+    {
+      "category": "ai",
+      "title": "Evidence from scaling agents at Anthropic",
+      "url": "https://www.anthropic.com/institute/scaling-agents",
+      "source": "Anthropic Institute",
+      "summary": "Anthropic reports that about 43,000 agents ran at once on an internal platform in October, compared with about 5,300 employees. In its tests, larger agent teams reached results sooner, but the benefit of adding agents varied widely by task; all figures are the company's own.",
+      "why": "Anyone planning multi-agent workflows should measure how each task scales before adding more agents."
+    },
+    {
+      "category": "data",
+      "title": "Patroni 5.0.0 adds site-aware PostgreSQL cluster management",
+      "url": "https://www.postgresql.org/about/news/patroni-500-released-3494/",
+      "source": "PostgreSQL News",
+      "summary": "The major release adds cross-site cluster management with a new synchronous_cross_site setting, role-based configuration and Citus multi-database support. Breaking changes affect strict synchronous mode and how a promoted standby leader is reported by the REST API and patronictl.",
+      "why": "Check the breaking changes against your monitoring and failover scripts before upgrading a high-availability cluster."
+    },
+    {
+      "category": "data",
+      "title": "The dux local user interface for DuckDB (preview)",
+      "url": "https://duckdb.org/2026/12/16/dux-preview.html",
+      "source": "DuckDB",
+      "summary": "DuckDB previewed dux, an open-source desktop app for macOS and Windows that bundles the database with a locally run Qwen model. It includes a SQL editor and a terminal mode; the smallest model is a 2.7 GB download that runs on 8 GB of RAM.",
+      "why": "It offers a way to try natural-language help over local data without sending it to a hosted model."
+    },
+    {
+      "category": "python",
+      "title": "Cygnet 1.3.0, a PostgreSQL-first async ORM for Python",
+      "url": "https://www.postgresql.org/about/news/cygnet-130-released-a-postgresql-first-orm-for-python-3485/",
+      "source": "PostgreSQL News",
+      "summary": "The MIT-licensed ORM, which works with psycopg 3 and asyncpg on Python 3.12 and later, now supports row-value constructors, conditional upserts and NULLS FIRST/LAST ordering. The release also changes some of the SQL it generates.",
+      "why": "Existing users should read the behaviour changes in the changelog before upgrading."
+    },
+    {
+      "category": "mongodb",
+      "title": "Alert: some $or queries can silently return too few documents",
+      "url": "https://www.mongodb.com/resources/products/alerts",
+      "source": "MongoDB Alerts",
+      "summary": "A December 15 data integrity alert says the query simplifier can wrongly rewrite certain $or queries that contain a condition and its negation. Versions 8.0.0 to 8.0.36 and 8.3.0 to 8.3.15 are listed as affected, tracked as SERVER-131802.",
+      "why": "No error is raised, so check your server version and any queries of this shape."
+    },
+    {
+      "category": "etl",
+      "title": "Debezium 3.8.0.CR1 released",
+      "url": "https://debezium.io/blog/2026/12/14/debezium-3-8-cr1-released/",
+      "source": "Debezium",
+      "summary": "The first release candidate of the 3.8 series adds SQL Server 2025 support, along with sign-in and role-based permissions for the Debezium Platform. It also includes reliability improvements; 3.7 remains the stable line.",
+      "why": "Teams running change data capture against SQL Server can start compatibility testing before the final release."
+    },
+    {
+      "category": "etl",
+      "title": "Apache Airflow 3.4.1 changes connection testing and Dag bundle permissions",
+      "url": "https://airflow.apache.org/announcements/",
+      "source": "Apache Airflow",
+      "summary": "The patch release tightens the connection test API, which now rejects partial or masked requests, and adds a separate read permission for Dag bundles. The current airflowctl 0.1.6 connection test fails against it until a matching airflowctl release.",
+      "why": "Review custom roles and any automation that tests connections before applying this patch."
+    }
+  ]
+}
