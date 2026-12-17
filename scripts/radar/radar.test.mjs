@@ -159,3 +159,23 @@ test('every published edition has a valid shape', () => {
 		assert.equal(`${e.date}.json`, f, 'file name matches date');
 	}
 });
+
+test('replication picks are accepted and placed after vendors', () => {
+	const c = [
+		{ id: 1, title: 'GoldenGate 26ai adds automatic schema evolution', url: 'https://blogs.oracle.com/dataintegration/post/schema-evolution', sourceName: 'Oracle Data Integration Blog (GoldenGate)', snippet: '' },
+		{ id: 2, title: 'Postgres 19 beta adds vector features', url: 'https://www.postgresql.org/about/news/beta', sourceName: 'PostgreSQL News', snippet: '' },
+		{ id: 3, title: 'Learned cardinality estimation revisited', url: 'https://arxiv.org/abs/2612.00001', sourceName: 'arXiv', snippet: '' },
+	];
+	const why = 'It changes how teams plan migrations and replication on the databases they already run.';
+	const output = { headline: 'GoldenGate, Postgres and learned optimizers all move forward today.', notes: '', picks: [
+		{ candidate: 3, score: 8, category: 'research', title: 'Learned cardinality estimation revisited', summary: goodSummary, why },
+		{ candidate: 1, score: 9, category: 'replication', title: 'GoldenGate 26ai adds automatic schema evolution', summary: goodSummary, why },
+		{ candidate: 2, score: 8, category: 'vendors', title: 'Postgres 19 beta adds vector features', summary: goodSummary, why },
+	] };
+	const cfg = { ...config, rules: { ...config.rules, minItems: 3 } };
+	const { ok, problems, edition } = assembleEdition(output, { candidates: c, config: cfg, date: '2026-12-17', publishedAt: '2026-12-17T00:31:00Z' });
+	assert.ok(ok, problems.join('; '));
+	assert.deepEqual(edition.items.map((i) => i.category), ['vendors', 'replication', 'research']);
+	assert.deepEqual(checkEditionShape(edition), []);
+	assert.ok(config.categories.replication && config.sources.some((s) => s.hint === 'replication'));
+});

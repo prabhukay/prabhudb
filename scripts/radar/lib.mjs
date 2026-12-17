@@ -1,7 +1,7 @@
 // Pure helpers for the AI + DB Radar generator: feed parsing, URL handling,
 // prompt building and validation. No network calls here, so it is easy to test.
 
-export const CATEGORY_ORDER = ['agents', 'python', 'vendors', 'vector', 'research'];
+export const CATEGORY_ORDER = ['agents', 'python', 'vendors', 'replication', 'vector', 'research'];
 
 // ---------- text ----------
 

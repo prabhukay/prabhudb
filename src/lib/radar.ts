@@ -6,6 +6,7 @@ export const CATEGORIES = {
 	agents: 'AI agents & LLMs for DB ops',
 	python: 'Python for databases & AI agents',
 	vendors: 'Vendor & cloud database news',
+	replication: 'GoldenGate & replication',
 	vector: 'Vector & AI-native databases',
 	research: 'Research papers',
 } as const;
