@@ -2,7 +2,6 @@
 import { u } from '../lib/url';
 import '../styles/global.css';
 import { SITE, LINKS } from '../consts';
-import { SERIES } from '../lib/series';
 import Analytics from '../components/Analytics.astro';
 
 interface Props {
@@ -20,11 +19,13 @@ const canonicalURL = canonical ?? new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = new URL(u('/og.png'), Astro.site).href;
 const ogImageAlt = 'PrabhuDB. Database field notes by Prabhu Krishnaswamy. Oracle Database, PostgreSQL, MongoDB, SQLite, GoldenGate, Python, ETL, backup and recovery.';
 const path = Astro.url.pathname;
-const nav = [
+const primaryNav = [
 	{ href: u('/blog/'), label: 'Writing' },
-	{ href: u('/tags/'), label: 'Topics' },
 	{ href: u('/series/oracle-goldengate/'), label: 'GoldenGate' },
 	{ href: u('/series/python-db-agents/'), label: 'Python' },
+	{ href: u('/tags/'), label: 'Topics' },
+];
+const secondaryNav = [
 	{ href: u('/series/'), label: 'Series' },
 	{ href: u('/radar/'), label: 'Radar' },
 	{ href: u('/digest/'), label: 'Digest' },
@@ -32,11 +33,10 @@ const nav = [
 	{ href: u('/resources/'), label: 'Resources' },
 	{ href: u('/about/'), label: 'About' },
 ];
-const seriesLinks = SERIES.map((series) => ({ href: u(`/series/${series.id}/`), label: series.title }));
-const additionalMobileSeries = seriesLinks.filter((series) => !nav.some((item) => item.href === series.href));
 function current(href: string) {
 	return path === href ? 'page' : path.startsWith(href) ? 'location' : undefined;
 }
+const primaryActive = primaryNav.some((item) => current(item.href));
 const year = new Date().getFullYear();
 const isHome = path === u('/');
 const authorId = new URL(u('/about/#author'), Astro.site).href;
@@ -99,17 +99,15 @@ const siteLd = {
 					<span>{SITE.name}</span>
 				</a>
 				<nav class="mast-nav" aria-label="Main">
-					{nav.map((item) => item.label === 'Series' ? (
-						<details class="series-menu header-disclosure">
-							<summary class:list={['nav-link', { 'current-section': current(item.href) }]}>Series</summary>
-							<div class="series-menu-panel">
-								<a href={item.href} aria-current={path === item.href ? 'page' : undefined}>All series</a>
-								{seriesLinks.map((link) => <a href={link.href} aria-current={current(link.href)}>{link.label}</a>)}
-							</div>
-						</details>
-					) : (
+					{primaryNav.map((item) => (
 						<a class="nav-link" href={item.href} aria-current={current(item.href)}>{item.label}</a>
 					))}
+					<details class="more-menu header-disclosure">
+						<summary class:list={['nav-link', { 'current-section': !primaryActive && secondaryNav.some((item) => current(item.href)) }]}>More</summary>
+						<div class="more-panel">
+							{secondaryNav.map((item) => <a href={item.href} aria-current={primaryActive ? undefined : current(item.href)}>{item.label}</a>)}
+						</div>
+					</details>
 				</nav>
 				<div class="header-actions">
 					<a href={u('/search/')} class="nav-search" aria-label="Search" aria-current={current(u('/search/'))}>
@@ -123,11 +121,11 @@ const siteLd = {
 						</summary>
 						<nav class="mobile-panel" aria-label="Main">
 							<div class="mobile-nav-links">
-								{nav.map((item) => <a href={item.href} aria-current={current(item.href)}>{item.label}</a>)}
+								{primaryNav.map((item) => <a href={item.href} aria-current={current(item.href)}>{item.label}</a>)}
 							</div>
-							{additionalMobileSeries.length > 0 && <div class="mobile-series-links">
-								{additionalMobileSeries.map((link) => <a href={link.href} aria-current={current(link.href)}>{link.label}</a>)}
-							</div>}
+							<div class="mobile-nav-links secondary">
+								{secondaryNav.map((item) => <a href={item.href} aria-current={primaryActive ? undefined : current(item.href)}>{item.label}</a>)}
+							</div>
 						</nav>
 					</details>
 				</div>

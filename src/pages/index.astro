@@ -1,209 +1,124 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Newsletter from '../components/Newsletter.astro';
+import workbench from '../assets/database-workbench.jpg';
 import { NEWSLETTER, SITE, TOPICS } from '../consts';
 import { getPosts, readingTime } from '../lib/posts';
-import { SERIES, seriesFor } from '../lib/series';
-import { getEditions } from '../lib/radar';
 import { getDigests, latestEtlPath } from '../lib/digest';
 import { u } from '../lib/url';
 
-const [posts, radar, digest] = await Promise.all([getPosts(), getEditions(), getDigests()]);
+const [posts, digests] = await Promise.all([getPosts(), getDigests()]);
+const byId = new Map(posts.map((post) => [post.id, post]));
 const publishedTags = new Set(posts.flatMap((post) => post.data.tags));
 const engines = TOPICS.filter((topic) => topic.group === 'Database engines' && publishedTags.has(topic.tag));
-const topics = [
-	{ tag: 'backup-recovery', label: 'Backup & recovery' },
-	{ tag: 'goldengate', label: 'GoldenGate replication' },
-	{ tag: 'python', label: 'Python' },
-	{ tag: 'ai-agents', label: 'AI agents' },
-	{ tag: 'sql-tuning', label: 'SQL tuning' },
-].filter((topic) => publishedTags.has(topic.tag));
-const etlPath = latestEtlPath(digest);
-const selectedIds = [
-	'pgvector-runbook-agent-postgresql',
-	'anomaly-detection-database-telemetry',
-	'goldengate-initial-load-instantiation',
-	'python-mongodb-agent-pymongo',
-];
-const byId = new Map(posts.map((post) => [post.id, post]));
-const selected = selectedIds.map((id) => byId.get(id)).filter((post) => post !== undefined);
+const subjects = TOPICS.filter((topic) => topic.group !== 'Database engines' && publishedTags.has(topic.tag));
+const etlPath = latestEtlPath(digests);
 const lab = byId.get('backup-restore-drill');
-const series = SERIES.map((entry) => ({
-	...entry,
-	published: entry.parts.filter((part) => part.slug && byId.has(part.slug)).length,
-})).filter((entry) => entry.published > 0);
-const seriesNotes: Record<string, string> = {
-	'python-db-agents': 'Build a read-only agent, give it a runbook, then test what happens when its answer is wrong.',
-	'oracle-goldengate': 'Set up capture and apply, measure lag, and take a replica through cutover and failback.',
-};
-const dispatches = [
-	radar[0] && { name: 'AI + DB Radar', edition: radar[0], route: '/radar/' },
-	digest[0] && { name: 'Tech Digest', edition: digest[0], route: '/digest/' },
-].filter((item) => item !== undefined);
+const selectedReads = [
+	{ id: 'goldengate-initial-load-instantiation', section: 'GoldenGate' },
+	{ id: 'pgvector-runbook-agent-postgresql', section: 'PostgreSQL' },
+	{ id: 'anomaly-detection-database-telemetry', section: 'Observability' },
+];
+const selected = selectedReads.flatMap(({ id, section }) => {
+	const post = byId.get(id);
+	return post ? [{ post, section }] : [];
+});
 const postUrl = (id: string) => u('/blog/' + id + '/');
 ---
 <Base title="Database engineering field notes" description={SITE.description}>
 	<div class="wrap front-page">
-		<div class="notebook">
-			<header class="notebook-intro" aria-labelledby="lead-title">
-				<h1 id="lead-title">Database field notes.</h1>
-				<p class="byline">By <a href={u('/about/')}>{SITE.author}</a></p>
-				<p>I write about the checks that matter on call. Where can replication restart? Did a restore bring back the last order? What can a Python agent safely run against a database?</p>
-			</header>
-
-			<aside class="directory" aria-label="Find writing by topic">
-				{engines.length > 0 && <nav class="engine-index" aria-labelledby="engines-title">
-					<div class="directory-head">
-						<h2 id="engines-title">Browse by database</h2>
-						<a href={u('/tags/')}>All topics</a>
-					</div>
-					<ul>{engines.map((engine) => <li>
-						<a href={u('/tags/' + engine.tag + '/')}>{engine.label}</a>
-						<span class="engine-detail">{engine.shortBlurb ?? engine.blurb}</span>
-					</li>)}</ul>
-				</nav>}
-				<nav class="subject-line" aria-label="Browse by subject">
-					<h2>By subject</h2>
-					<div>
-						{topics.map((topic) => <a href={u('/tags/' + topic.tag + '/')}>{topic.label}</a>)}
-						{etlPath && <a href={u(etlPath)}>ETL in the Digest</a>}
-					</div>
-				</nav>
-			</aside>
-
-			{lab && <article class="lab-entry" aria-labelledby="lab-title">
-				<p class="kicker">Restore drill <span aria-hidden="true">/</span> Python + SQLite</p>
-				<h2 id="lab-title"><a href={postUrl(lab.id)}>{lab.data.title}</a></h2>
-				<p>Order 102 has a receipt for $37.50. Two snapshots pass SQLite’s integrity check. Here’s what comes back when you restore each one and look up that receipt.</p>
-				<figure class="lab-excerpt">
-					<figcaption><span class="prompt" aria-hidden="true">$ </span><code>python3 backup_restore_lab.py</code></figcaption>
-					<table aria-label="Restore lab results for receipt 102">
-						<thead><tr><th scope="col">Snapshot</th><th scope="col">Integrity check</th><th scope="col">Receipt 102</th></tr></thead>
-						<tbody>
-							<tr><th scope="row">current.sqlite</th><td>ok</td><td>$37.50</td></tr>
-							<tr><th scope="row">stale.sqlite</th><td>ok</td><td><strong>Missing</strong></td></tr>
-						</tbody>
-					</table>
-				</figure>
-				<div class="lab-links"><a href={postUrl(lab.id)}>Read the walkthrough</a><a href={u('/labs/backup-restore/backup_restore_lab.py')} download>Download the Python script</a></div>
-			</article>}
-		</div>
-
-		<div class="reading-desk">
-			<section aria-labelledby="recent-title">
-				<div class="desk-head"><h2 id="recent-title">Selected writing</h2><a href={u('/blog/')}>All articles <span aria-hidden="true">→</span></a></div>
-				<div class="recent-list">
-					{selected.map((post) => {
-						const entry = seriesFor(post.id);
-						const topic = entry ? entry.series.title.split(',')[0] : post.data.tags[0]?.replaceAll('-', ' ');
-						return <article class="recent-story">
-							<div class="kicker">
-								{entry ? <a href={u('/series/' + entry.series.id + '/')}>{topic}</a> : topic && <a href={u('/tags/' + post.data.tags[0] + '/')}>{topic}</a>}
-								<span class="recent-time">{readingTime(post.body)} min read</span>
-							</div>
-							<h3><a href={postUrl(post.id)}>{post.data.title}</a></h3>
-						</article>;
-					})}
-				</div>
-			</section>
-			<aside aria-label="Article series">
-				<div class="desk-head"><h2>Series</h2><a href={u('/series/')}>View all <span aria-hidden="true">→</span></a></div>
-				<div class="series-shelf">
-					{series.map((entry) => <div class="series-entry">
-						<p class="parts">{entry.published} {entry.published === 1 ? 'part' : 'parts'}</p>
-						<h3><a href={u('/series/' + entry.id + '/')}>{entry.title}</a></h3>
-						<p>{seriesNotes[entry.id] ?? entry.description}</p>
-					</div>)}
-				</div>
-
-			</aside>
-		</div>
-
-		{dispatches.length > 0 && <section class="briefs" aria-labelledby="briefs-title">
-			<div class="desk-head"><h2 id="briefs-title">Latest briefings</h2></div>
-			<div class="brief-grid">{dispatches.map(({ name, edition, route }) => <article>
-				<div class="kicker"><a href={u(route)}>{name}</a> <span aria-hidden="true">/</span> <time datetime={edition.id}>{edition.id}</time></div>
-				<h3><a href={u(route + edition.id + '/')}>{edition.data.headline}</a></h3>
-			</article>)}</div>
-		</section>}
-
-		<section class="field-tools" aria-labelledby="tools-title">
-			<div class="desk-head"><h2 id="tools-title">Tools &amp; references</h2><a href={u('/resources/')}>Resources <span aria-hidden="true">→</span></a></div>
-			<div class="tool-links">
-				<a href={u('/tools/ai-sql-risk/')}>AI SQL risk checker <span aria-hidden="true">→</span></a>
-				<a href={u('/tools/anomaly-baseline/')}>Anomaly baseline calculator <span aria-hidden="true">→</span></a>
-				<a href={u('/resources/readiness-checklist/')}>Database AI readiness checklist <span aria-hidden="true">→</span></a>
+		<header class="feature" aria-labelledby="lead-title">
+			<div class="feature-copy">
+				<a class="author" href={u('/about/')}>{SITE.author}</a>
+				<h1 id="lead-title">Database <span>field notes.</span></h1>
+				<p>I write about what it takes to keep a database running, from replication cutovers to the restore tests I trust.</p>
+				{lab && <a class="lab-link" href={postUrl(lab.id)}>Try the Python restore drill <span aria-hidden="true">→</span></a>}
 			</div>
-		</section>
+			<Image class="workbench" src={workbench}
+				alt="An open hard drive catches amber light on a teal work mat beside a ruled notebook and pencil."
+				widths={[480, 768, 1200]} sizes="(max-width: 700px) 100vw, (max-width: 1280px) 50vw, 640px"
+				format="webp" quality={80} loading="eager" fetchpriority="high" />
+		</header>
+
+		<nav class="topic-strip" aria-label="Browse by topic">
+			<div class="database-links">
+				<span class="index-label">Databases</span>
+				{engines.map((engine) => <a href={u('/tags/' + engine.tag + '/')}>{engine.label}</a>)}
+			</div>
+			<details class="more-subjects">
+				<summary>More subjects</summary>
+				<div class="subject-links">
+					{subjects.map((topic) => <a href={u('/tags/' + topic.tag + '/')}>{topic.label}</a>)}
+					{etlPath && <a href={u(etlPath)}>ETL in the Digest</a>}
+					<a href={u('/tags/')}>All topics</a>
+				</div>
+			</details>
+		</nav>
+
+		{selected.length > 0 && <section class="reading" aria-labelledby="writing-title">
+			<div class="reading-head">
+				<h2 id="writing-title">Selected writing</h2>
+				<a href={u('/blog/')}>All articles <span aria-hidden="true">→</span></a>
+			</div>
+			<ul>
+				{selected.map(({ post, section }) => <li>
+					<span class="section-name">{section}</span>
+					<h3><a href={postUrl(post.id)}>{post.data.title}</a></h3>
+					<span class="duration">{readingTime(post.body)} min read</span>
+				</li>)}
+			</ul>
+		</section>}
 		{NEWSLETTER.buttondownUser && <Newsletter />}
 	</div>
 </Base>
 
 <style>
-	.front-page { --reading-column: minmax(0, 1.85fr) minmax(0, 1fr); --column-gap: clamp(36px, 6vw, 86px); padding-block: clamp(26px, 3vw, 46px) 48px; }
-	.front-page :is(h1, h2, h3, p, figure, ul) { margin: 0; }
-	.front-page :is(h1, h2, h3) { font-family: var(--heading); }
-	.front-page a { color: var(--accent-ink); text-underline-offset: .2em; }
-	.front-page a:hover { text-decoration: underline; }
-	.notebook, .reading-desk { display: grid; grid-template-columns: var(--reading-column); gap: 28px var(--column-gap); align-items: start; }
-	.notebook { grid-template-areas: "intro directory" "lab directory"; }
-	.notebook-intro { grid-area: intro; }
-	.notebook-intro h1 { font-size: clamp(2rem, 3.8vw, 3.55rem); font-weight: 720; line-height: 1.05; letter-spacing: -.052em; }
-	.notebook-intro .byline { margin: .65rem 0 .85rem; font: .82rem/1.5 var(--mono); color: var(--ink-2); }
-	.notebook-intro p:last-child, .lab-entry > p:not(.kicker) { max-width: 65ch; color: var(--ink-2); font: 1.03rem/1.58 var(--sans); }
-	.directory { grid-area: directory; border-left: 1px solid var(--rule); padding-left: clamp(18px, 2.2vw, 35px); }
-	.directory-head, .desk-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 14px; }
-	.directory h2, .desk-head h2 { font-size: 1.18rem; line-height: 1.3; letter-spacing: -.025em; font-weight: 650; }
-	.directory-head > a, .desk-head > a { font: .8rem/1.5 var(--sans); }
-	.engine-index ul { list-style: none; padding: 0; margin-top: .6rem; }
-	.engine-index li { display: grid; gap: .12rem; padding: .52rem 0; border-top: 1px solid var(--rule); }
-	.engine-index li a { width: fit-content; font: 600 .98rem/1.45 var(--sans); text-decoration: none; }
-	.engine-detail { font: .83rem/1.45 var(--sans); color: var(--ink-2); }
-	.subject-line { padding-top: 18px; }
-	.subject-line div { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin-top: .5rem; }
-	.subject-line a { font: .85rem/1.7 var(--sans); }
-	.kicker, .parts { display: flex; gap: .45rem; align-items: baseline; flex-wrap: wrap; color: var(--ink-2); font: .76rem/1.45 var(--mono); }
-	.kicker a { text-decoration: none; }
-	.lab-entry { grid-area: lab; border-top: 2px solid var(--ink); padding-top: 15px; }
-	.lab-entry h2 { font-weight: 665; font-size: clamp(1.38rem, 2.15vw, 2rem); line-height: 1.18; letter-spacing: -.038em; margin: .45rem 0 .6rem; max-width: 37ch; }
-	.lab-entry h2 a, .recent-story h3 a, .series-entry h3 a, .brief-grid h3 a { color: var(--ink); text-decoration: none; }
-	.lab-entry h2 a:hover, .recent-story h3 a:hover, .series-entry h3 a:hover, .brief-grid h3 a:hover { color: var(--accent-ink); text-decoration: underline; }
-	.lab-entry .lab-excerpt { margin: 1rem 0 .75rem; max-width: 42rem; border: 1px solid var(--rule); font-family: var(--mono); }
-	.lab-excerpt figcaption { padding: .62rem .85rem; background: var(--surface); color: var(--ink); border-bottom: 1px solid var(--rule); font: .85rem/1.5 var(--mono); }
-	.lab-excerpt code { font: inherit; }
-	.prompt { color: var(--accent-ink); font-weight: 700; }
-	.lab-excerpt table { width: 100%; border-collapse: collapse; font: .82rem/1.4 var(--mono); color: var(--ink); }
-	.lab-excerpt :is(th, td) { text-align: left; padding: .4rem .8rem; }
-	.lab-excerpt thead th { padding-top: .65rem; border-bottom: 1px solid var(--rule); font: 500 .78rem/1.45 var(--sans); color: var(--ink-2); }
-	.lab-excerpt tbody th { font-weight: 500; }
-	.lab-excerpt tbody tr:last-child > * { padding-bottom: .68rem; }
-	.lab-links { display: flex; gap: .35rem 1.4rem; flex-wrap: wrap; font: .87rem/1.6 var(--sans); }
-	.lab-links a:first-child { font-weight: 650; }
-	.reading-desk, .briefs, .field-tools { margin-top: clamp(25px, 3vw, 43px); }
-	.desk-head { padding: 12px 0; border-block: 1px solid var(--rule); }
-	.recent-story, .series-entry { padding: 14px 0; border-bottom: 1px solid var(--rule); }
-	.recent-story h3, .brief-grid h3 { margin-top: .3rem; font-size: clamp(1.06rem, 1.45vw, 1.28rem); line-height: 1.35; font-weight: 610; letter-spacing: -.021em; }
-	.recent-time { margin-left: .3rem; padding-left: .65rem; border-left: 1px solid var(--rule); }
-	.series-entry h3 { font-size: 1.06rem; line-height: 1.35; letter-spacing: -.015em; margin: .3rem 0; }
-	.series-entry p:not(.parts) { color: var(--ink-2); font: .9rem/1.52 var(--sans); }
-	.brief-grid, .tool-links { display: grid; gap: 24px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-	.brief-grid article, .tool-links a { padding: 14px 0; }
-	.tool-links { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-	.tool-links a { font: .92rem/1.5 var(--sans); }
-	@media (max-width: 720px) {
-		.front-page { padding-top: 24px; }
-		.notebook, .reading-desk, .brief-grid, .tool-links { grid-template-columns: minmax(0, 1fr); }
-		.notebook { grid-template-areas: "intro" "directory" "lab"; gap: 21px; }
-		.directory { padding: 12px 0 0; border-left: 0; border-top: 1px solid var(--rule); }
-		.directory h2 { font-size: .92rem; }
-		.engine-index ul { display: flex; flex-wrap: wrap; gap: .1rem .95rem; margin-top: .22rem; }
-		.engine-index li { display: block; padding: 0; border: 0; }
-		.engine-index li a { font-size: .86rem; text-decoration: underline; }
-		.engine-detail { display: none; }
-		.subject-line { padding-top: 9px; }
-		.subject-line div { margin-top: .17rem; gap: .05rem .95rem; }
-		.lab-excerpt :is(th, td) { padding-left: .55rem; padding-right: .45rem; }
-		.lab-excerpt table { font-size: .76rem; }
-		.brief-grid, .tool-links { gap: 0; }
+	.front-page { padding-block: clamp(16px, 2.7vw, 38px) clamp(38px, 6vw, 80px); }
+	.feature { display: grid; grid-template-columns: minmax(0, .98fr) minmax(0, 1.1fr); background-color: #f1d1a8; color: #173a36; }
+	.feature-copy { min-width: 0; align-self: center; padding: clamp(24px, 3.9vw, 56px); }
+	.author { color: inherit; text-underline-offset: .22em; text-decoration-color: #a48663; font: 550 .83rem/1.4 var(--mono); }
+	.feature h1 { max-width: 11ch; margin: .28em 0 .2em; color: inherit; font: 700 clamp(2.8rem, 4.8vw, 4.6rem)/.99 var(--heading); letter-spacing: -.055em; }
+	.feature h1 span { white-space: nowrap; }
+	.feature p { margin: 0; max-width: 38ch; color: #304843; font: 1.02rem/1.52 var(--sans); }
+	.feature .lab-link { display: inline-flex; align-items: baseline; gap: .6em; margin-top: 1.15rem; color: inherit; font: 650 .94rem/1.5 var(--sans); text-decoration-thickness: 1px; text-underline-offset: .22em; }
+	.feature a:hover { text-decoration-thickness: 2px; }
+	.feature a:focus-visible { outline-color: #174941; }
+	.feature img { display: block; width: 100%; height: 100%; min-height: 0; aspect-ratio: 1.63; object-fit: cover; }
+	.topic-strip { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 1.8rem; border-bottom: 1px solid var(--rule); padding-block: 14px; }
+	.database-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px clamp(14px, 1.8vw, 27px); }
+	.index-label, .section-name, .duration { font: .78rem/1.5 var(--mono); color: var(--ink-2); }
+	.database-links a, .more-subjects, .reading-head a { font: 560 .89rem/1.55 var(--sans); }
+	.topic-strip a, .reading a { color: var(--accent-ink); text-decoration: none; }
+	.topic-strip a:hover, .reading a:hover { text-decoration: underline; }
+	.more-subjects { flex: 1 1 auto; min-width: min(100%, 9rem); }
+	.more-subjects summary { width: fit-content; cursor: pointer; color: var(--accent-ink); }
+	.more-subjects summary::marker { font-size: .75em; }
+	.more-subjects[open] { flex-basis: 100%; }
+	.subject-links { display: flex; flex-wrap: wrap; gap: .35rem 1.25rem; padding: .5rem 0 .25rem; }
+	.reading { margin-top: clamp(22px, 3vw, 42px); }
+	.reading-head { display: flex; gap: .75rem; align-items: baseline; justify-content: space-between; }
+	.reading-head h2 { margin: 0; font: 650 clamp(1.38rem, 2vw, 1.85rem)/1.15 var(--heading); letter-spacing: -.035em; }
+	.reading ul { list-style: none; padding: 0; margin: .85rem 0 0; }
+	.reading li { display: grid; grid-template-columns: minmax(7rem, .65fr) minmax(0, 4fr) auto; align-items: baseline; gap: .4rem clamp(12px, 2vw, 32px); padding: 15px 0; border-top: 1px solid var(--rule); }
+	.reading h3 { margin: 0; font: 580 clamp(1rem, 1.5vw, 1.22rem)/1.4 var(--heading); letter-spacing: -.015em; }
+	.reading h3 a { color: var(--ink); }
+	.reading h3 a:hover { color: var(--accent-ink); }
+	.duration { color: var(--ink-3); white-space: nowrap; }
+	@media (prefers-color-scheme: dark) {
+		.feature { background: #43362a; color: #ffdfb6; }
+		.feature p { color: #efe0ce; }
+		.feature a:focus-visible { outline-color: #ffe0b8; }
+	}
+	@media (max-width: 700px) {
+		.feature { grid-template-columns: minmax(0, 1fr); }
+		.feature-copy { padding: 23px; }
+		.feature h1 { max-width: none; font-size: clamp(2.3rem, 8.2vw, 3.6rem); }
+		.feature img { height: auto; aspect-ratio: 2.25; }
+		.topic-strip { gap: .35rem .9rem; }
+		.index-label { flex-basis: 100%; }
+		.reading li { grid-template-columns: 1fr auto; row-gap: .2rem; }
+		.reading h3 { grid-row: 2; grid-column: 1 / -1; }
+		.duration { grid-column: 2; grid-row: 1; }
 	}
 </style>

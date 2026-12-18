@@ -35,10 +35,10 @@ export const ANALYTICS = {
 
 // Each topic corresponds to a tag in article frontmatter.
 export const TOPICS = [
-	{ group: 'Database engines', tag: 'oracle', label: 'Oracle Database', shortBlurb: 'Redo, Data Pump & replication', blurb: 'Supplemental logging, Data Pump and the SCN that ties a copy to a redo stream.' },
-	{ group: 'Database engines', tag: 'postgres', label: 'PostgreSQL', shortBlurb: 'pgvector & runbook search', blurb: 'Read a query plan, test a proposed index and search runbooks with pgvector.' },
-	{ group: 'Database engines', tag: 'mongodb', label: 'MongoDB', shortBlurb: 'Aggregation & vector search', blurb: 'Build aggregation pipelines with PyMongo and retrieve runbooks with vector search.' },
-	{ group: 'Database engines', tag: 'sqlite', label: 'SQLite', shortBlurb: 'Read-only connections & restore drills', blurb: 'Restore a snapshot on your laptop or use the SQLite authorizer to restrict a SQL tool.' },
+	{ group: 'Database engines', tag: 'oracle', label: 'Oracle Database', blurb: 'Supplemental logging, Data Pump and the SCN that ties a copy to a redo stream.' },
+	{ group: 'Database engines', tag: 'postgres', label: 'PostgreSQL', blurb: 'Read a query plan, test a proposed index and search runbooks with pgvector.' },
+	{ group: 'Database engines', tag: 'mongodb', label: 'MongoDB', blurb: 'Build aggregation pipelines with PyMongo and retrieve runbooks with vector search.' },
+	{ group: 'Database engines', tag: 'sqlite', label: 'SQLite', blurb: 'Restore a snapshot on your laptop or use the SQLite authorizer to restrict a SQL tool.' },
 	{ group: 'Languages & tools', tag: 'python', label: 'Python', blurb: 'Database drivers, connection pools and tests you can run with a scripted model.' },
 	{ group: 'Languages & tools', tag: 'ai-agents', label: 'AI for database operations', blurb: 'Limit what an agent can execute, check its answers and send risky changes for approval.' },
 	{ group: 'Languages & tools', tag: 'goldengate', label: 'Oracle GoldenGate', blurb: 'Follow changes from capture to apply, measure lag and plan a cutover.' },

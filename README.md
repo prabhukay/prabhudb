@@ -12,7 +12,7 @@ npm run dev        # http://localhost:4321 (drafts are visible here)
 npm run build      # production build into dist/
 ```
 
-The homepage offers two ways into the writing: database engines and subjects. Edit `selectedIds` in `src/pages/index.astro` to change the four selected reads. Run `npm run test:publication` to check links and article visibility in the built site.
+The homepage offers two ways into the writing: database engines and subjects. Edit `selectedReads` in `src/pages/index.astro` to change the short reading list. Run `npm run test:publication` to check links and article visibility in the built site.
 
 ## Write a post
 
@@ -78,3 +78,12 @@ src/
   styles/global.css      design
 public/                  favicon, CNAME, robots.txt, images
 ```
+
+<details>
+<summary>Homepage image and generation prompt</summary>
+
+The hero image is [database-workbench.jpg](src/assets/database-workbench.jpg), created with the built-in ImageGen tool. Astro serves smaller WebP versions to readers.
+
+> Horizontal 3:2 editorial photograph for a database engineer’s personal field notebook. A single opened vintage hard disk on a muted dark teal repair mat, brushed silver platter catching a band of warm amber light, a small edge of a ruled engineer’s notebook and a pencil. Close, off-centre composition, physically plausible drive internals, unposed workshop daylight, tactile grain. No people, readable text, logos, graphics, neon or overlays.
+
+</details>

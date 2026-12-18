@@ -82,3 +82,17 @@ test('GoldenGate and Python are direct links in both main menus', () => {
 		assert.ok(pages.has(pathname), pathname);
 	}
 });
+
+test('the homepage photo includes local responsive images and an alternative description', () => {
+	const main = pages.get('/').match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1];
+	const photo = main?.match(/<img\b[^>]*\bsrcset="([^"]+)"[^>]*>/i);
+	assert.ok(photo, 'Expected a responsive photograph');
+	assert.match(photo[0], /\balt="[^"]+"/);
+	const versions = photo[1].split(',').map((item) => item.trim().split(/\s+/)[0]);
+	assert.ok(versions.length >= 2);
+	for (const version of versions) {
+		const url = new URL(version, origin);
+		assert.equal(url.origin, origin);
+		assert.ok(statSync(new URL('.' + url.pathname, output)).size > 0, url.pathname);
+	}
+});
