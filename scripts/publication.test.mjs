@@ -101,3 +101,9 @@ test('the pipeline illustration has local responsive images and four accessible 
 		assert.ok(statSync(new URL('.' + url.pathname, output)).size > 0, url.pathname);
 	}
 });
+
+test('the GoldenGate topic opens directly beneath the homepage illustration', () => {
+	const home = pages.get('/');
+	assert.match(home, /<\/figure>\s*<a\b[^>]*href="\/tags\/goldengate\/"[^>]*>\s*<strong\b[^>]*>Oracle GoldenGate<\/strong>/);
+	assert.ok(links(pages.get('/tags/goldengate/'), '/tags/goldengate/').some((url) => url.pathname.startsWith('/blog/goldengate-')));
+});
