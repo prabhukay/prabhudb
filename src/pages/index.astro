@@ -27,6 +27,14 @@ const selected = selectedReads.flatMap(({ id, section }) => {
 	return post ? [{ post, section }] : [];
 });
 const postUrl = (id: string) => u('/blog/' + id + '/');
+const runbookGuide = postUrl('mongodb-vector-search-runbook-agent');
+const pipelineLinks = [
+	{ label: 'Cloud storage', detail: 'Runbook files', href: runbookGuide + '#runbook-files-in-cloud-storage' },
+	{ label: 'GoldenGate', detail: 'Capture changes', href: u('/tags/goldengate/') },
+	{ label: 'Python ETL', detail: 'Chunk & embed', href: runbookGuide + '#chunking-small-enough-to-be-specific' },
+	{ label: 'PostgreSQL', detail: 'pgvector index', href: postUrl('pgvector-runbook-agent-postgresql') + '#the-table' },
+	{ label: 'AI assistant', detail: 'Cite passages', href: runbookGuide + '#combining-it-with-the-fleet-tools' },
+];
 ---
 <Base title="Database engineering field notes" description={SITE.description}>
 	<div class="wrap front-page">
@@ -43,11 +51,9 @@ const postUrl = (id: string) => u('/blog/' + id + '/');
 					format="webp" quality={82} loading="eager" fetchpriority="high" />
 				<figcaption>
 					<ul aria-label="Data sources and pipeline components">
-						<li><strong>Cloud storage</strong><span>Runbook files</span></li>
-						<li><strong><a href={u('/tags/goldengate/')}>GoldenGate</a></strong><span>Capture changes</span></li>
-						<li><strong>Python ETL</strong><span>Chunk &amp; embed</span></li>
-						<li><strong>PostgreSQL</strong><span>pgvector index</span></li>
-						<li><strong>AI assistant</strong><span>Cite passages</span></li>
+						{pipelineLinks.map(({ label, detail, href }) => (
+							<li><a href={href}><strong>{label}</strong><span>{detail}</span></a></li>
+						))}
 					</ul>
 				</figcaption>
 			</figure>
@@ -99,11 +105,13 @@ const postUrl = (id: string) => u('/blog/' + id + '/');
 	.pipeline { container-type: inline-size; display: grid; grid-template-rows: 1fr auto; min-width: 0; margin: 0; background: #153d3c; color: #f6ecce; }
 	.pipeline img { align-self: center; display: block; width: 100%; height: auto; }
 	.pipeline ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); row-gap: .7rem; list-style: none; margin: 0; padding: .75rem 0; border-top: 1px solid #47706b; }
-	.pipeline li { display: grid; align-content: start; gap: .13rem; padding-inline: clamp(6px, 1.5cqi, 12px); }
+	.pipeline li { display: grid; }
 	.pipeline li + li { border-left: 1px solid #53726b; }
 	.pipeline strong { font: 610 clamp(.76rem, 1.1vw, .95rem)/1.2 var(--heading); }
 	.pipeline li span { color: #d9e5de; font: .79rem/1.28 var(--sans); }
-	.pipeline a { color: inherit; text-underline-offset: .2em; }
+	.pipeline a { display: grid; align-content: start; gap: .13rem; padding-inline: clamp(6px, 1.5cqi, 12px); color: inherit; text-decoration: none; }
+	.pipeline a strong { text-decoration: underline; text-underline-offset: .2em; }
+	.pipeline a:hover strong { text-decoration-thickness: 2px; }
 	.feature .pipeline a:focus-visible { outline-color: #f6ecce; }
 	@container (max-width: 29rem) {
 		.pipeline ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
