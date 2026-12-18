@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-18",
+  "publishedAt": "2026-12-18T12:55:00Z",
+  "headline": "A light, infrastructure-heavy day: the business-context layer for data agents goes open source, hybrid vector search lands in a managed in-memory cache, and cloud operators pick up quieter fixes for encryption, snapshots and transactions.",
+  "items": [
+    {
+      "category": "agents",
+      "title": "Introducing Unity Ontology: the open, governed context layer for enterprise AI",
+      "url": "https://databricks.com/blog/introducing-unity-ontology-open-governed-context-layer-enterprise-ai",
+      "source": "Databricks blog",
+      "summary": "Databricks has published a first open-source implementation of Unity Ontology on a branch of the Unity Catalog OSS project, covering the core data model and CRUD APIs for domains, pages and snippets, bulk ingestion, MCP tools for agents and a small management UI. Import and export through RDF, OWL and OKF is included, while the hosted Ontology Manager is now generally available.",
+      "why": "An open, MCP-reachable store of business definitions gives text-to-SQL and ops agents shared semantics that are not tied to one vendor's runtime."
+    },
+    {
+      "category": "vector",
+      "title": "Amazon ElastiCache now supports Valkey 9.2",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-elasticache-valkey-9-2/",
+      "source": "AWS What's New",
+      "summary": "ElastiCache node-based clusters can now run Valkey 9.2, a minor release with no breaking changes and no extra charge. It brings Valkey Search 1.3, which adds an FT.HYBRID hybrid-search command aimed at RAG and agent memory, along with server-side hot-key tracking and path hashing.",
+      "why": "Hybrid retrieval inside a cache many teams already run is a low-friction option for agent memory and short-lived RAG context."
+    },
+    {
+      "category": "vendors",
+      "title": "Amazon RDS simplifies encryption changes and cross-account snapshot restores",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-rds-simplifies-encryption-changes-cross-account-snapshot-restores/",
+      "source": "AWS What's New",
+      "summary": "RDS can now encrypt a previously unencrypted instance, or switch an encrypted one to a different KMS key, as part of a snapshot restore, point-in-time restore or read-replica creation. Instances can also be restored straight from an encrypted snapshot shared by another AWS account, skipping the copy step.",
+      "why": "Removing the snapshot-copy hop shortens encryption remediation and cross-account provisioning workflows that fleet automation runs at scale."
+    },
+    {
+      "category": "vendors",
+      "title": "What's new with Google Data Cloud (December 14 to 18)",
+      "url": "https://cloud.google.com/blog/products/data-analytics/whats-new-with-google-data-cloud",
+      "source": "Google Cloud blog",
+      "summary": "Google's weekly data roundup adds a preview of Databricks SQL and Spark SQL translation in the BigQuery Migration Service, plus preview query optimization suggestions for translated SQL in BigQuery Studio. The same update brings per-second fluid scaling for BigQuery compute and general availability of unified pipelines and connections in BigQuery Studio.",
+      "why": "Automated dialect translation with optimization hints is the kind of migration work that is increasingly handed to tooling rather than DBAs rewriting queries by hand."
+    },
+    {
+      "category": "vendors",
+      "title": "Amazon Aurora DSQL now supports savepoints",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/aurora-dsql-savepoints/",
+      "source": "AWS What's New",
+      "summary": "Aurora DSQL, AWS's distributed PostgreSQL-compatible service, now accepts SAVEPOINT, RELEASE SAVEPOINT and ROLLBACK TO SAVEPOINT, so an application can undo part of a transaction without starting over. It is available in every Region that offers Aurora DSQL at no added cost.",
+      "why": "Partial rollback narrows a common Postgres compatibility gap and helps multi-step writers, including agents, recover from a failed step without losing the whole transaction."
+    }
+  ]
+}
