@@ -83,16 +83,18 @@ test('GoldenGate and Python are direct links in both main menus', () => {
 	}
 });
 
-test('the pipeline illustration has local responsive images and four accessible stages', () => {
+test('the pipeline illustration has local responsive images and five caption items', () => {
 	const main = pages.get('/').match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1];
 	const illustration = main?.match(/<img\b[^>]*\bsrcset="([^"]+)"[^>]*>/i);
 	assert.ok(illustration, 'Expected a responsive illustration');
 	assert.match(illustration[0], /\balt="[^"]+"/);
 	const caption = main.match(/<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/i)?.[1];
 	assert.ok(caption, 'Expected a visible pipeline caption');
-	for (const stage of ['Cloud storage', 'Python ETL', 'PostgreSQL', 'AI assistant']) {
-		assert.ok(caption.includes(stage), stage);
-	}
+	const labels = [...caption.matchAll(/<li\b[^>]*>\s*<strong\b[^>]*>([\s\S]*?)<\/strong>/gi)]
+		.map(([, label]) => label.replace(/<[^>]+>/g, ''));
+	assert.deepEqual(labels, ['Cloud storage', 'GoldenGate', 'Python ETL', 'PostgreSQL', 'AI assistant']);
+	assert.ok(links(caption, '/').some((url) => url.pathname === '/tags/goldengate/'));
+	assert.ok(links(pages.get('/tags/goldengate/'), '/tags/goldengate/').some((url) => url.pathname.startsWith('/blog/goldengate-')));
 	const versions = illustration[1].split(',').map((item) => item.trim().split(/\s+/)[0]);
 	assert.ok(versions.length >= 2);
 	for (const version of versions) {
@@ -100,10 +102,4 @@ test('the pipeline illustration has local responsive images and four accessible 
 		assert.equal(url.origin, origin);
 		assert.ok(statSync(new URL('.' + url.pathname, output)).size > 0, url.pathname);
 	}
-});
-
-test('the GoldenGate topic opens directly beneath the homepage illustration', () => {
-	const home = pages.get('/');
-	assert.match(home, /<\/figure>\s*<a\b[^>]*href="\/tags\/goldengate\/"[^>]*>\s*<strong\b[^>]*>Oracle GoldenGate<\/strong>/);
-	assert.ok(links(pages.get('/tags/goldengate/'), '/tags/goldengate/').some((url) => url.pathname.startsWith('/blog/goldengate-')));
 });

@@ -35,26 +35,20 @@ const postUrl = (id: string) => u('/blog/' + id + '/');
 				<p>I write about what it takes to keep a database running, from replication cutovers to the restore tests I trust.</p>
 				{runbookSearch && <a class="feature-link" href={postUrl(runbookSearch.id)}>Search runbooks with pgvector <span aria-hidden="true">→</span></a>}
 			</div>
-			<div class="feature-visual">
-				<figure class="pipeline">
-					<Image src={pipelineArt} alt="A paper cloud feeds pages through a copper roller into a database of index cards. A chip returns a highlighted passage."
-						widths={[480, 768, 1200]} sizes="(max-width: 700px) 100vw, (max-width: 1280px) 50vw, 640px"
-						format="webp" quality={82} loading="eager" fetchpriority="high" />
-					<figcaption>
-						<ol aria-label="Example runbook retrieval pipeline">
-							<li><strong>Cloud storage</strong><span>Runbook files</span></li>
-							<li><strong>Python ETL</strong><span>Chunk &amp; embed</span></li>
-							<li><strong>PostgreSQL</strong><span>pgvector index</span></li>
-							<li><strong>AI assistant</strong><span>Cite passages</span></li>
-						</ol>
-					</figcaption>
-				</figure>
-				<a class="goldengate-topic" href={u('/tags/goldengate/')}>
-					<strong>Oracle GoldenGate</strong>
-					<span>Replication, lag and cutovers</span>
-					<span aria-hidden="true">→</span>
-				</a>
-			</div>
+			<figure class="pipeline">
+				<Image src={pipelineArt} alt="A paper cloud feeds pages through a copper roller into a database of index cards. A chip returns a highlighted passage."
+					widths={[480, 768, 1200]} sizes="(max-width: 700px) 100vw, (max-width: 1280px) 50vw, 640px"
+					format="webp" quality={82} loading="eager" fetchpriority="high" />
+				<figcaption>
+					<ul aria-label="Data sources and pipeline components">
+						<li><strong>Cloud storage</strong><span>Runbook files</span></li>
+						<li><strong><a href={u('/tags/goldengate/')}>GoldenGate</a></strong><span>Capture changes</span></li>
+						<li><strong>Python ETL</strong><span>Chunk &amp; embed</span></li>
+						<li><strong>PostgreSQL</strong><span>pgvector index</span></li>
+						<li><strong>AI assistant</strong><span>Cite passages</span></li>
+					</ul>
+				</figcaption>
+			</figure>
 		</header>
 
 		<nav class="topic-strip" aria-label="Browse by topic">
@@ -100,19 +94,19 @@ const postUrl = (id: string) => u('/blog/' + id + '/');
 	.feature .feature-link { display: inline-flex; align-items: baseline; gap: .6em; margin-top: 1.15rem; color: inherit; font: 650 .94rem/1.5 var(--sans); text-decoration-thickness: 1px; text-underline-offset: .22em; }
 	.feature a:hover { text-decoration-thickness: 2px; }
 	.feature a:focus-visible { outline-color: #174941; }
-	.feature-visual { display: grid; grid-template-rows: 1fr auto; min-width: 0; }
-	.pipeline { display: grid; grid-template-rows: 1fr auto; min-width: 0; margin: 0; background: #153d3c; color: #f6ecce; }
+	.pipeline { container-type: inline-size; display: grid; grid-template-rows: 1fr auto; min-width: 0; margin: 0; background: #153d3c; color: #f6ecce; }
 	.pipeline img { align-self: center; display: block; width: 100%; height: auto; }
-	.pipeline ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); list-style: none; margin: 0; padding: .75rem 0; border-top: 1px solid #47706b; }
-	.pipeline li { display: grid; align-content: start; gap: .13rem; padding: 0 clamp(6px, 1vw, 16px); }
+	.pipeline ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); row-gap: .7rem; list-style: none; margin: 0; padding: .75rem 0; border-top: 1px solid #47706b; }
+	.pipeline li { display: grid; align-content: start; gap: .13rem; padding-inline: clamp(6px, 1.5cqi, 12px); }
 	.pipeline li + li { border-left: 1px solid #53726b; }
 	.pipeline strong { font: 610 clamp(.76rem, 1.1vw, .95rem)/1.2 var(--heading); }
 	.pipeline li span { color: #d9e5de; font: .79rem/1.28 var(--sans); }
-	.goldengate-topic { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .75rem; padding: .7rem clamp(10px, 1vw, 16px); background: #f8e5c9; color: #173a36; text-decoration: none; }
-	.goldengate-topic strong { font: 650 1rem/1.35 var(--heading); text-decoration: underline; text-underline-offset: .2em; }
-	.goldengate-topic span { font: .85rem/1.4 var(--sans); }
-	.goldengate-topic span[aria-hidden] { margin-left: auto; }
-	.feature .goldengate-topic:focus-visible { outline: 2px solid #174941; outline-offset: -4px; }
+	.pipeline a { color: inherit; text-underline-offset: .2em; }
+	.feature .pipeline a:focus-visible { outline-color: #f6ecce; }
+	@container (max-width: 29rem) {
+		.pipeline ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+		.pipeline li:nth-child(4) { border-left: 0; }
+	}
 	.topic-strip { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 1.8rem; border-bottom: 1px solid var(--rule); padding-block: 14px; }
 	.database-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px clamp(14px, 1.8vw, 27px); }
 	.index-label, .section-name, .duration { font: .78rem/1.5 var(--mono); color: var(--ink-2); }
