@@ -70,6 +70,15 @@ test('the homepage introduces database engineering and links to each area of cov
 	}
 });
 
+test('the visible Databases row links to GoldenGate beside Oracle Database', () => {
+	const row = pages.get('/').match(/<div class="database-links"[^>]*>([\s\S]*?)<\/div>/)?.[1];
+	assert.ok(row, 'Expected the Databases row');
+	const tags = links(row, '/').map((url) => url.pathname);
+	const oracle = tags.indexOf('/tags/oracle/');
+	assert.ok(oracle >= 0);
+	assert.equal(tags[oracle + 1], '/tags/goldengate/');
+});
+
 test('GoldenGate and Python are direct links in both main menus', () => {
 	const home = pages.get('/');
 	const desktop = home.match(/<nav class="mast-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1];

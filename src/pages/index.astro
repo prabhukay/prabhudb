@@ -11,8 +11,10 @@ import { u } from '../lib/url';
 const [posts, digests] = await Promise.all([getPosts(), getDigests()]);
 const byId = new Map(posts.map((post) => [post.id, post]));
 const publishedTags = new Set(posts.flatMap((post) => post.data.tags));
-const engines = TOPICS.filter((topic) => topic.group === 'Database engines' && publishedTags.has(topic.tag));
-const subjects = TOPICS.filter((topic) => topic.group !== 'Database engines' && publishedTags.has(topic.tag));
+const publishedTopics = TOPICS.filter((topic) => publishedTags.has(topic.tag));
+const featuredTags = ['oracle', 'goldengate', 'postgres', 'mongodb', 'sqlite'];
+const featuredTopics = featuredTags.flatMap((tag) => publishedTopics.filter((topic) => topic.tag === tag));
+const subjects = publishedTopics.filter((topic) => !featuredTags.includes(topic.tag));
 const etlPath = latestEtlPath(digests);
 const runbookSearch = byId.get('pgvector-runbook-agent-postgresql');
 const selectedReads = [
@@ -54,7 +56,7 @@ const postUrl = (id: string) => u('/blog/' + id + '/');
 		<nav class="topic-strip" aria-label="Browse by topic">
 			<div class="database-links">
 				<span class="index-label">Databases</span>
-				{engines.map((engine) => <a href={u('/tags/' + engine.tag + '/')}>{engine.label}</a>)}
+				{featuredTopics.map((topic) => <a href={u('/tags/' + topic.tag + '/')}>{topic.label}</a>)}
 			</div>
 			<details class="more-subjects">
 				<summary>More subjects</summary>
