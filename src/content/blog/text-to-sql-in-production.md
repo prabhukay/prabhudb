@@ -2,7 +2,7 @@
 title: 'Text-to-SQL in production: schema, security and evaluation'
 description: 'Natural-language querying fails at schema linking and fails dangerously at permissions. A practical design: curated views, a locked-down role, a SQL guard, and an execution-accuracy harness that catches answers that are right by coincidence.'
 pubDate: 2026-12-14
-tags: ['sql-tuning', 'ai-agents']
+tags: ['sql-tuning', 'ai-agents', 'postgres']
 ---
 
 Text-to-SQL demos are easy. Point a model at a schema, ask "how many customers signed up last month?", and it writes a correct query. Text-to-SQL in production is harder, because production adds three things demos leave out: a schema built for applications rather than questions, users who should not see everything, and a need to know how often the answers are wrong.

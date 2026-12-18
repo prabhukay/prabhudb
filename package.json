@@ -9,6 +9,7 @@
     "preview": "astro preview",
     "radar": "node scripts/radar/generate.mjs",
     "radar:candidates": "node scripts/radar/generate.mjs --candidates",
+    "test:publication": "npm run build && node --test scripts/publication.test.mjs",
     "test:radar": "node --test scripts/radar/radar.test.mjs"
   },
   "dependencies": {

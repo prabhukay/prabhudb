@@ -9,25 +9,77 @@ const posts = await getPosts();
 const tags = tagCounts(posts);
 ---
 
-<Base title="Writing" description="All posts on AI for database operations, DataOps and cloud databases.">
-	<div class="wrap">
-		<header class="page-head">
-			<span class="label">Writing</span>
-			<h1>All posts</h1>
-			<p>Field notes on AI for database operations, DataOps and cloud databases.</p>
-			{SERIES.map((s) => (
-				<p class="series-callout">Series: <a href={u(`/series/${s.id}/`)}>{s.title}</a>, {s.parts.length} parts with runnable code.</p>
-			))}
+<Base title="Writing" description="Database engineering articles on Oracle Database, PostgreSQL, MongoDB and SQLite, with hands-on work in replication, backup and recovery, Python and AI.">
+	<div class="wrap archive">
+		<header class="archive-head">
+			<h1>Writing</h1>
+			<p>Work through an Oracle cutover, test a restore, or compare runbook searches on MongoDB and PostgreSQL. The archive also covers Python tooling, SQL tuning and AI for database operations.</p>
 		</header>
-		{tags.length > 0 && (
-			<ul class="tags" style="margin-bottom: 28px">
-				{tags.map(([t, n]) => <li><a class="tag" href={u(`/tags/${t}/`)}>#{t}<span class="n">{n}</span></a></li>)}
-			</ul>
-		)}
-		<PostList posts={posts} />
+		<div class="archive-grid">
+			<aside class="browse" aria-label="Browse the archive">
+				<details open>
+					<summary>Article series</summary>
+					<ul class="series-list">
+						{SERIES.map((series) => (
+							<li><a href={u(`/series/${series.id}/`)}>{series.title}</a><small>{series.parts.length} parts</small></li>
+						))}
+					</ul>
+				</details>
+				{tags.length > 0 && (
+					<details open>
+						<summary>Topics</summary>
+						<ul class="topic-list">
+							{tags.map(([tag, count]) => (
+								<li><a href={u(`/tags/${tag}/`)}><span>#{tag}</span><span class="topic-count">{count}</span></a></li>
+							))}
+						</ul>
+					</details>
+				)}
+			</aside>
+			<section class="archive-list" aria-labelledby="all-articles">
+				<div class="list-head">
+					<h2 id="all-articles">All articles <span>({posts.length})</span></h2>
+					<a href={u('/search/')}>Search the site <span aria-hidden="true">→</span></a>
+				</div>
+				<PostList posts={posts} headingLevel="h3" />
+			</section>
+		</div>
 	</div>
 </Base>
 
+<script>
+	if (window.matchMedia('(max-width: 760px)').matches) {
+		document.querySelectorAll<HTMLDetailsElement>('.browse > details').forEach((item) => { item.open = false; });
+	}
+</script>
+
 <style>
-	.series-callout { font: 0.95rem var(--sans); margin-top: 10px; }
+	.archive-head { padding: clamp(1.8rem, 4vw, 3rem) 0 1.4rem; border-bottom: 1px solid var(--rule); }
+	.archive-head h1 { font: 700 clamp(2rem, 3.65vw, 3rem)/1.12 var(--heading); letter-spacing: -.04em; margin: 0; }
+	.archive-head p { font: 1.02rem/1.6 var(--sans); color: var(--ink-2); margin: .7rem 0 0; max-width: 70ch; }
+	.archive-grid { display: grid; grid-template-columns: minmax(0, 46rem) minmax(13rem, 17rem); align-items: start; gap: clamp(2rem, 5vw, 4rem); margin-top: 1.7rem; }
+	.archive-list { grid-column: 1; grid-row: 1; min-width: 0; }
+	.browse { grid-column: 2; grid-row: 1; }
+	.browse details { border-top: 1px solid var(--rule); padding: .7rem 0 1rem; }
+	.browse summary { cursor: pointer; color: var(--ink); font: 650 .84rem/1.5 var(--mono); }
+	.browse summary::marker { color: var(--accent-ink); }
+	.browse ul { margin: .6rem 0 0; padding: 0; list-style: none; }
+	.series-list li + li { border-top: 1px solid var(--rule); }
+	.series-list li { padding: .65rem 0; }
+	.series-list a { font: 620 .97rem/1.4 var(--sans); color: var(--accent-ink); }
+	.series-list small { display: block; margin-top: .3rem; font: .72rem/1.35 var(--mono); color: var(--ink-2); }
+	.topic-list a { display: flex; align-items: baseline; justify-content: space-between; gap: .7rem; color: var(--ink-2); padding: .35rem 0; font: .85rem/1.5 var(--mono); }
+	.series-list a, .topic-list a { text-decoration: none; }
+	.series-list a:hover, .topic-list a:hover { text-decoration: underline; color: var(--accent-ink); }
+	.topic-count { color: var(--accent-ink); }
+	.list-head { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1rem; margin-bottom: .85rem; }
+	.list-head h2 { margin: 0; font: 650 1.35rem/1.2 var(--heading); letter-spacing: -.025em; }
+	.list-head h2 span { font: .8rem/1.2 var(--mono); color: var(--ink-2); letter-spacing: normal; vertical-align: middle; }
+	.list-head a { color: var(--accent-ink); font: 600 .86rem/1.5 var(--sans); text-decoration: none; }
+	.list-head a:hover { text-decoration: underline; }
+	@media (max-width: 760px) {
+		.archive-grid { grid-template-columns: minmax(0, 1fr); gap: 1.7rem; margin-top: 1rem; }
+		.browse, .archive-list { grid-column: auto; grid-row: auto; }
+		.browse details { border-top: 0; border-bottom: 1px solid var(--rule); padding: .75rem 0; }
+	}
 </style>

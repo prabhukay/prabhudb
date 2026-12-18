@@ -1,4 +1,4 @@
-# PrabhuDB: Where databases meet AI & cloud
+# PrabhuDB — Database field notes
 
 Personal blog of Prabhu Krishnaswamy, built with [Astro](https://astro.build) and hosted free on GitHub Pages.
 
@@ -12,6 +12,8 @@ npm run dev        # http://localhost:4321 (drafts are visible here)
 npm run build      # production build into dist/
 ```
 
+The homepage offers two ways into the writing: database engines and subjects. Edit `selectedReads` in `src/pages/index.astro` to change the short reading list. Run `npm run test:publication` to check links and article visibility in the built site.
+
 ## Write a post
 
 1. Copy `src/content/blog/post-template.md` to a new file, e.g. `src/content/blog/evaluating-ai-sql-recommendations.md`.
@@ -20,7 +22,7 @@ npm run build      # production build into dist/
 3. Write in Markdown (or `.mdx` if you want components).
 4. Set `draft: false` and push to `main`. The site rebuilds and deploys automatically in about a minute.
 
-Tags that match the topics in `src/consts.ts` (`ai-agents`, `autonomous-db`, `observability`, `sql-tuning`, `dataops`, `migration`) appear on the home page topic grid. Any other tag gets its own page automatically.
+Published posts appear in the topic directory under their front matter tags. Display names, descriptions and groupings for curated topics live in `src/consts.ts`. The ETL link points to the latest Tech Digest edition that actually covers pipelines.
 
 Republishing a trade article? Add `canonicalURL: 'https://original-url'` so search engines credit the original.
 
@@ -58,7 +60,7 @@ The site runs on the custom domain prabhudb.com. To fall back to github.io: dele
 
 ## Customize
 
-Everything site-wide is in **`src/consts.ts`**: site name, tagline, LinkedIn/GitHub/email links, newsletter, and home-page topics.
+Everything site-wide is in **`src/consts.ts`**: site name, tagline, LinkedIn/GitHub/email links, newsletter, and topic definitions.
 
 - **Newsletter:** sign up free at [buttondown.com](https://buttondown.com), then set `NEWSLETTER.buttondownUser`. The subscribe form switches on automatically.
 - **Book purchase link:** see the comment in `src/pages/books.astro`.
@@ -76,3 +78,16 @@ src/
   styles/global.css      design
 public/                  favicon, CNAME, robots.txt, images
 ```
+
+## Image and type credits
+
+The [homepage illustration](src/assets/runbook-pipeline.jpg) depicts a possible cloud source for a runbook search pipeline. The linked pgvector walkthrough uses sample runbooks and shows how Python chunks and embeds passages, how PostgreSQL indexes them, and how the assistant cites retrieved text. Astro serves responsive WebP versions.
+
+<details>
+<summary>Illustration prompt (built-in ImageGen)</summary>
+
+> A 3:2 landscape editorial illustration for a database engineer’s field notebook. Build a single left-to-right pipeline as a tactile cut-paper relief on dark petrol-teal board. Four large, distinct objects in the central horizontal band: an ivory cloud releasing runbook pages; a copper feed roller dividing a page into neat strips; a stacked teal database cylinder holding index cards; a square inference chip returning one highlighted cream passage with a small source tab. A simple copper trace joins each neighbor in sequence. Three-quarter view, raking side light, visible paper edges, warm amber and ivory highlights. Restrained midcentury engineering-manual art, legible at phone size. No words, numbers, labels, logos, people, dashboards, or glowing effects.
+
+</details>
+
+Space Grotesk is used for headings and Source Sans 3 for body text. Both are hosted locally under the SIL Open Font License. [Space Grotesk](https://fonts.google.com/specimen/Space+Grotesk) · [Source Sans 3](https://fonts.google.com/specimen/Source+Sans+3) · [License files](public/font-licenses/).

@@ -3,13 +3,16 @@ import { u } from '../../lib/url';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Newsletter from '../../components/Newsletter.astro';
+import ReplicationPlate from '../../components/ReplicationPlate.astro';
 import SeriesNav from '../../components/SeriesNav.astro';
-import { SITE, LINKS } from '../../consts';
+import { SITE, LINKS, TOPICS } from '../../consts';
+import { seriesFor } from '../../lib/series';
 import { getAllPosts, getPosts, readingTime, formatDate, relatedPosts, isLive, type Post } from '../../lib/posts';
 
 export async function getStaticPaths() {
 	const all = await getAllPosts();
 	const published = await getPosts();
+	const visibleTags = new Set([...TOPICS.map((topic) => topic.tag), ...published.flatMap((post) => post.data.tags)]);
 	return all.map((post) => {
 		const i = published.findIndex((p) => p.id === post.id);
 		return {
@@ -19,18 +22,20 @@ export async function getStaticPaths() {
 				newer: i > 0 ? published[i - 1] : undefined,
 				older: i >= 0 ? published[i + 1] : undefined,
 				related: relatedPosts(post, published),
+				linkedTags: post.data.tags.filter((tag) => visibleTags.has(tag)),
 			},
 		};
 	});
 }
 
-interface Props { post: Post; newer?: Post; older?: Post; related: Post[] }
-const { post, newer, older, related } = Astro.props;
+interface Props { post: Post; newer?: Post; older?: Post; related: Post[]; linkedTags: string[] }
+const { post, newer, older, related, linkedTags } = Astro.props;
 const { Content, headings } = await render(post);
 const { title, description, pubDate, updatedDate, tags, canonicalURL, draft } = post.data;
 const minutes = readingTime(post.body);
 const live = isLive(post);
 const toc = headings.filter((h) => h.depth === 2);
+const seriesPart = seriesFor(post.id);
 
 const authorId = new URL(u('/about/#author'), Astro.site).href;
 const jsonLd = {
@@ -56,7 +61,7 @@ const jsonLd = {
 	<meta slot="head" property="article:modified_time" content={(updatedDate ?? pubDate).toISOString()} />
 	<meta slot="head" property="article:author" content={new URL(u('/about/'), Astro.site).href} />
 	{tags.map((t) => <meta slot="head" property="article:tag" content={t} />)}
-	<article class="wrap narrow">
+	<article class="wrap reader">
 		{draft && (
 			<p class="preview-banner">
 				<strong>Unlisted preview.</strong> This draft is only reachable by its link. It's hidden from the post
@@ -69,48 +74,132 @@ const jsonLd = {
 				It will appear in the post list, RSS and search automatically on that date.
 			</p>
 		)}
-		<header class="article-head">
-			<div class="meta">
-				<span>{minutes} min read</span>
-			</div>
+		<header class="reader-head">
+			<nav class="reader-trail" aria-label="Article location">
+				<a href={u('/blog/')}>Writing</a>
+				{seriesPart && (
+					<><span aria-hidden="true">/</span><a href={u(`/series/${seriesPart.series.id}/`)}>{seriesPart.series.title}</a></>
+				)}
+			</nav>
 			<h1>{title}</h1>
-			<p class="dek">{description}</p>
-			{tags.length > 0 && (
-				<ul class="tags">
-					{tags.map((t) => <li><a class="tag" href={u(`/tags/${t}/`)}>#{t}</a></li>)}
-				</ul>
-			)}
+			<p class="reader-dek">{description}</p>
+			<div class="byline">
+				<span>By <a href={u('/about/')}>{SITE.author}</a></span>
+				<span>{minutes} min read</span>
+				{seriesPart && <span>Part {seriesPart.index + 1} of {seriesPart.series.parts.length}</span>}
+			</div>
 		</header>
 
-		<SeriesNav slug={post.id} />
-
-		{toc.length >= 4 && (
-			<nav class="toc" aria-label="On this page" data-pagefind-ignore>
-				<span class="label">On this page</span>
-				<ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
-			</nav>
-		)}
-
-		<div class="prose">
-			<Content />
-		</div>
-
-		<footer class="article-foot" data-pagefind-ignore>
-			{canonicalURL && <p>Originally published at <a href={canonicalURL}>{new URL(canonicalURL).hostname}</a>.</p>}
-			<p>Written by <a href={u('/about/')}>{SITE.author}</a>. Views are my own and do not represent my employer.</p>
-			{related.length > 0 && (
-				<section class="related">
-					<h2>Related reading</h2>
-					<ul>
-						{related.map((r) => <li><a href={u(`/blog/${r.id}/`)}>{r.data.title}<span>{r.data.description}</span></a></li>)}
-					</ul>
-				</section>
+		<div class="reader-grid">
+			{toc.length >= 2 && (
+				<aside class="contents" data-pagefind-ignore>
+					<details open>
+						<summary>On this page</summary>
+						<nav aria-label="On this page">
+							<ol>{toc.map((heading) => <li><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ol>
+						</nav>
+					</details>
+				</aside>
 			)}
-			<nav class="pager" aria-label="More posts">
-				{older && <a href={u(`/blog/${older.id}/`)}><span class="label">← Older</span>{older.data.title}</a>}
-				{newer && <a class="next" href={u(`/blog/${newer.id}/`)}><span class="label">Newer →</span>{newer.data.title}</a>}
-			</nav>
-		</footer>
+			<div class="reader-column">
+				{post.id === 'goldengate-how-it-works' && <figure class="replication-figure">
+					<ReplicationPlate />
+					<figcaption>How a committed change travels from the source redo log to the target database.</figcaption>
+				</figure>}
+				<div class="prose reader-prose">
+					<Content />
+				</div>
+				<footer class="reader-foot" data-pagefind-ignore>
+					{tags.length > 0 && (
+						<ul class="reader-topics" aria-label="Article topics">
+							{tags.map((tag) => <li>{linkedTags.includes(tag) ? <a href={u(`/tags/${tag}/`)}>#{tag}</a> : <span>#{tag}</span>}</li>)}
+						</ul>
+					)}
+					{canonicalURL && <p>Originally published at <a href={canonicalURL}>{new URL(canonicalURL).hostname}</a>.</p>}
+					<p>Views are my own and do not represent my employer.</p>
+
+					<SeriesNav slug={post.id} />
+
+					{related.length > 0 && (
+						<section class="related-reading" aria-labelledby="more-on-this-topic">
+							<h2 id="more-on-this-topic">Related reading</h2>
+							<ul>
+								{related.map((item) => (
+									<li><a href={u(`/blog/${item.id}/`)}>{item.data.title}</a><p>{item.data.description}</p></li>
+								))}
+							</ul>
+						</section>
+					)}
+					<nav class="article-pager" aria-label="More posts">
+						{older && <a href={u(`/blog/${older.id}/`)}><small>← Older article</small>{older.data.title}</a>}
+						{newer && <a class="newer" href={u(`/blog/${newer.id}/`)}><small>Newer article →</small>{newer.data.title}</a>}
+					</nav>
+				</footer>
+			</div>
+		</div>
 		<Newsletter />
 	</article>
 </Base>
+
+<script>
+	const contents = document.querySelector<HTMLDetailsElement>('.contents > details');
+	if (contents && window.matchMedia('(max-width: 800px)').matches) contents.open = false;
+</script>
+
+<style>
+	.reader-head { padding: clamp(1.8rem, 4.2vw, 3.25rem) 0 1.35rem; border-bottom: 1px solid var(--rule); }
+	.reader-trail { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .65rem; margin: 0 0 1rem; color: var(--ink-2); font: .8rem/1.55 var(--mono); }
+	.reader-trail a, .contents a, .article-pager a { padding: 0; border-radius: 0; background: transparent; }
+	.reader-trail a, .byline a { color: var(--accent-ink); text-decoration-thickness: 1px; }
+	.reader-head h1 { max-width: 35ch; margin: 0; font: 700 clamp(1.95rem, 3.75vw, 3.1rem)/1.13 var(--heading); letter-spacing: -.042em; text-wrap: pretty; overflow-wrap: anywhere; }
+	.reader-dek { max-width: 70ch; margin: .95rem 0 1.2rem; color: var(--ink-2); font: 1.06rem/1.58 var(--sans); }
+	.byline { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 0; font: .76rem/1.45 var(--mono); color: var(--ink-2); }
+	.byline span + span { padding-left: .8rem; margin-left: .8rem; border-left: 1px solid var(--rule); }
+	.reader-grid { display: grid; grid-template-columns: minmax(0, 46rem) minmax(13rem, 17rem); gap: clamp(2rem, 5vw, 4rem); align-items: start; margin-top: 1.8rem; }
+	.reader-column { grid-area: 1 / 1; min-width: 0; }
+	.contents { grid-area: 1 / 2; position: sticky; top: 5.8rem; max-height: calc(100vh - 7rem); overflow: auto; padding: 0 .15rem .25rem 1rem; border-left: 2px solid var(--rule); }
+	.contents summary { cursor: pointer; font: 650 .85rem/1.5 var(--mono); }
+	.contents summary::marker { color: var(--accent-ink); }
+	.contents nav { display: block; margin: .5rem 0 0; }
+	.contents ol { margin: 0; padding-left: 1.5rem; }
+	.contents li { padding: .27rem 0 .27rem .15rem; font: .86rem/1.45 var(--sans); }
+	.contents li::marker { color: var(--ink-3); font: .72rem var(--mono); }
+	.contents a { color: var(--ink-2); text-decoration: none; overflow-wrap: anywhere; }
+	.contents a:hover { color: var(--accent-ink); text-decoration: underline; }
+	.replication-figure { margin: 0 0 1.4rem; }
+	.replication-figure figcaption { margin-top: .45rem; color: var(--ink-2); font: .77rem/1.5 var(--mono); }
+	.reader-prose { max-width: none; font: 1.05rem/1.72 var(--sans); overflow-wrap: break-word; }
+	.reader-prose > :global(:first-child) { margin-top: 0; }
+	.reader-prose :global(h2), .reader-prose :global(h3) { font-family: var(--heading); font-weight: 670; letter-spacing: -.03em; scroll-margin-top: 6rem; }
+	.reader-prose :global(h2) { font-size: clamp(1.45rem, 2.2vw, 1.85rem); }
+	.reader-prose :global(h3) { font-size: 1.27rem; }
+	.reader-prose :global(pre) { max-width: 100%; border-radius: 2px; box-shadow: none; overflow-wrap: normal; }
+	.reader-prose :global(table) { max-width: 100%; }
+	.reader-foot { border-top: 1px solid var(--rule); margin-top: 2.25rem; padding-top: 1.1rem; font: .9rem/1.5 var(--sans); color: var(--ink-2); }
+	.reader-topics { display: flex; flex-wrap: wrap; gap: .3rem .9rem; margin: 0 0 .75rem; padding: 0; list-style: none; }
+	.reader-topics a { font: .78rem/1.5 var(--mono); color: var(--accent-ink); text-decoration: none; }
+	.reader-topics a:hover { text-decoration: underline; }
+	.reader-foot :global(.series-nav) { display: block; margin: 1.5rem 0 0; max-width: none; border: 0; border-left: 2px solid var(--accent-ink); border-radius: 0; padding: .2rem 0 .2rem 1rem; background: transparent; }
+	.reader-foot :global(.series-nav a) { padding: 0; }
+	.related-reading { margin-top: 2rem; }
+	.related-reading h2 { margin: 0 0 .55rem; font: 650 1.35rem/1.25 var(--heading); letter-spacing: -.025em; }
+	.related-reading ul { list-style: none; margin: 0; padding: 0; }
+	.related-reading li { padding: .85rem 0; border-top: 1px solid var(--rule); }
+	.related-reading li a { color: var(--accent-ink); font: 620 1.05rem/1.35 var(--sans); text-decoration: none; }
+	.related-reading li a:hover, .article-pager a:hover { text-decoration: underline; }
+	.related-reading li p { margin: .3rem 0 0; }
+	.article-pager { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; border-top: 1px solid var(--rule); padding-top: 1rem; margin: 1.5rem 0 0; }
+	.article-pager a { display: block; color: var(--accent-ink); font: 600 .98rem/1.42 var(--sans); }
+	.article-pager small { display: block; margin: 0 0 .35rem; color: var(--ink-2); font: .73rem/1.5 var(--mono); }
+	.article-pager .newer { grid-column: 2; text-align: right; }
+	@media (max-width: 800px) {
+		.reader-grid { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; margin-top: 1.2rem; }
+		.reader-column, .contents { grid-area: auto; }
+		.contents { position: static; max-height: none; overflow: visible; border-left: 0; border-bottom: 1px solid var(--rule); padding: 0 0 .9rem; }
+	}
+	@media (max-width: 480px) {
+		.byline { column-gap: .75rem; }
+		.byline span + span { border: 0; margin: 0; padding: 0; }
+		.reader-prose { font-size: 1rem; }
+	}
+</style>

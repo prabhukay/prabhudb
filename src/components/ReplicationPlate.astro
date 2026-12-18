@@ -1,0 +1,156 @@
+---
+const stages = [
+	{ name: 'Extract', detail: 'Redo to local trail' },
+	{ name: 'Trail transport', detail: 'Local to remote trail' },
+	{ name: 'Replicat', detail: 'Apply to target' },
+];
+---
+
+<div class="plate" role="img" aria-label="Oracle GoldenGate replication. Extract captures a committed transaction from the source database redo and writes it to a local trail. The Distribution Service sends the trail to the Receiver Service, which writes a remote trail. Replicat reads that trail and applies the transaction to the target database.">
+	<div class="drawing" aria-hidden="true">
+		<div class="machine source">
+			<span class="node-label">Source</span>
+			<div class="stack">
+				{[3, 2, 1, 0].map((level) => <i class="disk" style={`--level: ${level}`}></i>)}
+			</div>
+		</div>
+		<div class="routes">
+			<i></i><i></i><i></i>
+		</div>
+		<div class="machine target">
+			<span class="node-label">Target</span>
+			<div class="stack">
+				{[3, 2, 1, 0].map((level) => <i class="disk" style={`--level: ${level}`}></i>)}
+			</div>
+		</div>
+		<div class="registration nw"></div><div class="registration ne"></div>
+		<div class="registration sw"></div><div class="registration se"></div>
+	</div>
+	<div class="stages" aria-hidden="true">
+		{stages.map((stage) => <div class="stage"><strong>{stage.name}</strong><span>{stage.detail}</span></div>)}
+	</div>
+</div>
+
+<style>
+	.plate {
+		--paper: #e3edff;
+		--route: #87b8ff;
+		container-type: inline-size;
+		display: grid;
+		grid-template-rows: minmax(0, 1fr) auto;
+		aspect-ratio: 2.25;
+		background: #152a47;
+		color: var(--paper);
+		overflow: hidden;
+	}
+	.drawing {
+		position: relative;
+		background-image:
+			linear-gradient(90deg, rgb(143 177 222 / 13%) 1px, transparent 1px),
+			linear-gradient(rgb(143 177 222 / 13%) 1px, transparent 1px),
+			linear-gradient(90deg, rgb(143 177 222 / 5%) 1px, transparent 1px),
+			linear-gradient(rgb(143 177 222 / 5%) 1px, transparent 1px);
+		background-size: 16cqw 16cqw, 16cqw 16cqw, 4cqw 4cqw, 4cqw 4cqw;
+		background-position: 3cqw 3cqw;
+	}
+	.machine {
+		position: absolute;
+		z-index: 1;
+		width: 26%;
+		height: 57%;
+		--edge: #d8e6fb;
+		--top: #516780;
+		--side: #2d425c;
+		--hatch: rgb(214 233 255 / 31%);
+	}
+	.source { left: 10.4%; top: 12%; }
+	.target {
+		right: 9.6%;
+		top: 28%;
+		--edge: #9bc7ff;
+		--top: #326bb0;
+		--side: #234d81;
+		--hatch: rgb(171 208 255 / 36%);
+	}
+	.node-label {
+		position: absolute;
+		top: 0;
+		left: 50%;
+		transform: translateX(-50%);
+		text-transform: uppercase;
+		font: 600 clamp(10px, 2cqw, 13px)/1 var(--mono, monospace);
+		letter-spacing: .14em;
+		color: var(--edge);
+	}
+	.stack { position: absolute; inset: 17% 0 0; }
+	.disk {
+		position: absolute;
+		left: 0;
+		top: calc(var(--level) * 19.5%);
+		width: 100%;
+		height: 43%;
+		background: repeating-linear-gradient(122deg, transparent 0 3px, var(--hatch) 3px 4px), var(--side);
+		border: max(1px, .24cqw) solid var(--edge);
+		border-radius: 50% / 32%;
+		box-shadow: 0 .6cqw 0 #101e31;
+	}
+	.disk::before {
+		content: '';
+		position: absolute;
+		inset: -1px -1px auto;
+		height: 60%;
+		border: max(1px, .24cqw) solid var(--edge);
+		border-radius: 50%;
+		background: var(--top);
+	}
+	.disk:last-child::after {
+		content: '';
+		position: absolute;
+		top: 11%;
+		left: 10%;
+		width: 80%;
+		height: 33%;
+		border: 1px solid var(--edge);
+		opacity: .72;
+		border-radius: 50%;
+	}
+	.routes { position: absolute; inset: 0; }
+	.routes i {
+		display: block;
+		position: absolute;
+		left: 31%;
+		top: 52%;
+		width: 33.2%;
+		height: 21%;
+		background: var(--route);
+		clip-path: polygon(0 0, 34% 0, 55% 84%, 94% 84%, 94% 78%, 100% 85.5%, 94% 94%, 94% 88%, 54.5% 88%, 33.5% 4%, 0 4%);
+	}
+	.routes i:first-child { margin-top: -1.5cqw; opacity: .65; }
+	.routes i:last-child { margin-top: 1.5cqw; opacity: .65; }
+	.registration {
+		position: absolute;
+		width: 1.6cqw;
+		height: 1.6cqw;
+		min-width: 6px;
+		min-height: 6px;
+		background:
+			linear-gradient(#90a6c0, #90a6c0) center / 100% 1px no-repeat,
+			linear-gradient(#90a6c0, #90a6c0) center / 1px 100% no-repeat;
+		opacity: .75;
+	}
+	.nw { top: 5.5%; left: 3%; }
+	.ne { top: 5.5%; right: 3%; }
+	.sw { bottom: 5.5%; left: 3%; }
+	.se { bottom: 5.5%; right: 3%; }
+	.stages {
+		display: grid;
+		grid-template-columns: 1fr 1.2fr 1fr;
+		padding: 2.5cqw 4cqw 3cqw;
+		border-top: 1px solid #4a6181;
+		background: #13253f;
+	}
+	.stage { display: grid; gap: .65cqw; align-content: start; }
+	.stage + .stage { border-left: 1px solid #4a6181; padding-left: 3cqw; }
+	.stage strong { font: 600 clamp(10px, 2.4cqw, 15px)/1.2 var(--mono, monospace); color: var(--paper); }
+	.stage span { font: 400 clamp(9px, 1.85cqw, 12px)/1.35 var(--sans, sans-serif); color: #c3d1e5; }
+</style>

@@ -22,3 +22,9 @@ export async function getDigests(): Promise<DigestEdition[]> {
 	const all = await getCollection('digest');
 	return all.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
+
+/** Uses the newest-first editions returned by getDigests(). */
+export function latestEtlPath(editions: DigestEdition[]): string | undefined {
+	const edition = editions.find((edition) => edition.data.items.some((item) => item.category === 'etl'));
+	return edition && `/digest/${edition.id}/#etl`;
+}

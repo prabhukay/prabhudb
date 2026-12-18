@@ -1,107 +1,147 @@
 ---
-import { u } from '../lib/url';
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import PostList from '../components/PostList.astro';
 import Newsletter from '../components/Newsletter.astro';
-import { SITE, TOPICS } from '../consts';
-import { getPosts } from '../lib/posts';
-import RadarEdition from '../components/RadarEdition.astro';
-import LocalTime from '../components/LocalTime.astro';
-import { getEditions } from '../lib/radar';
+import pipelineArt from '../assets/runbook-pipeline.jpg';
+import { NEWSLETTER, SITE, TOPICS } from '../consts';
+import { getPosts, readingTime } from '../lib/posts';
+import { getDigests, latestEtlPath } from '../lib/digest';
+import { u } from '../lib/url';
 
-const posts = await getPosts();
-const latest = posts; // list every post on the home page (no dates shown)
-const restoreLab = posts.find((post) => post.id === 'backup-restore-drill');
-const [today] = await getEditions();
+const [posts, digests] = await Promise.all([getPosts(), getDigests()]);
+const byId = new Map(posts.map((post) => [post.id, post]));
+const publishedTags = new Set(posts.flatMap((post) => post.data.tags));
+const publishedTopics = TOPICS.filter((topic) => publishedTags.has(topic.tag));
+const featuredTags = ['oracle', 'goldengate', 'postgres', 'mongodb', 'sqlite'];
+const featuredTopics = featuredTags.flatMap((tag) => publishedTopics.filter((topic) => topic.tag === tag));
+const subjects = publishedTopics.filter((topic) => !featuredTags.includes(topic.tag));
+const etlPath = latestEtlPath(digests);
+const runbookSearch = byId.get('pgvector-runbook-agent-postgresql');
+const selectedReads = [
+	{ id: 'goldengate-initial-load-instantiation', section: 'GoldenGate' },
+	{ id: 'backup-restore-drill', section: 'Backup & recovery' },
+	{ id: 'anomaly-detection-database-telemetry', section: 'Observability' },
+];
+const selected = selectedReads.flatMap(({ id, section }) => {
+	const post = byId.get(id);
+	return post ? [{ post, section }] : [];
+});
+const postUrl = (id: string) => u('/blog/' + id + '/');
 ---
-
-<Base title={`${SITE.author}’s Blog on Databases, AI and Cloud`}>
-	<section class="hero">
-		<div class="wrap hero-grid">
-			<div>
-				<p class="query" aria-hidden="true">
-					SQL&gt; <span class="kw">SELECT</span> insight <span class="kw">FROM</span> databases <span class="kw">JOIN</span> ai <span class="kw">JOIN</span> cloud<span class="cursor"></span>
-				</p>
-				<h1>Databases that run themselves, and the engineers who make them.</h1>
-				<p class="lede">
-					I’m <a href={u('/about/')}>{SITE.author}</a>, and {SITE.name} is my technical blog. I write about agents that handle
-					routine fixes, telemetry that predicts failure, LLMs that help tune SQL without being
-					trusted blindly, and running all of it at cloud scale. Lessons from more than two decades of running data platforms.
-				</p>
-				<div class="cta">
-					{restoreLab ? (
-						<a class="btn btn-primary" href={u(`/blog/${restoreLab.id}/`)}>Try the backup restore lab →</a>
-					) : (
-						<a class="btn btn-primary" href={u('/blog/')}>Read the writing →</a>
-					)}
-					<a class="btn btn-ghost" href={u('/about/')}>About me</a>
-				</div>
+<Base title="Database engineering field notes" description={SITE.description}>
+	<div class="wrap front-page">
+		<header class="feature" aria-labelledby="lead-title">
+			<div class="feature-copy">
+				<a class="author" href={u('/about/')}>{SITE.author}</a>
+				<h1 id="lead-title">Database <span>field notes.</span></h1>
+				<p>I write about what it takes to keep a database running, from replication cutovers to the restore tests I trust.</p>
+				{runbookSearch && <a class="feature-link" href={postUrl(runbookSearch.id)}>Search runbooks with pgvector <span aria-hidden="true">→</span></a>}
 			</div>
-			<figure class="plan" aria-label="An AI-suggested index change shown as a plan with a human approval step">
-				<div class="plan-bar"><b>EXPLAIN agent_action</b><span>orders_db</span></div>
-				<ol>
-					<li style="--d:0"><span><span class="arrow">▸</span>Apply index change</span><span class="pill hold">waits</span><small>CREATE INDEX CONCURRENTLY on orders(customer_id)</small></li>
-					<li style="--d:1"><span><span class="arrow">↳</span>Human approval</span><span class="pill hold">required</span><small>Owner reviews the plan and the rollback</small></li>
-					<li style="--d:2"><span><span class="arrow">↳</span>Dry run on a replica</span><span class="pill ok">passed</span><small>p95 latency down, no new lock waits</small></li>
-					<li style="--d:3"><span><span class="arrow">↳</span>LLM suggestion</span><span class="pill">untrusted</span><small>Treated as a hint, never as a command</small></li>
-				</ol>
-				<div class="plan-foot">Read from the bottom up: the model proposes, the checks decide.</div>
+			<figure class="pipeline">
+				<Image src={pipelineArt} alt="A paper cloud feeds pages through a copper roller into a database of index cards. A chip returns a highlighted passage."
+					widths={[480, 768, 1200]} sizes="(max-width: 700px) 100vw, (max-width: 1280px) 50vw, 640px"
+					format="webp" quality={82} loading="eager" fetchpriority="high" />
+				<figcaption>
+					<ul aria-label="Data sources and pipeline components">
+						<li><strong>Cloud storage</strong><span>Runbook files</span></li>
+						<li><strong><a href={u('/tags/goldengate/')}>GoldenGate</a></strong><span>Capture changes</span></li>
+						<li><strong>Python ETL</strong><span>Chunk &amp; embed</span></li>
+						<li><strong>PostgreSQL</strong><span>pgvector index</span></li>
+						<li><strong>AI assistant</strong><span>Cite passages</span></li>
+					</ul>
+				</figcaption>
 			</figure>
-		</div>
-	</section>
+		</header>
 
-	<div class="wrap">
-		<section class="section">
-			<div class="section-head">
-				<h2>Latest writing</h2>
-				<a href={u('/blog/')}>All posts →</a>
+		<nav class="topic-strip" aria-label="Browse by topic">
+			<div class="database-links">
+				<span class="index-label">Databases</span>
+				{featuredTopics.map((topic) => <a href={u('/tags/' + topic.tag + '/')}>{topic.label}</a>)}
 			</div>
-			<PostList posts={latest} showDate={false} />
-		</section>
-
-		{today && (
-			<section class="section">
-				<div class="section-head">
-					<h2>Today's AI + DB Radar</h2>
-					<a href={u('/radar/')}>Full radar →</a>
+			<details class="more-subjects">
+				<summary>More subjects</summary>
+				<div class="subject-links">
+					{subjects.map((topic) => <a href={u('/tags/' + topic.tag + '/')}>{topic.label}</a>)}
+					{etlPath && <a href={u(etlPath)}>ETL in the Digest</a>}
+					<a href={u('/tags/')}>All topics</a>
 				</div>
-				<div class="radar-home">
-					<p class="meta">
-						{today.data.publishedAt && <span>Published <LocalTime at={today.data.publishedAt} /></span>}
-					</p>
-					<RadarEdition edition={today} perCategory={1} showLabels={false} />
-				</div>
-			</section>
-		)}
+			</details>
+		</nav>
 
-		<section class="section">
-			<div class="section-head">
-				<h2>What I write about</h2>
-				<a href={u('/tags/')}>All topics →</a>
+		{selected.length > 0 && <section class="reading" aria-labelledby="writing-title">
+			<div class="reading-head">
+				<h2 id="writing-title">Selected writing</h2>
+				<a href={u('/blog/')}>All articles <span aria-hidden="true">→</span></a>
 			</div>
-			<div class="topic-grid">
-				{TOPICS.map((t) => (
-					<a class="topic" href={u(`/tags/${t.tag}/`)}>
-						<span class="label">#{t.tag}</span>
-						<h3>{t.label}</h3>
-						<p>{t.blurb}</p>
-					</a>
-				))}
-			</div>
-		</section>
-
-		<section class="section">
-			<div class="section-head">
-				<h2>Tools & resources</h2>
-				<a href={u('/tools/')}>All tools →</a>
-			</div>
-			<div class="card-grid">
-				<a class="link-card" href={u('/tools/ai-sql-risk/')}><span class="label">Tool</span><h2>AI SQL recommendation risk checker</h2><p>Ten questions before an AI-suggested index, rewrite or parameter change reaches production.</p></a>
-				<a class="link-card" href={u('/tools/anomaly-baseline/')}><span class="label">Tool</span><h2>Telemetry anomaly baseline calculator</h2><p>Robust, seasonal thresholds for database metrics, and which points would have paged you.</p></a>
-				<a class="link-card" href={u('/resources/readiness-checklist/')}><span class="label">Checklist</span><h2>AI in DB ops readiness</h2><p>Thirty checks before an agent or model is allowed to act on a production database.</p></a>
-			</div>
-		</section>
-
-		<Newsletter />
+			<ul>
+				{selected.map(({ post, section }) => <li>
+					<span class="section-name">{section}</span>
+					<h3><a href={postUrl(post.id)}>{post.data.title}</a></h3>
+					<span class="duration">{readingTime(post.body)} min read</span>
+				</li>)}
+			</ul>
+		</section>}
+		{NEWSLETTER.buttondownUser && <Newsletter />}
 	</div>
 </Base>
+
+<style>
+	.front-page { padding-block: clamp(16px, 2.7vw, 38px) clamp(38px, 6vw, 80px); }
+	.feature { display: grid; grid-template-columns: minmax(0, .98fr) minmax(0, 1.1fr); background-color: #f1d1a8; color: #173a36; }
+	.feature-copy { min-width: 0; align-self: center; padding: clamp(24px, 3.9vw, 56px); }
+	.author { color: inherit; text-underline-offset: .22em; text-decoration-color: #a48663; font: 550 .83rem/1.4 var(--mono); }
+	.feature h1 { max-width: 11ch; margin: .28em 0 .2em; color: inherit; font: 600 clamp(2.8rem, 4.9vw, 4.7rem)/1.02 var(--heading); letter-spacing: -.045em; }
+	.feature h1 span { white-space: nowrap; }
+	.feature p { margin: 0; max-width: 38ch; color: #304843; font: 1.02rem/1.52 var(--sans); }
+	.feature .feature-link { display: inline-flex; align-items: baseline; gap: .6em; margin-top: 1.15rem; color: inherit; font: 650 .94rem/1.5 var(--sans); text-decoration-thickness: 1px; text-underline-offset: .22em; }
+	.feature a:hover { text-decoration-thickness: 2px; }
+	.feature a:focus-visible { outline-color: #174941; }
+	.pipeline { container-type: inline-size; display: grid; grid-template-rows: 1fr auto; min-width: 0; margin: 0; background: #153d3c; color: #f6ecce; }
+	.pipeline img { align-self: center; display: block; width: 100%; height: auto; }
+	.pipeline ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); row-gap: .7rem; list-style: none; margin: 0; padding: .75rem 0; border-top: 1px solid #47706b; }
+	.pipeline li { display: grid; align-content: start; gap: .13rem; padding-inline: clamp(6px, 1.5cqi, 12px); }
+	.pipeline li + li { border-left: 1px solid #53726b; }
+	.pipeline strong { font: 610 clamp(.76rem, 1.1vw, .95rem)/1.2 var(--heading); }
+	.pipeline li span { color: #d9e5de; font: .79rem/1.28 var(--sans); }
+	.pipeline a { color: inherit; text-underline-offset: .2em; }
+	.feature .pipeline a:focus-visible { outline-color: #f6ecce; }
+	@container (max-width: 29rem) {
+		.pipeline ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+		.pipeline li:nth-child(4) { border-left: 0; }
+	}
+	.topic-strip { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 1.8rem; border-bottom: 1px solid var(--rule); padding-block: 14px; }
+	.database-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px clamp(14px, 1.8vw, 27px); }
+	.index-label, .section-name, .duration { font: .78rem/1.5 var(--mono); color: var(--ink-2); }
+	.database-links a, .more-subjects, .reading-head a { font: 560 .89rem/1.55 var(--sans); }
+	.topic-strip a, .reading a { color: var(--accent-ink); text-decoration: none; }
+	.topic-strip a:hover, .reading a:hover { text-decoration: underline; }
+	.more-subjects { flex: 1 1 auto; min-width: min(100%, 9rem); }
+	.more-subjects summary { width: fit-content; cursor: pointer; color: var(--accent-ink); }
+	.more-subjects summary::marker { font-size: .75em; }
+	.more-subjects[open] { flex-basis: 100%; }
+	.subject-links { display: flex; flex-wrap: wrap; gap: .35rem 1.25rem; padding: .5rem 0 .25rem; }
+	.reading { margin-top: clamp(22px, 3vw, 42px); }
+	.reading-head { display: flex; gap: .75rem; align-items: baseline; justify-content: space-between; }
+	.reading-head h2 { margin: 0; font: 650 clamp(1.38rem, 2vw, 1.85rem)/1.15 var(--heading); letter-spacing: -.035em; }
+	.reading ul { list-style: none; padding: 0; margin: .85rem 0 0; }
+	.reading li { display: grid; grid-template-columns: minmax(7rem, .65fr) minmax(0, 4fr) auto; align-items: baseline; gap: .4rem clamp(12px, 2vw, 32px); padding: 15px 0; border-top: 1px solid var(--rule); }
+	.reading h3 { margin: 0; font: 580 clamp(1rem, 1.5vw, 1.22rem)/1.4 var(--heading); letter-spacing: -.015em; }
+	.reading h3 a { color: var(--ink); }
+	.reading h3 a:hover { color: var(--accent-ink); }
+	.duration { color: var(--ink-3); white-space: nowrap; }
+	@media (prefers-color-scheme: dark) {
+		.feature { background: #43362a; color: #ffdfb6; }
+		.feature p { color: #efe0ce; }
+		.feature a:focus-visible { outline-color: #ffe0b8; }
+	}
+	@media (max-width: 700px) {
+		.feature { grid-template-columns: minmax(0, 1fr); }
+		.feature-copy { padding: 23px; }
+		.feature h1 { max-width: none; font-size: clamp(2.3rem, 8.2vw, 3.6rem); }
+		.topic-strip { gap: .35rem .9rem; }
+		.index-label { flex-basis: 100%; }
+		.reading li { grid-template-columns: 1fr auto; row-gap: .2rem; }
+		.reading h3 { grid-row: 2; grid-column: 1 / -1; }
+		.duration { grid-column: 2; grid-row: 1; }
+	}
+</style>

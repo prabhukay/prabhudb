@@ -7,14 +7,13 @@ import { SERIES } from '../../lib/series';
 <Base title="Series" description="Multi-part, hands-on series on databases and AI, with runnable code.">
 	<div class="wrap">
 		<header class="page-head">
-			<span class="label">Series</span>
 			<h1>Series</h1>
 			<p>Multi-part, hands-on guides. Read them in order, or jump to the part you need.</p>
 		</header>
 		<ul class="series-list">
 			{SERIES.map((s) => (
-				<li class="card">
-					<h3><a href={u(`/series/${s.id}/`)}>{s.title}</a></h3>
+				<li>
+					<h2><a href={u(`/series/${s.id}/`)}>{s.title}</a></h2>
 					<p>{s.description}</p>
 					<p class="meta">{s.parts.length} parts</p>
 				</li>
@@ -24,7 +23,9 @@ import { SERIES } from '../../lib/series';
 </Base>
 
 <style>
-	.series-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; max-width: 760px; }
+	.series-list { list-style: none; padding: 0; margin: 0; max-width: 54rem; border-top: 2px solid var(--ink); }
+	.series-list li { padding: 1.1rem 0; border-bottom: 1px solid var(--rule); }
+	.series-list h2 { margin: 0; font-size: 1.22rem; }
 	.series-list p { margin: 6px 0 0; }
 	.meta { font: 0.8rem var(--mono); color: var(--ink-3); }
 </style>
