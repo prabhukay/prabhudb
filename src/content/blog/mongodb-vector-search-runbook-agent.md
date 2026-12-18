@@ -33,6 +33,10 @@ Without `MONGODB_URI`, the script runs in memory with mongomock, a toy offline e
 4. **Search** with a `$vectorSearch` stage: embed the question, find the nearest passages, filtered by engine and category.
 5. **Cite**: the tool returns ids like `rb-pg-001#1`, and the agent must cite one for every step it recommends.
 
+## Runbook files in cloud storage
+
+The demo reads the [sample runbooks in the repository](https://github.com/prabhukay/prabhudb/blob/main/examples/python-db-agents/runbooks.py). If your team keeps Markdown files in object storage, add a file reader before the chunking step. For a file such as `runbooks/postgres/wal-archive.md`, use the object key as `source`, the first heading as `title`, and the body as `text`. Add the `engine` and `category` your team uses to filter searches, then pass the records to `ingest`.
+
 ## Chunking: small enough to be specific
 
 A runbook is usually a page: symptoms, how to confirm, the fix, how to verify. If you embed the whole page as one vector, a question about the fix matches the symptoms paragraph just as well, and the agent gets a wall of text to read. Chunks of a few paragraphs work better.

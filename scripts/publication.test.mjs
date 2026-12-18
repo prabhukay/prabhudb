@@ -92,17 +92,27 @@ test('GoldenGate and Python are direct links in both main menus', () => {
 	}
 });
 
-test('the pipeline illustration has local responsive images and five caption items', () => {
+test('the pipeline illustration has responsive images and five working caption links', () => {
 	const main = pages.get('/').match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1];
 	const illustration = main?.match(/<img\b[^>]*\bsrcset="([^"]+)"[^>]*>/i);
 	assert.ok(illustration, 'Expected a responsive illustration');
 	assert.match(illustration[0], /\balt="[^"]+"/);
 	const caption = main.match(/<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/i)?.[1];
 	assert.ok(caption, 'Expected a visible pipeline caption');
-	const labels = [...caption.matchAll(/<li\b[^>]*>\s*<strong\b[^>]*>([\s\S]*?)<\/strong>/gi)]
-		.map(([, label]) => label.replace(/<[^>]+>/g, ''));
+	const items = [...caption.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)];
+	const labels = items.map(([, item]) => {
+		const anchors = links(item, '/');
+		assert.equal(anchors.length, 1, item);
+		const { pathname, hash } = anchors[0];
+		const target = pages.get(pathname);
+		assert.ok(target, pathname);
+		if (hash) assert.ok(target.includes(`id="${hash.slice(1)}"`), pathname + hash);
+		const label = item.match(/<a\b[^>]*>\s*<strong\b[^>]*>([^<]+)<\/strong>\s*<span\b[^>]*>[^<]+<\/span>\s*<\/a>/i);
+		assert.ok(label, 'Both caption lines should be clickable');
+		return label[1];
+	});
 	assert.deepEqual(labels, ['Cloud storage', 'GoldenGate', 'Python ETL', 'PostgreSQL', 'AI assistant']);
-	assert.ok(links(caption, '/').some((url) => url.pathname === '/tags/goldengate/'));
+	assert.equal(links(items[1][1], '/')[0].pathname, '/tags/goldengate/');
 	assert.ok(links(pages.get('/tags/goldengate/'), '/tags/goldengate/').some((url) => url.pathname.startsWith('/blog/goldengate-')));
 	const versions = illustration[1].split(',').map((item) => item.trim().split(/\s+/)[0]);
 	assert.ok(versions.length >= 2);
