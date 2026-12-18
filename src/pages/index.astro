@@ -27,13 +27,13 @@ const selected = selectedReads.flatMap(({ id, section }) => {
 	return post ? [{ post, section }] : [];
 });
 const postUrl = (id: string) => u('/blog/' + id + '/');
-const runbookGuide = postUrl('mongodb-vector-search-runbook-agent');
+const topicUrl = (tag: string) => u('/tags/' + tag + '/');
 const pipelineLinks = [
-	{ label: 'Cloud storage', detail: 'Runbook files', href: runbookGuide + '#runbook-files-in-cloud-storage' },
-	{ label: 'GoldenGate', detail: 'Capture changes', href: u('/tags/goldengate/') },
-	{ label: 'Python ETL', detail: 'Chunk & embed', href: runbookGuide + '#chunking-small-enough-to-be-specific' },
-	{ label: 'PostgreSQL', detail: 'pgvector index', href: postUrl('pgvector-runbook-agent-postgresql') + '#the-table' },
-	{ label: 'AI assistant', detail: 'Cite passages', href: runbookGuide + '#combining-it-with-the-fleet-tools' },
+	{ label: 'Cloud storage', detail: 'Runbook files', tag: 'cloud' },
+	{ label: 'GoldenGate', detail: 'Capture changes', tag: 'goldengate' },
+	{ label: 'Python ETL', detail: 'Chunk & embed', tag: 'python' },
+	{ label: 'PostgreSQL', detail: 'pgvector index', tag: 'postgres' },
+	{ label: 'AI assistant', detail: 'Cite passages', tag: 'ai-agents' },
 ];
 ---
 <Base title="Database engineering field notes" description={SITE.description}>
@@ -51,8 +51,8 @@ const pipelineLinks = [
 					format="webp" quality={82} loading="eager" fetchpriority="high" />
 				<figcaption>
 					<ul aria-label="Data sources and pipeline components">
-						{pipelineLinks.map(({ label, detail, href }) => (
-							<li><a href={href}><strong>{label}</strong><span>{detail}</span></a></li>
+						{pipelineLinks.map(({ label, detail, tag }) => (
+							<li><a href={topicUrl(tag)}><strong>{label}</strong><span>{detail}</span></a></li>
 						))}
 					</ul>
 				</figcaption>
@@ -62,12 +62,12 @@ const pipelineLinks = [
 		<nav class="topic-strip" aria-label="Browse by topic">
 			<div class="database-links">
 				<span class="index-label">Databases</span>
-				{featuredTopics.map((topic) => <a href={u('/tags/' + topic.tag + '/')}>{topic.label}</a>)}
+				{featuredTopics.map((topic) => <a href={topicUrl(topic.tag)}>{topic.label}</a>)}
 			</div>
 			<details class="more-subjects">
 				<summary>More subjects</summary>
 				<div class="subject-links">
-					{subjects.map((topic) => <a href={u('/tags/' + topic.tag + '/')}>{topic.label}</a>)}
+					{subjects.map((topic) => <a href={topicUrl(topic.tag)}>{topic.label}</a>)}
 					{etlPath && <a href={u(etlPath)}>ETL in the Digest</a>}
 					<a href={u('/tags/')}>All topics</a>
 				</div>

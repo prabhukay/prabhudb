@@ -92,7 +92,7 @@ test('GoldenGate and Python are direct links in both main menus', () => {
 	}
 });
 
-test('the pipeline illustration has responsive images and five working caption links', () => {
+test('the pipeline illustration links its five captions to the matching topic navigation destinations', () => {
 	const main = pages.get('/').match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1];
 	const illustration = main?.match(/<img\b[^>]*\bsrcset="([^"]+)"[^>]*>/i);
 	assert.ok(illustration, 'Expected a responsive illustration');
@@ -100,19 +100,26 @@ test('the pipeline illustration has responsive images and five working caption l
 	const caption = main.match(/<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/i)?.[1];
 	assert.ok(caption, 'Expected a visible pipeline caption');
 	const items = [...caption.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)];
-	const labels = items.map(([, item]) => {
+	const nav = main.match(/<nav\b[^>]*aria-label="Browse by topic"[^>]*>([\s\S]*?)<\/nav>/i)?.[1];
+	assert.ok(nav, 'Expected the homepage topic navigation');
+	const topicUrls = new Set(links(nav, '/').map((url) => url.href));
+	const captions = items.map(([, item]) => {
 		const anchors = links(item, '/');
 		assert.equal(anchors.length, 1, item);
-		const { pathname, hash } = anchors[0];
-		const target = pages.get(pathname);
-		assert.ok(target, pathname);
-		if (hash) assert.ok(target.includes(`id="${hash.slice(1)}"`), pathname + hash);
+		const [destination] = anchors;
+		assert.ok(topicUrls.has(destination.href), destination.href);
+		assert.ok(pages.has(destination.pathname), destination.pathname);
 		const label = item.match(/<a\b[^>]*>\s*<strong\b[^>]*>([^<]+)<\/strong>\s*<span\b[^>]*>[^<]+<\/span>\s*<\/a>/i);
 		assert.ok(label, 'Both caption lines should be clickable');
-		return label[1];
+		return [label[1], destination.pathname];
 	});
-	assert.deepEqual(labels, ['Cloud storage', 'GoldenGate', 'Python ETL', 'PostgreSQL', 'AI assistant']);
-	assert.equal(links(items[1][1], '/')[0].pathname, '/tags/goldengate/');
+	assert.deepEqual(captions, [
+		['Cloud storage', '/tags/cloud/'],
+		['GoldenGate', '/tags/goldengate/'],
+		['Python ETL', '/tags/python/'],
+		['PostgreSQL', '/tags/postgres/'],
+		['AI assistant', '/tags/ai-agents/'],
+	]);
 	assert.ok(links(pages.get('/tags/goldengate/'), '/tags/goldengate/').some((url) => url.pathname.startsWith('/blog/goldengate-')));
 	const versions = illustration[1].split(',').map((item) => item.trim().split(/\s+/)[0]);
 	assert.ok(versions.length >= 2);
