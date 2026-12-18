@@ -4,39 +4,44 @@ import Base from '../layouts/Base.astro';
 import { SITE, LINKS } from '../consts';
 ---
 
-<Base title={`About ${SITE.author}`} description={`${SITE.author} writes PrabhuDB, drawing on two decades of engineering data warehouses, cloud databases and the systems that keep them running.`}>
+<Base title={`About ${SITE.author}`} description={`About ${SITE.author}: database leader, author and IEEE Senior Member.`}>
 	<div class="wrap">
 		<header class="page-head">
 			<span class="label">About</span>
 			<h1 id="author">{SITE.author}</h1>
-			<p>Prabhu writes PrabhuDB for the people who carry the database pager. He has spent more than two decades building and running databases that need to stay available around the clock.</p>
+			<p>Prabhu created PrabhuDB to share what he’s learned in more than two decades of building and running databases around the clock.</p>
 		</header>
 
 		<div class="split">
 			<div class="prose">
 				<p>
-					At Amazon, Prabhu worked on a petabyte-scale enterprise data warehouse and the ETL jobs
-					that fed it. At Oracle, he is a Lead Principal Platform Software Engineer working on cloud
-					fleets of thousands of databases. His work spans provisioning, migrations, health checks,
-					backup verification and the pipelines engineers use to track failures across the fleet.
+					Earlier in his career, Prabhu worked on a petabyte-scale enterprise data warehouse. Today he
+					works on cloud fleets of thousands of databases. He’s led work on provisioning, health checks, backup
+					verification, and the data pipelines that help engineers see when something has gone wrong.
 				</p>
 				<p>
-					On PrabhuDB, readers can work through an Oracle replication cutover, compare the
-					passages returned by the same runbook search on MongoDB and PostgreSQL, or restore a
-					SQLite snapshot and check the last order against a customer receipt. His writing on AI
-					starts with the same kinds of checks. If an assistant rewrites a SQL query, for example,
-					how can a DBA prove the result set still matches?
+					His focus now is how to use AI responsibly in database operations. When an AI assistant
+					recommends a faster SQL query, how do you prove it still returns the same results? When a
+					backup job reports success, how do you know you can recover the last order a customer placed?
+					Prabhu writes for DBAs, SREs, and platform engineers who face questions like these. On PrabhuDB,
+					you’ll find runnable labs, practical tools, and field notes on what to automate, what to
+					verify, and when to bring in a person.
+				</p>
+				<p>
+					Prabhu is the author of <em>Winning with DataOps</em> (2023) and <em>The AI-Augmented DBA</em> (2026),
+					and has coauthored peer-reviewed research on data engineering and AI. He is an IEEE Senior
+					Member and holds the AWS Certified Solutions Architect – Professional certification.
 				</p>
 				<h2>Publications</h2>
 				<ul>
-					<li><em>Winning with DataOps</em> (2023) covers automated pipelines, testing and monitoring. <em>The AI-Augmented DBA</em> (2026) covers telemetry, SQL tuning and incident triage. <a href={u('/books/')}>Browse both books</a>.</li>
-					<li>Prabhu has coauthored peer-reviewed work on data engineering and AI. His publication record is on <a href={LINKS.scholar}>Google Scholar</a>.</li>
+					<li><strong>Winning with DataOps</strong> (2023), a book on building reliable, automated data operations. <a href={u('/books/')}>More →</a></li>
+					<li>Peer-reviewed journal articles on data engineering and database operations. Full list on <a href={LINKS.scholar}>Google Scholar</a>.</li>
 				</ul>
 			</div>
 
 			<aside class="card">
 				<dl>
-					<div><dt>Focus</dt><dd>Cloud database engineering, replication, backup and recovery, ETL, and AI-assisted operations</dd></div>
+					<div><dt>Focus</dt><dd>AI for database operations, autonomous databases, DataOps</dd></div>
 					<div><dt>Credentials</dt><dd>IEEE Senior Member · AWS Certified Solutions Architect – Professional</dd></div>
 					<div>
 						<dt>Elsewhere</dt>
