@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Newsletter from '../components/Newsletter.astro';
-import galileo from '../assets/data-center.jpg';
+import pipelineArt from '../assets/runbook-pipeline.jpg';
 import { NEWSLETTER, SITE, TOPICS } from '../consts';
 import { getPosts, readingTime } from '../lib/posts';
 import { getDigests, latestEtlPath } from '../lib/digest';
@@ -14,10 +14,10 @@ const publishedTags = new Set(posts.flatMap((post) => post.data.tags));
 const engines = TOPICS.filter((topic) => topic.group === 'Database engines' && publishedTags.has(topic.tag));
 const subjects = TOPICS.filter((topic) => topic.group !== 'Database engines' && publishedTags.has(topic.tag));
 const etlPath = latestEtlPath(digests);
-const lab = byId.get('backup-restore-drill');
+const runbookSearch = byId.get('pgvector-runbook-agent-postgresql');
 const selectedReads = [
 	{ id: 'goldengate-initial-load-instantiation', section: 'GoldenGate' },
-	{ id: 'pgvector-runbook-agent-postgresql', section: 'PostgreSQL' },
+	{ id: 'backup-restore-drill', section: 'Backup & recovery' },
 	{ id: 'anomaly-detection-database-telemetry', section: 'Observability' },
 ];
 const selected = selectedReads.flatMap(({ id, section }) => {
@@ -33,15 +33,19 @@ const postUrl = (id: string) => u('/blog/' + id + '/');
 				<a class="author" href={u('/about/')}>{SITE.author}</a>
 				<h1 id="lead-title">Database <span>field notes.</span></h1>
 				<p>I write about what it takes to keep a database running, from replication cutovers to the restore tests I trust.</p>
-				{lab && <a class="lab-link" href={postUrl(lab.id)}>Try the Python restore drill <span aria-hidden="true">→</span></a>}
+				{runbookSearch && <a class="feature-link" href={postUrl(runbookSearch.id)}>Search runbooks with pgvector <span aria-hidden="true">→</span></a>}
 			</div>
-			<figure class="hardware">
-				<Image src={galileo} alt="Teal and orange cables connect rows of server ports on CINECA’s Galileo supercomputer."
+			<figure class="pipeline">
+				<Image src={pipelineArt} alt="A paper cloud feeds pages through a copper roller into a database of index cards. A chip returns a highlighted passage."
 					widths={[480, 768, 1200]} sizes="(max-width: 700px) 100vw, (max-width: 1280px) 50vw, 640px"
-					format="webp" quality={80} loading="eager" fetchpriority="high" />
+					format="webp" quality={82} loading="eager" fetchpriority="high" />
 				<figcaption>
-					<a href="https://commons.wikimedia.org/wiki/File:Galileo_supercomputer_wiring.jpg">Francesco Pierantoni / CINECA</a>
-					<span aria-hidden="true"> · </span><a href="https://creativecommons.org/licenses/by/2.0/" rel="license">CC BY 2.0</a>
+					<ol aria-label="Example runbook retrieval pipeline">
+						<li><strong>Cloud storage</strong><span>Runbook files</span></li>
+						<li><strong>Python ETL</strong><span>Chunk &amp; embed</span></li>
+						<li><strong>PostgreSQL</strong><span>pgvector index</span></li>
+						<li><strong>AI assistant</strong><span>Cite passages</span></li>
+					</ol>
 				</figcaption>
 			</figure>
 		</header>
@@ -86,14 +90,16 @@ const postUrl = (id: string) => u('/blog/' + id + '/');
 	.feature h1 { max-width: 11ch; margin: .28em 0 .2em; color: inherit; font: 600 clamp(2.8rem, 4.9vw, 4.7rem)/1.02 var(--heading); letter-spacing: -.045em; }
 	.feature h1 span { white-space: nowrap; }
 	.feature p { margin: 0; max-width: 38ch; color: #304843; font: 1.02rem/1.52 var(--sans); }
-	.feature .lab-link { display: inline-flex; align-items: baseline; gap: .6em; margin-top: 1.15rem; color: inherit; font: 650 .94rem/1.5 var(--sans); text-decoration-thickness: 1px; text-underline-offset: .22em; }
+	.feature .feature-link { display: inline-flex; align-items: baseline; gap: .6em; margin-top: 1.15rem; color: inherit; font: 650 .94rem/1.5 var(--sans); text-decoration-thickness: 1px; text-underline-offset: .22em; }
 	.feature a:hover { text-decoration-thickness: 2px; }
 	.feature a:focus-visible { outline-color: #174941; }
-	.hardware { margin: 0; min-width: 0; position: relative; }
-	.hardware figcaption { position: absolute; right: 0; bottom: 0; padding: .26rem .6rem; color: #fff; background: #102321eb; font: .76rem/1.5 var(--sans); }
-	.hardware figcaption a { color: inherit; text-decoration-color: #aab9b7; }
-	.hardware figcaption a:focus-visible { outline-color: #fff; }
-	.feature img { display: block; width: 100%; height: 100%; min-height: 0; aspect-ratio: 1.63; object-fit: cover; object-position: 55% 50%; }
+	.pipeline { display: grid; grid-template-rows: 1fr auto; min-width: 0; margin: 0; background: #153d3c; color: #f6ecce; }
+	.pipeline img { align-self: center; display: block; width: 100%; height: auto; }
+	.pipeline ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); list-style: none; margin: 0; padding: .75rem 0; border-top: 1px solid #47706b; }
+	.pipeline li { display: grid; align-content: start; gap: .13rem; padding: 0 clamp(6px, 1vw, 16px); }
+	.pipeline li + li { border-left: 1px solid #53726b; }
+	.pipeline strong { font: 610 clamp(.76rem, 1.1vw, .95rem)/1.2 var(--heading); }
+	.pipeline li span { color: #d9e5de; font: .79rem/1.28 var(--sans); }
 	.topic-strip { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 1.8rem; border-bottom: 1px solid var(--rule); padding-block: 14px; }
 	.database-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px clamp(14px, 1.8vw, 27px); }
 	.index-label, .section-name, .duration { font: .78rem/1.5 var(--mono); color: var(--ink-2); }
@@ -123,7 +129,6 @@ const postUrl = (id: string) => u('/blog/' + id + '/');
 		.feature { grid-template-columns: minmax(0, 1fr); }
 		.feature-copy { padding: 23px; }
 		.feature h1 { max-width: none; font-size: clamp(2.3rem, 8.2vw, 3.6rem); }
-		.feature img { height: auto; aspect-ratio: 2.25; }
 		.topic-strip { gap: .35rem .9rem; }
 		.index-label { flex-basis: 100%; }
 		.reading li { grid-template-columns: 1fr auto; row-gap: .2rem; }

@@ -81,6 +81,13 @@ public/                  favicon, CNAME, robots.txt, images
 
 ## Image and type credits
 
-The homepage uses *Galileo supercomputer wiring*, photographed by Francesco Pierantoni for CINECA. The site resizes the photograph, converts it to WebP, and crops it to fit different screens. [Original photograph](https://commons.wikimedia.org/wiki/File:Galileo_supercomputer_wiring.jpg) · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).
+The [homepage illustration](src/assets/runbook-pipeline.jpg) depicts a possible cloud source for a runbook search pipeline. The linked pgvector walkthrough uses sample runbooks and shows how Python chunks and embeds passages, how PostgreSQL indexes them, and how the assistant cites retrieved text. Astro serves responsive WebP versions.
+
+<details>
+<summary>Illustration prompt (built-in ImageGen)</summary>
+
+> A 3:2 landscape editorial illustration for a database engineer’s field notebook. Build a single left-to-right pipeline as a tactile cut-paper relief on dark petrol-teal board. Four large, distinct objects in the central horizontal band: an ivory cloud releasing runbook pages; a copper feed roller dividing a page into neat strips; a stacked teal database cylinder holding index cards; a square inference chip returning one highlighted cream passage with a small source tab. A simple copper trace joins each neighbor in sequence. Three-quarter view, raking side light, visible paper edges, warm amber and ivory highlights. Restrained midcentury engineering-manual art, legible at phone size. No words, numbers, labels, logos, people, dashboards, or glowing effects.
+
+</details>
 
 Space Grotesk is used for headings and Source Sans 3 for body text. Both are hosted locally under the SIL Open Font License. [Space Grotesk](https://fonts.google.com/specimen/Space+Grotesk) · [Source Sans 3](https://fonts.google.com/specimen/Source+Sans+3) · [License files](public/font-licenses/).

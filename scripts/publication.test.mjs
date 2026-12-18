@@ -83,12 +83,17 @@ test('GoldenGate and Python are direct links in both main menus', () => {
 	}
 });
 
-test('the homepage photo includes local responsive images and an alternative description', () => {
+test('the pipeline illustration has local responsive images and four accessible stages', () => {
 	const main = pages.get('/').match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1];
-	const photo = main?.match(/<img\b[^>]*\bsrcset="([^"]+)"[^>]*>/i);
-	assert.ok(photo, 'Expected a responsive photograph');
-	assert.match(photo[0], /\balt="[^"]+"/);
-	const versions = photo[1].split(',').map((item) => item.trim().split(/\s+/)[0]);
+	const illustration = main?.match(/<img\b[^>]*\bsrcset="([^"]+)"[^>]*>/i);
+	assert.ok(illustration, 'Expected a responsive illustration');
+	assert.match(illustration[0], /\balt="[^"]+"/);
+	const caption = main.match(/<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/i)?.[1];
+	assert.ok(caption, 'Expected a visible pipeline caption');
+	for (const stage of ['Cloud storage', 'Python ETL', 'PostgreSQL', 'AI assistant']) {
+		assert.ok(caption.includes(stage), stage);
+	}
+	const versions = illustration[1].split(',').map((item) => item.trim().split(/\s+/)[0]);
 	assert.ok(versions.length >= 2);
 	for (const version of versions) {
 		const url = new URL(version, origin);
