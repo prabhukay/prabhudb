@@ -11,6 +11,9 @@ export const SITE = {
 	locale: 'en_US',
 };
 
+// Use the file name of a published article, without its extension.
+export const FEATURED_POST = 'goldengate-how-it-works';
+
 export const LINKS = {
 	scholar: 'https://scholar.google.com/citations?user=qG4Yl5cAAAAJ',
 	// Fill these in (or leave blank to hide them).

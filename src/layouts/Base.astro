@@ -2,6 +2,7 @@
 import { u } from '../lib/url';
 import '../styles/global.css';
 import { SITE, LINKS } from '../consts';
+import { SERIES } from '../lib/series';
 import Analytics from '../components/Analytics.astro';
 
 interface Props {
@@ -20,13 +21,17 @@ const ogImage = new URL(u('/og.png'), Astro.site).href;
 const path = Astro.url.pathname;
 const nav = [
 	{ href: u('/blog/'), label: 'Writing' },
-	{ href: u('/series/oracle-goldengate/'), label: 'GoldenGate' },
+	{ href: u('/series/'), label: 'Series' },
 	{ href: u('/radar/'), label: 'Radar' },
 	{ href: u('/digest/'), label: 'Digest' },
 	{ href: u('/tools/'), label: 'Tools' },
 	{ href: u('/resources/'), label: 'Resources' },
 	{ href: u('/about/'), label: 'About' },
 ];
+const seriesLinks = SERIES.map((series) => ({ href: u(`/series/${series.id}/`), label: series.title }));
+function current(href: string) {
+	return path === href ? 'page' : path.startsWith(href) ? 'location' : undefined;
+}
 const year = new Date().getFullYear();
 const isHome = path === u('/');
 const authorId = new URL(u('/about/#author'), Astro.site).href;
@@ -58,7 +63,7 @@ const siteLd = {
 		<link rel="icon" type="image/svg+xml" href={u('/favicon.svg')} />
 		<link rel="alternate" type="application/rss+xml" title={SITE.name} href={new URL(u('/rss.xml'), Astro.site)} />
 		<link rel="alternate" type="application/rss+xml" title="AI + DB Radar" href={new URL(u('/radar.xml'), Astro.site)} />
-	<link rel="alternate" type="application/rss+xml" title="Tech Digest" href={new URL(u('/digest.xml'), Astro.site)} />
+		<link rel="alternate" type="application/rss+xml" title="Tech Digest" href={new URL(u('/digest.xml'), Astro.site)} />
 		<link rel="sitemap" href={u('/sitemap-index.xml')} />
 		<meta property="og:type" content={type} />
 		<meta property="og:site_name" content={SITE.name} />
@@ -83,17 +88,42 @@ const siteLd = {
 		<header class="site-header">
 			<div class="wrap header-row">
 				<a class="brand" href={u('/')} aria-label={`${SITE.name} home`}>
-					<span class="brand-prompt" aria-hidden="true">SQL&gt;</span>
-					<span class="brand-name">prabhu<b>db</b></span>
+					<img src={u('/favicon.svg')} width="33" height="33" alt="" />
+					<span>{SITE.name}</span>
 				</a>
-				<nav aria-label="Main">
-					{nav.map((n) => (
-						<a href={n.href} aria-current={path.startsWith(n.href) ? 'page' : undefined}>{n.label}</a>
+				<nav class="mast-nav" aria-label="Main">
+					{nav.map((item) => item.label === 'Series' ? (
+						<details class="series-menu header-disclosure">
+							<summary class:list={['nav-link', { 'current-section': current(item.href) }]}>Series</summary>
+							<div class="series-menu-panel">
+								<a href={item.href} aria-current={path === item.href ? 'page' : undefined}>All series</a>
+								{seriesLinks.map((link) => <a href={link.href} aria-current={current(link.href)}>{link.label}</a>)}
+							</div>
+						</details>
+					) : (
+						<a class="nav-link" href={item.href} aria-current={current(item.href)}>{item.label}</a>
 					))}
-					<a href={u('/search/')} class="nav-search" aria-label="Search" aria-current={path.startsWith(u('/search/')) ? 'page' : undefined}>
-						<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
-					</a>
 				</nav>
+				<div class="header-actions">
+					<a href={u('/search/')} class="nav-search" aria-label="Search" aria-current={current(u('/search/'))}>
+						<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.75"></circle><path d="m16 16 4.3 4.3"></path></svg>
+						<span>Search</span>
+					</a>
+					<details class="mobile-menu header-disclosure">
+						<summary aria-label="Navigation menu">
+							<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
+							<span>Menu</span>
+						</summary>
+						<nav class="mobile-panel" aria-label="Main">
+							<div class="mobile-nav-links">
+								{nav.map((item) => <a href={item.href} aria-current={current(item.href)}>{item.label}</a>)}
+							</div>
+							<div class="mobile-series-links">
+								{seriesLinks.map((link) => <a href={link.href} aria-current={current(link.href)}>{link.label}</a>)}
+							</div>
+						</nav>
+					</details>
+				</div>
 			</div>
 		</header>
 
@@ -103,21 +133,44 @@ const siteLd = {
 
 		<footer class="site-footer">
 			<div class="wrap footer-row">
-				<p>
-					© {year} {SITE.author}. Views here are my own and do not represent my employer.
-				</p>
-				<p class="footer-links">
-					<a href={u('/tags/')}>Topics</a>
-					<a href={u('/books/')}>Books</a>
-					<a href={u('/rss.xml')}>RSS</a>
-					<a href={LINKS.scholar} rel="me">Google Scholar</a>
-					{LINKS.linkedin && <a href={LINKS.linkedin} rel="me">LinkedIn</a>}
-					{LINKS.github && <a href={LINKS.github} rel="me">GitHub</a>}
-				</p>
+				<div class="footer-main">
+					<a class="brand" href={u('/')} aria-label={`${SITE.name} home`}>
+						<img src={u('/favicon.svg')} width="30" height="30" alt="" />
+						<span>{SITE.name}</span>
+					</a>
+					<nav class="footer-links" aria-label="Footer">
+						<a href={u('/about/')}>About</a>
+						<a href={u('/tags/')}>Topics</a>
+						<a href={u('/books/')}>Books</a>
+						<a href={u('/rss.xml')}>RSS</a>
+						<a href={LINKS.scholar} rel="me">Google Scholar</a>
+						{LINKS.linkedin && <a href={LINKS.linkedin} rel="me">LinkedIn</a>}
+						{LINKS.github && <a href={LINKS.github} rel="me">GitHub</a>}
+					</nav>
+				</div>
+				<p class="footer-fineprint"><span>© {year} {SITE.author}.</span> Views here are my own and do not represent my employer.</p>
 			</div>
 		</footer>
 
 		<script>
+			const disclosures = document.querySelectorAll<HTMLDetailsElement>('.header-disclosure');
+			function closeOutsideDisclosure(event: Event) {
+				for (const menu of disclosures) {
+					if (menu.open && event.target instanceof Node && !menu.contains(event.target)) menu.open = false;
+				}
+			}
+			document.addEventListener('click', closeOutsideDisclosure);
+			document.addEventListener('focusin', closeOutsideDisclosure);
+			document.addEventListener('keydown', (event) => {
+				if (event.key !== 'Escape') return;
+				for (const menu of disclosures) {
+					if (menu.open && menu.contains(document.activeElement)) {
+						menu.open = false;
+						menu.querySelector('summary')?.focus();
+					}
+				}
+			});
+
 			// Copy buttons on code blocks.
 			for (const pre of document.querySelectorAll('.prose pre')) {
 				const btn = document.createElement('button');

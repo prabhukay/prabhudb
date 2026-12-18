@@ -7,7 +7,7 @@ tags: ['observability', 'autonomous-db']
 
 Every automated remediation, every AI incident assistant and every capacity forecast starts with the same question: *is this normal?* Get that wrong and everything downstream inherits the error. An agent that reacts to noise does damage. An agent that misses real problems is pointless.
 
-Most database alerting still answers "is this normal?" with one of two tools: a fixed threshold or a mean plus three standard deviations. Both break on real database telemetry, for reasons that are easy to fix once named. This post builds a better baseline in plain SQL, and you can try the same method on your own numbers with the [telemetry anomaly baseline calculator](/prabhudb/tools/anomaly-baseline/).
+Most database alerting still answers "is this normal?" with one of two tools: a fixed threshold or a mean plus three standard deviations. Both break on real database telemetry, for reasons that are easy to fix once named. This post builds a better baseline in plain SQL, and you can try the same method on your own numbers with the [telemetry anomaly baseline calculator](/tools/anomaly-baseline/).
 
 ## Why the usual approaches fail
 

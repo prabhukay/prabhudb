@@ -12,6 +12,8 @@ npm run dev        # http://localhost:4321 (drafts are visible here)
 npm run build      # production build into dist/
 ```
 
+To feature a different published article on the front page, set `FEATURED_POST` in `src/consts.ts` to its file name without the extension. Run `npm run test:publication` to check links and article visibility in the built site.
+
 ## Write a post
 
 1. Copy `src/content/blog/post-template.md` to a new file, e.g. `src/content/blog/evaluating-ai-sql-recommendations.md`.
@@ -20,7 +22,7 @@ npm run build      # production build into dist/
 3. Write in Markdown (or `.mdx` if you want components).
 4. Set `draft: false` and push to `main`. The site rebuilds and deploys automatically in about a minute.
 
-Tags that match the topics in `src/consts.ts` (`ai-agents`, `autonomous-db`, `observability`, `sql-tuning`, `dataops`, `migration`) appear on the home page topic grid. Any other tag gets its own page automatically.
+Tags that match the topics in `src/consts.ts` (`ai-agents`, `autonomous-db`, `observability`, `sql-tuning`, `dataops`, `migration`) appear in the homepage topic index when they have a published post. Any other tag gets its own page automatically.
 
 Republishing a trade article? Add `canonicalURL: 'https://original-url'` so search engines credit the original.
 

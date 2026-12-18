@@ -11,7 +11,7 @@ This post is a procedure for the tenth time. It treats model output the way you 
 
 <div class="callout">
 
-**Try it alongside:** the [AI SQL recommendation risk checker](/prabhudb/tools/ai-sql-risk/) turns this procedure into ten questions and tells you which checks you have not done yet.
+**Try it alongside:** the [AI SQL recommendation risk checker](/tools/ai-sql-risk/) turns this procedure into ten questions and tells you which checks you have not done yet.
 
 </div>
 
