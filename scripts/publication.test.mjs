@@ -69,3 +69,16 @@ test('the homepage introduces database engineering and links to each area of cov
 		assert.ok(reachable, `No working homepage link labelled for ${area}`);
 	}
 });
+
+test('GoldenGate and Python are direct links in both main menus', () => {
+	const home = pages.get('/');
+	const desktop = home.match(/<nav class="mast-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
+	const mobile = home.match(/<div class="mobile-nav-links"[^>]*>([\s\S]*?)<\/div>/)?.[1];
+	assert.ok(desktop && mobile, 'Expected both main menus');
+	for (const [label, pathname] of [['GoldenGate', '/series/oracle-goldengate/'], ['Python', '/series/python-db-agents/']]) {
+		const link = new RegExp('<a\\b[^>]*href="' + pathname + '"[^>]*>' + label + '</a>');
+		assert.match(desktop.replace(/<details\b[\s\S]*?<\/details>/g, ''), link);
+		assert.match(mobile, link);
+		assert.ok(pages.has(pathname), pathname);
+	}
+});

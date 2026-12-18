@@ -45,12 +45,14 @@ const published = parts.filter((p) => p.live).length;
 
 <style>
 	.repo { font: 0.95rem var(--sans); }
-	.parts { list-style: none; padding: 0; margin: 0; max-width: 760px; display: grid; gap: 14px; }
-	.parts li { border: 1px solid var(--rule); border-radius: 12px; padding: 18px 22px; background: var(--surface); font: 0.95rem/1.55 var(--sans); }
-	.parts li.planned { background: transparent; border-style: dashed; }
-	.parts a, .title { font-weight: 600; font-size: 1.05rem; }
+	.parts { list-style: none; padding: 0; margin: 0; max-width: 54rem; border-top: 2px solid var(--ink); }
+	.parts li { display: grid; grid-template-columns: 4.8rem minmax(0, 1fr); gap: .3rem .75rem; padding: 1rem 0; border-bottom: 1px solid var(--rule); font: .97rem/1.55 var(--sans); }
+	.parts a, .title { font-weight: 620; font-size: 1.07rem; line-height: 1.4; }
 	.title { color: var(--ink-2); }
-	.n { display: block; font: 600 0.72rem var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 4px; }
-	.parts p { margin: 6px 0 0; color: var(--ink-2); }
-	.meta { font: 0.8rem var(--mono); color: var(--ink-3) !important; }
+	.n { grid-column: 1; grid-row: 1 / 3; padding-top: .18rem; font: .8rem/1.45 var(--mono); color: var(--ink-2); }
+	.parts p { grid-column: 2; margin: 0; color: var(--ink-2); }
+	.meta { font: .8rem/1.4 var(--mono); }
+	@media (max-width: 550px) {
+		.parts li { grid-template-columns: 3.1rem minmax(0, 1fr); gap: .25rem .5rem; }
+	}
 </style>
