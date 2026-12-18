@@ -151,7 +151,7 @@ const jsonLd = {
 	.reader-trail { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .65rem; margin: 0 0 1rem; color: var(--ink-2); font: .8rem/1.55 var(--mono); }
 	.reader-trail a, .contents a, .article-pager a { padding: 0; border-radius: 0; background: transparent; }
 	.reader-trail a, .byline a { color: var(--accent-ink); text-decoration-thickness: 1px; }
-	.reader-head h1 { max-width: 35ch; margin: 0; font: 700 clamp(1.95rem, 3.75vw, 3.1rem)/1.13 var(--sans); letter-spacing: -.042em; text-wrap: pretty; overflow-wrap: anywhere; }
+	.reader-head h1 { max-width: 35ch; margin: 0; font: 700 clamp(1.95rem, 3.75vw, 3.1rem)/1.13 var(--heading); letter-spacing: -.042em; text-wrap: pretty; overflow-wrap: anywhere; }
 	.reader-dek { max-width: 70ch; margin: .95rem 0 1.2rem; color: var(--ink-2); font: 1.06rem/1.58 var(--sans); }
 	.byline { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 0; font: .76rem/1.45 var(--mono); color: var(--ink-2); }
 	.byline span + span { padding-left: .8rem; margin-left: .8rem; border-left: 1px solid var(--rule); }
@@ -170,7 +170,7 @@ const jsonLd = {
 	.replication-figure figcaption { margin-top: .45rem; color: var(--ink-2); font: .77rem/1.5 var(--mono); }
 	.reader-prose { max-width: none; font: 1.05rem/1.72 var(--sans); overflow-wrap: break-word; }
 	.reader-prose > :global(:first-child) { margin-top: 0; }
-	.reader-prose :global(h2), .reader-prose :global(h3) { font-family: var(--sans); font-weight: 670; letter-spacing: -.03em; scroll-margin-top: 6rem; }
+	.reader-prose :global(h2), .reader-prose :global(h3) { font-family: var(--heading); font-weight: 670; letter-spacing: -.03em; scroll-margin-top: 6rem; }
 	.reader-prose :global(h2) { font-size: clamp(1.45rem, 2.2vw, 1.85rem); }
 	.reader-prose :global(h3) { font-size: 1.27rem; }
 	.reader-prose :global(pre) { max-width: 100%; border-radius: 2px; box-shadow: none; overflow-wrap: normal; }
@@ -182,7 +182,7 @@ const jsonLd = {
 	.reader-foot :global(.series-nav) { display: block; margin: 1.5rem 0 0; max-width: none; border: 0; border-left: 2px solid var(--accent-ink); border-radius: 0; padding: .2rem 0 .2rem 1rem; background: transparent; }
 	.reader-foot :global(.series-nav a) { padding: 0; }
 	.related-reading { margin-top: 2rem; }
-	.related-reading h2 { margin: 0 0 .55rem; font: 650 1.35rem/1.25 var(--sans); letter-spacing: -.025em; }
+	.related-reading h2 { margin: 0 0 .55rem; font: 650 1.35rem/1.25 var(--heading); letter-spacing: -.025em; }
 	.related-reading ul { list-style: none; margin: 0; padding: 0; }
 	.related-reading li { padding: .85rem 0; border-top: 1px solid var(--rule); }
 	.related-reading li a { color: var(--accent-ink); font: 620 1.05rem/1.35 var(--sans); text-decoration: none; }

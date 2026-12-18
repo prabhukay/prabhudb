@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Newsletter from '../components/Newsletter.astro';
-import workbench from '../assets/database-workbench.jpg';
+import galileo from '../assets/data-center.jpg';
 import { NEWSLETTER, SITE, TOPICS } from '../consts';
 import { getPosts, readingTime } from '../lib/posts';
 import { getDigests, latestEtlPath } from '../lib/digest';
@@ -35,10 +35,15 @@ const postUrl = (id: string) => u('/blog/' + id + '/');
 				<p>I write about what it takes to keep a database running, from replication cutovers to the restore tests I trust.</p>
 				{lab && <a class="lab-link" href={postUrl(lab.id)}>Try the Python restore drill <span aria-hidden="true">→</span></a>}
 			</div>
-			<Image class="workbench" src={workbench}
-				alt="An open hard drive catches amber light on a teal work mat beside a ruled notebook and pencil."
-				widths={[480, 768, 1200]} sizes="(max-width: 700px) 100vw, (max-width: 1280px) 50vw, 640px"
-				format="webp" quality={80} loading="eager" fetchpriority="high" />
+			<figure class="hardware">
+				<Image src={galileo} alt="Teal and orange cables connect rows of server ports on CINECA’s Galileo supercomputer."
+					widths={[480, 768, 1200]} sizes="(max-width: 700px) 100vw, (max-width: 1280px) 50vw, 640px"
+					format="webp" quality={80} loading="eager" fetchpriority="high" />
+				<figcaption>
+					<a href="https://commons.wikimedia.org/wiki/File:Galileo_supercomputer_wiring.jpg">Francesco Pierantoni / CINECA</a>
+					<span aria-hidden="true"> · </span><a href="https://creativecommons.org/licenses/by/2.0/" rel="license">CC BY 2.0</a>
+				</figcaption>
+			</figure>
 		</header>
 
 		<nav class="topic-strip" aria-label="Browse by topic">
@@ -78,13 +83,17 @@ const postUrl = (id: string) => u('/blog/' + id + '/');
 	.feature { display: grid; grid-template-columns: minmax(0, .98fr) minmax(0, 1.1fr); background-color: #f1d1a8; color: #173a36; }
 	.feature-copy { min-width: 0; align-self: center; padding: clamp(24px, 3.9vw, 56px); }
 	.author { color: inherit; text-underline-offset: .22em; text-decoration-color: #a48663; font: 550 .83rem/1.4 var(--mono); }
-	.feature h1 { max-width: 11ch; margin: .28em 0 .2em; color: inherit; font: 700 clamp(2.8rem, 4.8vw, 4.6rem)/.99 var(--heading); letter-spacing: -.055em; }
+	.feature h1 { max-width: 11ch; margin: .28em 0 .2em; color: inherit; font: 600 clamp(2.8rem, 4.9vw, 4.7rem)/1.02 var(--heading); letter-spacing: -.045em; }
 	.feature h1 span { white-space: nowrap; }
 	.feature p { margin: 0; max-width: 38ch; color: #304843; font: 1.02rem/1.52 var(--sans); }
 	.feature .lab-link { display: inline-flex; align-items: baseline; gap: .6em; margin-top: 1.15rem; color: inherit; font: 650 .94rem/1.5 var(--sans); text-decoration-thickness: 1px; text-underline-offset: .22em; }
 	.feature a:hover { text-decoration-thickness: 2px; }
 	.feature a:focus-visible { outline-color: #174941; }
-	.feature img { display: block; width: 100%; height: 100%; min-height: 0; aspect-ratio: 1.63; object-fit: cover; }
+	.hardware { margin: 0; min-width: 0; position: relative; }
+	.hardware figcaption { position: absolute; right: 0; bottom: 0; padding: .26rem .6rem; color: #fff; background: #102321eb; font: .76rem/1.5 var(--sans); }
+	.hardware figcaption a { color: inherit; text-decoration-color: #aab9b7; }
+	.hardware figcaption a:focus-visible { outline-color: #fff; }
+	.feature img { display: block; width: 100%; height: 100%; min-height: 0; aspect-ratio: 1.63; object-fit: cover; object-position: 55% 50%; }
 	.topic-strip { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 1.8rem; border-bottom: 1px solid var(--rule); padding-block: 14px; }
 	.database-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px clamp(14px, 1.8vw, 27px); }
 	.index-label, .section-name, .duration { font: .78rem/1.5 var(--mono); color: var(--ink-2); }

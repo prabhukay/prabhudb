@@ -79,11 +79,8 @@ src/
 public/                  favicon, CNAME, robots.txt, images
 ```
 
-<details>
-<summary>Homepage image and generation prompt</summary>
+## Image and type credits
 
-The hero image is [database-workbench.jpg](src/assets/database-workbench.jpg), created with the built-in ImageGen tool. Astro serves smaller WebP versions to readers.
+The homepage uses *Galileo supercomputer wiring*, photographed by Francesco Pierantoni for CINECA. The site resizes the photograph, converts it to WebP, and crops it to fit different screens. [Original photograph](https://commons.wikimedia.org/wiki/File:Galileo_supercomputer_wiring.jpg) · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).
 
-> Horizontal 3:2 editorial photograph for a database engineer’s personal field notebook. A single opened vintage hard disk on a muted dark teal repair mat, brushed silver platter catching a band of warm amber light, a small edge of a ruled engineer’s notebook and a pencil. Close, off-centre composition, physically plausible drive internals, unposed workshop daylight, tactile grain. No people, readable text, logos, graphics, neon or overlays.
-
-</details>
+Space Grotesk is used for headings and Source Sans 3 for body text. Both are hosted locally under the SIL Open Font License. [Space Grotesk](https://fonts.google.com/specimen/Space+Grotesk) · [Source Sans 3](https://fonts.google.com/specimen/Source+Sans+3) · [License files](public/font-licenses/).
