@@ -2,7 +2,7 @@
 title: 'Prepare an Oracle database for GoldenGate: logging, users and supplemental logging'
 description: 'Part 2 of Oracle GoldenGate, from migration to active-active. The database settings capture depends on, the least-privilege users for capture and apply, and the supplemental logging mistakes that only show up weeks later as apply errors.'
 pubDate: 2026-12-16
-tags: ['goldengate', 'replication']
+tags: ['goldengate', 'replication', 'oracle']
 ---
 
 Most GoldenGate problems that look mysterious in week three were set up on day one. A table without supplemental logging replicates its inserts happily and then fails on its first update. A `NOLOGGING` load leaves rows on the source that never reach the target. This part covers the settings that prevent those problems, on the source and on the target.

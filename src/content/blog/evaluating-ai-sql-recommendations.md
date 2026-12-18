@@ -2,7 +2,7 @@
 title: 'How to evaluate an AI-generated SQL recommendation before it reaches production'
 description: 'A repeatable, seven-step check for LLM tuning advice: catch invented objects, prove a rewrite returns the same rows, test an index without building it, and price its write cost.'
 pubDate: 2026-12-14
-tags: ['sql-tuning', 'ai-agents']
+tags: ['sql-tuning', 'ai-agents', 'postgres']
 ---
 
 Ask a language model to tune a slow query and you will get an answer. You will almost always get an answer. It will be fluent, it will cite a plausible mechanism, and it will often be right. The problem is the "often". A recommendation that is right nine times out of ten is a fine input to an engineer and a dangerous input to a production database.

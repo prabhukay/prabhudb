@@ -4,15 +4,12 @@
 export const SITE = {
 	name: 'PrabhuDB',
 	shortName: 'PrabhuDB',
-	tagline: 'Where databases meet AI & cloud',
+	tagline: 'Field notes on database engineering',
 	description:
-		'Practical writing on databases, AI and cloud: autonomous provisioning, agentic DBOps, anomaly detection, LLM-assisted SQL tuning and DataOps and cloud migration. By Prabhu Krishnaswamy.',
+		'Prabhu Krishnaswamy writes about Oracle, PostgreSQL and MongoDB, with field notes on replication, Python, AI, backup and recovery, and a digest covering ETL.',
 	author: 'Prabhu Krishnaswamy',
 	locale: 'en_US',
 };
-
-// Use the file name of a published article, without its extension.
-export const FEATURED_POST = 'goldengate-how-it-works';
 
 export const LINKS = {
 	scholar: 'https://scholar.google.com/citations?user=qG4Yl5cAAAAJ',
@@ -36,13 +33,19 @@ export const ANALYTICS = {
 	cloudflareToken: '556e00911e1d4328a918aac7dfc31cfb',
 };
 
-// Topics shown on the home page. `tag` must match the tags you use in posts.
+// Each topic corresponds to a tag in article frontmatter.
 export const TOPICS = [
-	{ tag: 'ai-agents', label: 'AI agents for DBOps', blurb: 'Agents that fix the known, escalate the new, and know the difference.' },
-	{ tag: 'autonomous-db', label: 'Autonomous databases', blurb: 'Provisioning, patching and scaling without a human in the loop.' },
-	{ tag: 'observability', label: 'Health & anomaly detection', blurb: 'Telemetry, baselines and alerts that mean something.' },
-	{ tag: 'sql-tuning', label: 'LLM-assisted SQL tuning', blurb: 'Using models to tune queries, and checking their work.' },
-	{ tag: 'dataops', label: 'DataOps & pipelines', blurb: 'ETL, compliance and the discipline that keeps data trustworthy.' },
-	{ tag: 'cloud', label: 'Cloud databases & migration', blurb: 'Running databases in the cloud, and getting them there from on-prem.' },
-	{ tag: 'goldengate', label: 'Oracle GoldenGate replication', blurb: 'Change data capture, migration and active-active replication with GoldenGate.' },
+	{ group: 'Database engines', tag: 'oracle', label: 'Oracle Database', shortBlurb: 'Redo, Data Pump & replication', blurb: 'Supplemental logging, Data Pump and the SCN that ties a copy to a redo stream.' },
+	{ group: 'Database engines', tag: 'postgres', label: 'PostgreSQL', shortBlurb: 'pgvector & runbook search', blurb: 'Read a query plan, test a proposed index and search runbooks with pgvector.' },
+	{ group: 'Database engines', tag: 'mongodb', label: 'MongoDB', shortBlurb: 'Aggregation & vector search', blurb: 'Build aggregation pipelines with PyMongo and retrieve runbooks with vector search.' },
+	{ group: 'Database engines', tag: 'sqlite', label: 'SQLite', shortBlurb: 'Read-only connections & restore drills', blurb: 'Restore a snapshot on your laptop or use the SQLite authorizer to restrict a SQL tool.' },
+	{ group: 'Languages & tools', tag: 'python', label: 'Python', blurb: 'Database drivers, connection pools and tests you can run with a scripted model.' },
+	{ group: 'Languages & tools', tag: 'ai-agents', label: 'AI for database operations', blurb: 'Limit what an agent can execute, check its answers and send risky changes for approval.' },
+	{ group: 'Languages & tools', tag: 'goldengate', label: 'Oracle GoldenGate', blurb: 'Follow changes from capture to apply, measure lag and plan a cutover.' },
+	{ group: 'Database operations', tag: 'backup-recovery', label: 'Backup & recovery', blurb: 'Restore a copy and reconcile it against a transaction the application acknowledged.' },
+	{ group: 'Database operations', tag: 'sql-tuning', label: 'SQL tuning', blurb: 'Check query semantics, test an index and measure what the optimizer actually does.' },
+	{ group: 'Database operations', tag: 'observability', label: 'Observability', blurb: 'Set seasonal alert thresholds and measure replication lag with heartbeats.' },
+	{ group: 'Database operations', tag: 'dataops', label: 'DataOps', blurb: 'Check what arrived after an initial load, a schema change or a restore.' },
+	{ group: 'Database operations', tag: 'cloud', label: 'Cloud & migration', blurb: 'Move a live database, plan the cutover and keep a path back.' },
+	{ group: 'Database operations', tag: 'autonomous-db', label: 'Autonomous databases', blurb: 'Detect abnormal database behavior and decide when an automated runbook can act.' },
 ];

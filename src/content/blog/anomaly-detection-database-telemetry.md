@@ -2,7 +2,7 @@
 title: 'Anomaly detection on database telemetry that does not cry wolf'
 description: 'Why static thresholds and mean-plus-three-sigma fail on database metrics, and how to build robust, seasonal baselines with median and MAD in plain SQL, plus the persistence and floor rules that keep pages meaningful.'
 pubDate: 2026-12-14
-tags: ['observability', 'autonomous-db']
+tags: ['observability', 'autonomous-db', 'postgres']
 ---
 
 Every automated remediation, every AI incident assistant and every capacity forecast starts with the same question: *is this normal?* Get that wrong and everything downstream inherits the error. An agent that reacts to noise does damage. An agent that misses real problems is pointless.

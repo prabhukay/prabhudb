@@ -2,7 +2,7 @@
 title: 'How Oracle GoldenGate works: Extract, trails, paths and Replicat'
 description: 'Part 1 of Oracle GoldenGate, from migration to active-active. The moving parts of a GoldenGate deployment, how a committed change travels from source to target, and the checkpoints that let it restart without losing or repeating work.'
 pubDate: 2026-12-16
-tags: ['goldengate', 'replication', 'cloud']
+tags: ['goldengate', 'replication', 'cloud', 'oracle']
 ---
 
 Oracle GoldenGate is the tool many teams reach for when a database has to move without a long outage, or when two databases have to stay in step while both keep working. It reads committed changes from the source database's logs, writes them to its own files, ships those files across the network and applies them to a target. The source stays online the whole time.

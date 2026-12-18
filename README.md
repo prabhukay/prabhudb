@@ -1,4 +1,4 @@
-# PrabhuDB: Where databases meet AI & cloud
+# PrabhuDB — Database field notes
 
 Personal blog of Prabhu Krishnaswamy, built with [Astro](https://astro.build) and hosted free on GitHub Pages.
 
@@ -12,7 +12,7 @@ npm run dev        # http://localhost:4321 (drafts are visible here)
 npm run build      # production build into dist/
 ```
 
-To feature a different published article on the front page, set `FEATURED_POST` in `src/consts.ts` to its file name without the extension. Run `npm run test:publication` to check links and article visibility in the built site.
+The homepage offers two ways into the writing: database engines and subjects. Edit `selectedIds` in `src/pages/index.astro` to change the four selected reads. Run `npm run test:publication` to check links and article visibility in the built site.
 
 ## Write a post
 
@@ -22,7 +22,7 @@ To feature a different published article on the front page, set `FEATURED_POST` 
 3. Write in Markdown (or `.mdx` if you want components).
 4. Set `draft: false` and push to `main`. The site rebuilds and deploys automatically in about a minute.
 
-Tags that match the topics in `src/consts.ts` (`ai-agents`, `autonomous-db`, `observability`, `sql-tuning`, `dataops`, `migration`) appear in the homepage topic index when they have a published post. Any other tag gets its own page automatically.
+Published posts appear in the topic directory under their front matter tags. Display names, descriptions and groupings for curated topics live in `src/consts.ts`. The ETL link points to the latest Tech Digest edition that actually covers pipelines.
 
 Republishing a trade article? Add `canonicalURL: 'https://original-url'` so search engines credit the original.
 
@@ -60,7 +60,7 @@ The site runs on the custom domain prabhudb.com. To fall back to github.io: dele
 
 ## Customize
 
-Everything site-wide is in **`src/consts.ts`**: site name, tagline, LinkedIn/GitHub/email links, newsletter, and home-page topics.
+Everything site-wide is in **`src/consts.ts`**: site name, tagline, LinkedIn/GitHub/email links, newsletter, and topic definitions.
 
 - **Newsletter:** sign up free at [buttondown.com](https://buttondown.com), then set `NEWSLETTER.buttondownUser`. The subscribe form switches on automatically.
 - **Book purchase link:** see the comment in `src/pages/books.astro`.

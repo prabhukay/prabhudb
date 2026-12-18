@@ -1,27 +1,37 @@
 ---
 import Base from '../layouts/Base.astro';
-import ReplicationPlate from '../components/ReplicationPlate.astro';
 import Newsletter from '../components/Newsletter.astro';
-import { FEATURED_POST, NEWSLETTER, SITE, TOPICS } from '../consts';
+import { NEWSLETTER, SITE, TOPICS } from '../consts';
 import { getPosts, readingTime } from '../lib/posts';
 import { SERIES, seriesFor } from '../lib/series';
 import { getEditions } from '../lib/radar';
-import { getDigests } from '../lib/digest';
+import { getDigests, latestEtlPath } from '../lib/digest';
 import { u } from '../lib/url';
 
 const [posts, radar, digest] = await Promise.all([getPosts(), getEditions(), getDigests()]);
-const lead = posts.find((post) => post.id === FEATURED_POST) ?? posts[0];
-const hasPlate = lead?.id === 'goldengate-how-it-works';
-const recent = posts.filter((post) => post.id !== lead?.id).slice(0, 4);
-const lab = posts.find((post) => post.id === 'backup-restore-drill');
-const publishedIds = new Set(posts.map((post) => post.id));
+const publishedTags = new Set(posts.flatMap((post) => post.data.tags));
+const engines = TOPICS.filter((topic) => topic.group === 'Database engines' && publishedTags.has(topic.tag));
+const topics = [
+	{ tag: 'backup-recovery', label: 'Backup & recovery' },
+	{ tag: 'goldengate', label: 'GoldenGate replication' },
+	{ tag: 'python', label: 'Python' },
+	{ tag: 'ai-agents', label: 'AI agents' },
+	{ tag: 'sql-tuning', label: 'SQL tuning' },
+].filter((topic) => publishedTags.has(topic.tag));
+const etlPath = latestEtlPath(digest);
+const selectedIds = [
+	'pgvector-runbook-agent-postgresql',
+	'anomaly-detection-database-telemetry',
+	'goldengate-initial-load-instantiation',
+	'python-mongodb-agent-pymongo',
+];
+const byId = new Map(posts.map((post) => [post.id, post]));
+const selected = selectedIds.map((id) => byId.get(id)).filter((post) => post !== undefined);
+const lab = byId.get('backup-restore-drill');
 const series = SERIES.map((entry) => ({
 	...entry,
-	published: entry.parts.filter((part) => part.slug && publishedIds.has(part.slug)).length,
+	published: entry.parts.filter((part) => part.slug && byId.has(part.slug)).length,
 })).filter((entry) => entry.published > 0);
-const leadSeries = lead && seriesFor(lead.id);
-const publishedTags = new Set(posts.flatMap((post) => post.data.tags));
-const topics = TOPICS.filter((topic) => publishedTags.has(topic.tag));
 const seriesNotes: Record<string, string> = {
 	'python-db-agents': 'Build a read-only agent, give it a runbook, then test what happens when its answer is wrong.',
 	'oracle-goldengate': 'Set up capture and apply, measure lag, and take a replica through cutover and failback.',
@@ -32,34 +42,44 @@ const dispatches = [
 ].filter((item) => item !== undefined);
 const postUrl = (id: string) => u('/blog/' + id + '/');
 ---
-<Base title={SITE.author + ' on databases, AI and cloud'} description={SITE.description}>
+<Base title="Database engineering field notes" description={SITE.description}>
 	<div class="wrap front-page">
-		{lead ? (
-			<section class:list={['front-lead', { illustrated: hasPlate }]} aria-labelledby="lead-title">
-				<div class="lead-copy">
-					<div class="kicker"><span class="ink-dash" aria-hidden="true"></span>
-						{hasPlate ? 'Oracle GoldenGate' : 'Featured article'}
-						{leadSeries && <><span class="divider" aria-hidden="true">/</span>
-							<a href={u('/series/' + leadSeries.series.id + '/')}>Part {leadSeries.index + 1} of {leadSeries.series.parts.length}</a>
-						</>}
-					</div>
-					<h1 id="lead-title"><a href={postUrl(lead.id)}>{hasPlate ? <>From redo<br />to <em>Replicat.</em></> : lead.data.title}</a></h1>
-					<p class="lead-dek">{hasPlate ? <>Follow one committed <code>UPDATE</code> across two Oracle databases. See what Extract writes to disk, what crosses the network, and where Replicat resumes after a restart.</> : lead.data.description}</p>
-					<div class="lead-byline"><a href={u('/about/')}>{SITE.author}</a><span aria-hidden="true">·</span>{readingTime(lead.body)} min read</div>
-					<a class="lead-cta" href={postUrl(lead.id)}>{hasPlate ? 'Read the walkthrough' : 'Read the article'} <span aria-hidden="true">→</span></a>
+		<section class="front-lead" aria-labelledby="lead-title">
+			<div class="lead-copy">
+				<div class="kicker"><span class="ink-dash" aria-hidden="true"></span><a href={u('/about/')}>{SITE.author}</a></div>
+				<h1 id="lead-title">Database<br /><em>field notes.</em></h1>
+				<p class="lead-dek">A backup finished. Can you recover the last order? A query got faster. Does it still return the same rows?</p>
+				<p class="lead-scope">Runbooks, code, and experiments from two decades of running databases.</p>
+				<a class="lead-cta" href={u('/blog/')}>Browse the writing <span aria-hidden="true">→</span></a>
+			</div>
+			{engines.length > 0 && <nav class="engine-index" aria-labelledby="engines-title">
+				<div class="engine-head">
+					<h2 id="engines-title">Browse by database</h2>
+					<a href={u('/tags/')}>All topics <span aria-hidden="true">→</span></a>
 				</div>
-				{hasPlate && <figure class="lead-figure">
-					<ReplicationPlate />
-					<figcaption><span>Fig. 1</span> The GoldenGate replication path</figcaption>
-				</figure>}
-			</section>
-		) : <h1>Database engineering</h1>}
+				<ul>{engines.map((engine) => <li>
+					<a href={u('/tags/' + engine.tag + '/')}>
+						<strong>{engine.label}</strong>
+						<span class="engine-detail">{engine.shortBlurb ?? engine.blurb}</span>
+						<span class="engine-arrow" aria-hidden="true">↗</span>
+					</a>
+				</li>)}</ul>
+			</nav>}
+		</section>
+
+		<nav class="subject-line" aria-label="Browse by subject">
+			<h2>By subject</h2>
+			<div>
+				{topics.map((topic) => <a href={u('/tags/' + topic.tag + '/')}>{topic.label}</a>)}
+				{etlPath && <a href={u(etlPath)}>ETL <span class="subject-source">in the Digest</span></a>}
+			</div>
+		</nav>
 
 		<div class="reading-desk">
 			<section aria-labelledby="recent-title">
-				<div class="desk-head"><h2 id="recent-title">Recent writing</h2><a href={u('/blog/')}>All articles <span aria-hidden="true">→</span></a></div>
+				<div class="desk-head"><h2 id="recent-title">Selected writing</h2><a href={u('/blog/')}>All articles <span aria-hidden="true">→</span></a></div>
 				<div class="recent-list">
-					{recent.map((post) => {
+					{selected.map((post) => {
 						const entry = seriesFor(post.id);
 						const topic = entry ? entry.series.title.split(',')[0] : post.data.tags[0]?.replaceAll('-', ' ');
 						return <article class="recent-story">
@@ -106,10 +126,6 @@ const postUrl = (id: string) => u('/blog/' + id + '/');
 				<a href={u('/resources/readiness-checklist/')}>Database AI readiness checklist <span aria-hidden="true">→</span></a>
 			</div>
 		</section>
-		{topics.length > 0 && <nav class="topic-index" aria-label="Browse by topic">
-			<a class="all-topics" href={u('/tags/')}>All topics <span aria-hidden="true">→</span></a>
-			{topics.map((topic) => <a href={u('/tags/' + topic.tag + '/')}>{topic.label}</a>)}
-		</nav>}
 		{NEWSLETTER.buttondownUser && <Newsletter />}
 	</div>
 </Base>
@@ -121,24 +137,36 @@ const postUrl = (id: string) => u('/blog/' + id + '/');
 	.front-page a { text-decoration: none; color: inherit; }
 	.front-page a:hover { color: var(--accent-ink); }
 	.front-page a:focus-visible { outline-offset: 4px; }
-	.front-lead { padding: clamp(37px, 4.4vw, 69px) 0 clamp(29px, 3.8vw, 56px); }
-	.front-lead.illustrated { display: grid; grid-template-columns: minmax(0, 0.91fr) minmax(0, 1.09fr); gap: clamp(34px, 5vw, 84px); align-items: center; }
-	.kicker, .parts, figcaption, .lead-byline { font-family: var(--mono); }
-	.kicker, .parts { display: flex; align-items: baseline; flex-wrap: wrap; gap: 7px 10px; font-size: .69rem; font-weight: 600; line-height: 1.55; letter-spacing: .085em; text-transform: uppercase; color: var(--accent-ink); }
+	.front-lead { padding: clamp(37px, 4.4vw, 69px) 0 clamp(29px, 3.8vw, 56px); display: grid; grid-template-columns: minmax(0, 0.91fr) minmax(0, 1.09fr); gap: clamp(34px, 5vw, 84px); align-items: center; }
+	.kicker, .parts { display: flex; align-items: baseline; flex-wrap: wrap; gap: 7px 10px; font: 600 .69rem/1.55 var(--mono); letter-spacing: .085em; text-transform: uppercase; color: var(--accent-ink); }
 	.ink-dash { display: inline-block; width: 24px; height: 2px; align-self: center; background: currentColor; }
 	.divider { color: var(--ink-3); font-weight: 400; }
-	.lead-copy .kicker a { color: var(--ink-2); }
-	.front-page h1 { font-size: clamp(3.2rem, 5.9vw, 6rem); line-height: .98; letter-spacing: -.057em; margin: .21em 0 .24em; }
+	.lead-copy .kicker a:hover { text-decoration: underline; }
+	.front-page h1 { font-size: clamp(3.6rem, 6.35vw, 6.45rem); line-height: .95; letter-spacing: -.06em; margin: .19em 0 .23em; }
 	.front-page h1 em { font-weight: inherit; }
-	.front-page .lead-dek { color: var(--ink-2); font: 1.03rem/1.6 var(--sans); max-width: 44ch; }
-	.lead-dek code { font: .84em var(--mono); color: var(--ink); }
-	.lead-byline { display: flex; align-items: center; gap: 10px; margin: 16px 0 22px; font-size: .75rem; line-height: 1.5; color: var(--ink-2); }
-	.lead-byline a { color: var(--ink); }
-	.front-page .lead-cta { display: inline-flex; align-items: center; justify-content: space-between; gap: 17px; background: var(--ink); color: var(--bg); padding: 10px 16px; border: 1px solid var(--ink); font: 600 .91rem/1.45 var(--sans); }
-	.front-page .lead-cta:hover { background: var(--accent-ink); color: var(--bg); border-color: var(--accent-ink); }
-	.lead-figure { min-width: 0; }
-	.lead-figure figcaption { display: flex; align-items: baseline; gap: 10px; color: var(--ink-2); font-size: .69rem; line-height: 1.5; margin-top: 9px; }
-	.lead-figure figcaption span { color: var(--accent-ink); }
+	.front-page .lead-dek { color: var(--ink); font: 1.1rem/1.55 var(--sans); max-width: 43ch; text-wrap: pretty; }
+	.front-page .lead-scope { margin: .55em 0 1.1em; color: var(--ink-2); font: .94rem/1.55 var(--sans); max-width: 43ch; }
+	.front-page .lead-cta { display: inline-flex; align-items: center; gap: 16px; padding: 8px 0; border-bottom: 1px solid currentColor; color: var(--accent-ink); font: 650 .89rem/1.35 var(--sans); }
+	.front-page .lead-cta:hover { color: var(--ink); }
+	.engine-index { color: #f5f2e7; background: #1c3b30; padding: clamp(18px, 2.4vw, 34px); border-top: 4px solid #c3835c; }
+	.engine-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; padding-bottom: 13px; }
+	.engine-head h2 { font-size: clamp(1.35rem, 2.1vw, 1.85rem); line-height: 1.2; color: inherit; }
+	.engine-head a { font: .75rem/1.4 var(--mono); color: #edb891; }
+	.engine-index ul { list-style: none; padding: 0; margin: 0; }
+	.engine-index li { border-top: 1px solid #597164; }
+	.engine-index li a { display: grid; grid-template-columns: minmax(0, .88fr) minmax(0, 1.1fr) auto; align-items: baseline; gap: 10px; padding: 16px 0; }
+	.engine-index li:last-child a { padding-bottom: 2px; }
+	.engine-index strong { font: 500 clamp(1.1rem, 1.55vw, 1.4rem)/1.2 var(--serif); }
+	.engine-detail { font: .79rem/1.4 var(--sans); color: #d4dfd2; }
+	.engine-arrow { color: #edb891; font: 1rem/1 var(--mono); }
+	.engine-index a:hover { color: #ffcfaa; text-decoration: underline; }
+	.engine-index a:focus-visible { outline-color: #ffcfaa; }
+	.subject-line { display: flex; gap: 12px 25px; align-items: baseline; flex-wrap: wrap; margin: 0 0 clamp(28px, 3vw, 48px); padding: 12px 0; border-block: 1px solid var(--rule); }
+	.subject-line h2 { font: 600 .72rem/1.5 var(--mono); text-transform: uppercase; letter-spacing: .07em; color: var(--ink-2); }
+	.subject-line div { display: flex; gap: 2px clamp(14px, 2.1vw, 32px); flex-wrap: wrap; align-items: baseline; }
+	.subject-line a { color: var(--ink); padding: 5px 0; font: 600 .88rem/1.5 var(--sans); }
+	.subject-line a:hover { color: var(--accent-ink); text-decoration: underline; }
+	.subject-source { color: var(--ink-2); font-weight: 400; }
 	.reading-desk { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: clamp(46px, 6vw, 94px); }
 	.desk-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-top: 2px solid var(--ink); padding: 15px 0 14px; border-bottom: 1px solid var(--rule); }
 	.desk-head h2 { font-size: clamp(1.7rem, 2.4vw, 2.35rem); line-height: 1.16; letter-spacing: -.04em; }
@@ -161,19 +189,16 @@ const postUrl = (id: string) => u('/blog/' + id + '/');
 	.tool-links { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; }
 	.tool-links a { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 18px 0; border-bottom: 1px solid var(--rule); font: 600 .94rem/1.4 var(--sans); }
 	.tool-links a span { color: var(--accent-ink); }
-	.topic-index { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: baseline; margin-top: 25px; }
-	.topic-index a { padding: 0; border-radius: 0; color: var(--ink-2); font: .78rem/1.5 var(--sans); }
-	.topic-index .all-topics { color: var(--accent-ink); font-weight: 650; }
-	.topic-index a:hover { text-decoration: underline; background: transparent; }
 	@media (max-width: 820px) {
-		.front-lead.illustrated { gap: 26px; }
+		.front-lead { gap: 26px; }
 		.front-page h1 { font-size: clamp(3.15rem, 7.3vw, 4.7rem); }
 		.reading-desk { grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); gap: 28px; }
 	}
 	@media (max-width: 680px) {
-		.front-lead.illustrated, .reading-desk, .brief-grid, .tool-links { grid-template-columns: minmax(0,1fr); }
-		.front-lead { padding-top: 30px; }
-		.front-lead.illustrated { gap: 25px; }
+		.front-lead, .reading-desk, .brief-grid, .tool-links { grid-template-columns: minmax(0,1fr); }
+		.front-lead { padding-top: 30px; gap: 22px; }
+		.subject-line { display: block; }
+		.subject-line h2 { margin-bottom: 4px; }
 		.front-page h1 { font-size: clamp(3.1rem, 13vw, 4.9rem); }
 		.front-page .lead-dek { max-width: 48ch; }
 		.reading-desk { gap: 35px; }

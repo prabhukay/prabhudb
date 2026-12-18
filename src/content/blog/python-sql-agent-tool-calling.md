@@ -2,7 +2,7 @@
 title: 'Build a read-only SQL agent in Python: tool calling with guardrails the model cannot talk past'
 description: 'Part 1 of Python for database AI agents. A complete, tested agent that answers questions from a SQL database through tool calling, with a read-only connection, an engine-level authorizer, hidden columns, time and row caps, a tool budget and an audit log.'
 pubDate: 2026-12-15
-tags: ['python', 'ai-agents', 'sql-tuning', 'python-db-agents']
+tags: ['python', 'ai-agents', 'sql-tuning', 'python-db-agents', 'sqlite']
 ---
 
 This is the first part of a hands-on series on building AI agents for databases in Python. By the end of it you will have a working agent that answers questions like *"Which production instances had a failed backup this week?"* by exploring the schema, writing SQL, running it and explaining the result. More importantly, it does that through a connection that cannot write, cannot see columns you hid, cannot call functions you did not list and cannot run for more than two seconds, whatever the model is told or tricked into trying.

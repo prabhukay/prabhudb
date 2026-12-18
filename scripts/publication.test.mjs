@@ -42,3 +42,30 @@ test('the homepage and writing archive only recommend published articles', () =>
 		}
 	}
 });
+
+test('the homepage introduces database engineering and links to each area of coverage', () => {
+	const home = pages.get('/');
+	const main = home.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1];
+	assert.ok(main, 'Homepage main content is missing');
+	const headings = [...main.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)];
+	assert.equal(headings.length, 1, 'Expected a single homepage heading');
+	const heading = headings[0][1].replace(/<[^>]+>/g, ' ');
+	assert.doesNotMatch(heading, /\b(?:GoldenGate|Replicat)\b/i);
+
+	const entries = [...main.matchAll(/<a\b[^>]*?\shref="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)]
+		.map(([, href, body]) => ({
+			url: new URL(href, origin + '/'),
+			label: body.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '),
+		}));
+	const areas = [/\bOracle\b/i, /\bPostgreSQL\b/i, /\bMongoDB\b/i, /\bGoldenGate\b/i,
+		/\bPython\b/i, /\bETL\b/i, /\bAI\b/i, /\bbackups?\b/i, /\brecovery\b/i];
+	for (const area of areas) {
+		const reachable = entries.some(({ label, url }) => {
+			if (!area.test(label) || url.origin !== origin || (url.pathname === '/' && !url.hash)) return false;
+			const target = pages.get(url.pathname) ?? pages.get(url.pathname + '/');
+			if (!target) return false;
+			return !url.hash || target.includes(`id="${decodeURIComponent(url.hash.slice(1))}"`);
+		});
+		assert.ok(reachable, `No working homepage link labelled for ${area}`);
+	}
+});

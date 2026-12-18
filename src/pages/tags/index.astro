@@ -2,32 +2,47 @@
 import { u } from '../../lib/url';
 import Base from '../../layouts/Base.astro';
 import { TOPICS } from '../../consts';
+import { getDigests, latestEtlPath } from '../../lib/digest';
 import { getPosts, tagCounts } from '../../lib/posts';
 
-const posts = await getPosts();
+const [posts, digests] = await Promise.all([getPosts(), getDigests()]);
 const counts = new Map(tagCounts(posts));
 const others = [...counts.keys()].filter((t) => !TOPICS.some((x) => x.tag === t));
+const entries = TOPICS.filter((t) => counts.has(t.tag)).map((t) => {
+	const count = counts.get(t.tag);
+	return { ...t, path: `/tags/${t.tag}/`, detail: `${count} ${count === 1 ? 'article' : 'articles'}` };
+});
+const etlPath = latestEtlPath(digests);
+if (etlPath) entries.push({
+	group: 'Database operations', tag: 'etl', label: 'ETL & data pipelines',
+	blurb: 'Release notes and operational changes in pipeline tools, selected for the Tech Digest.',
+	path: etlPath, detail: 'Tech Digest',
+});
+const groups = [...new Set(entries.map((entry) => entry.group))];
 ---
 
-<Base title="Topics" description="Browse posts by topic.">
+<Base title="Topics" description="Browse database engines, languages and tools, and the operational work of moving, tuning and recovering data.">
 	<div class="wrap">
 		<header class="page-head">
-			<span class="label">Topics</span>
 			<h1>Browse by topic</h1>
-			<p>Every post is tagged. Pick a thread and follow it.</p>
 		</header>
-		<div class="topic-grid">
-			{TOPICS.map((t) => (
-				<a class="topic" href={u(`/tags/${t.tag}/`)}>
-					<span class="label">#{t.tag} · {counts.get(t.tag) ?? 0} posts</span>
-					<h3>{t.label}</h3>
-					<p>{t.blurb}</p>
-				</a>
-			))}
-		</div>
+		{groups.map((group) => (
+			<section class="index-group">
+				<h2>{group}</h2>
+				<ul class="index-list">
+					{entries.filter((entry) => entry.group === group).map((entry) => (
+						<li>
+							<a href={u(entry.path)}>{entry.label}</a>
+							<span>{entry.detail}</span>
+							<p>{entry.blurb}</p>
+						</li>
+					))}
+				</ul>
+			</section>
+		))}
 		{others.length > 0 && (
-			<section class="section">
-				<h2 style="font-size:1.1rem;margin-top:0">More tags</h2>
+			<section class="index-group">
+				<h2>More tags</h2>
 				<div class="tag-cloud">
 					{others.map((t) => <a class="tag" href={u(`/tags/${t}/`)}>#{t}<span class="n">{counts.get(t)}</span></a>)}
 				</div>
@@ -35,3 +50,21 @@ const others = [...counts.keys()].filter((t) => !TOPICS.some((x) => x.tag === t)
 		)}
 	</div>
 </Base>
+
+<style>
+	.index-group { display: grid; grid-template-columns: minmax(11rem, 1fr) 3fr; gap: 2rem; padding: 1.6rem 0 2.25rem; border-top: 1px solid var(--ink); }
+	.index-group h2 { margin: 0; font: 500 clamp(1.4rem, 2.5vw, 1.8rem)/1.2 var(--serif); }
+	.index-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 2.1rem; list-style: none; margin: 0; padding: 0; }
+	.index-list li { border-bottom: 1px solid var(--rule); padding-bottom: .85rem; }
+	.index-list a { color: var(--ink); font: 600 1.04rem/1.35 var(--sans); text-decoration-color: var(--rule); }
+	.index-list a:hover { color: var(--accent-ink); text-decoration-color: currentColor; }
+	.index-list span { display: block; margin-top: .25rem; color: var(--ink-3); font: .72rem/1.5 var(--mono); }
+	.index-list p { margin: .45rem 0 0; color: var(--ink-2); font: .95rem/1.5 var(--sans); }
+	.index-group .tag-cloud { align-content: start; }
+	@media (max-width: 760px) {
+		.index-group { grid-template-columns: 1fr; gap: 1.2rem; }
+	}
+	@media (max-width: 530px) {
+		.index-list { grid-template-columns: 1fr; }
+	}
+</style>

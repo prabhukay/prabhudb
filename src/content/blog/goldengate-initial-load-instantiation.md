@@ -2,7 +2,7 @@
 title: 'Initial load without gaps or duplicates: instantiation CSNs and Data Pump'
 description: 'Part 4 of Oracle GoldenGate, from migration to active-active. How to copy existing data to the target and start Replicat at exactly the right point, two documented ways, and why HANDLECOLLISIONS is not one of them.'
 pubDate: 2026-12-16
-tags: ['goldengate', 'replication', 'dataops']
+tags: ['goldengate', 'replication', 'dataops', 'oracle']
 ---
 
 Replication only moves changes. Before a single change can be applied, the target needs a copy of the existing data that matches the source at one exact point in time, and Replicat has to start precisely after that point. Start too early and Replicat re-applies changes the copy already contains: duplicate-key errors on inserts, and worse, silently re-applied updates. Start too late and changes made between the copy and the start are lost forever, with no error at all.

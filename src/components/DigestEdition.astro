@@ -6,7 +6,7 @@ const { edition } = Astro.props;
 const order = Object.keys(DIGEST_CATEGORIES) as (keyof typeof DIGEST_CATEGORIES)[];
 const fromBlog = edition.data.fromBlog ?? [];
 const groups = order
-	.map((c) => ({ label: DIGEST_CATEGORIES[c], items: edition.data.items.filter((i) => i.category === c) }))
+	.map((c) => ({ id: c, label: DIGEST_CATEGORIES[c], items: edition.data.items.filter((i) => i.category === c) }))
 	.filter((g) => g.items.length > 0);
 ---
 
@@ -26,7 +26,7 @@ const groups = order
 		</section>
 	)}
 	{groups.map((g) => (
-		<section class="radar-group">
+		<section class="radar-group" id={g.id}>
 			<h3 class="label">{g.label}</h3>
 			<ul>
 				{g.items.map((i) => (
