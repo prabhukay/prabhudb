@@ -1,0 +1,71 @@
+{
+  "date": "2026-12-19",
+  "publishedAt": "2026-12-19T12:35:00Z",
+  "headline": "Fleet-level operations take centre stage: Aurora PostgreSQL gets a preview of grouped clusters with built-in routing, BigQuery's data agents start suggesting their own improvements, and new research hands semantic query optimization to an LLM agent.",
+  "items": [
+    {
+      "category": "agents",
+      "title": "BigQuery conversational analytics adds a recommendation hub for data agents",
+      "url": "https://docs.cloud.google.com/bigquery/docs/release-notes",
+      "source": "BigQuery release notes",
+      "summary": "The agent editor for BigQuery's conversational analytics now includes a generally available recommendation hub that proposes changes to an agent's instructions, knowledge sources, verified queries and glossary terms. The same week's notes also bring AI.TRANSLATE to conversational analytics and a preview of ML.METRICS for model evaluation inside it.",
+      "why": "Agents that flag gaps in their own grounding make it easier to keep text-to-SQL accuracy up as schemas and business terms drift."
+    },
+    {
+      "category": "agents",
+      "title": "2027 predictions: the agentic era will run on context and trust",
+      "url": "https://www.mongodb.com/company/blog/news/2027-predications-agentic-era-will-run-on-context-trust",
+      "source": "MongoDB blog",
+      "summary": "MongoDB's product leadership recaps its 2026 releases, including Atlas Agent Engine and automated embedding in Atlas Vector Search, and sets out expectations for next year. Themes include real-time context feeding agents, agent identity and trust controls, and databases that increasingly tune and manage themselves with less hands-on DBA work.",
+      "why": "A vendor roadmap signal that self-managing databases and agent governance are where platform investment is heading in 2027."
+    },
+    {
+      "category": "vendors",
+      "title": "Announcing database cluster groups for Amazon Aurora PostgreSQL (Preview)",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/database-cluster-groups-aurora-postgresql-preview",
+      "source": "AWS What's New",
+      "summary": "Aurora PostgreSQL 19.0 can now join related clusters into a group, in preview in the RDS Database Preview Environment in US East (Ohio), with coordinated minor upgrades, maintenance, monitoring and point-in-time-consistent backups across the group. A serverless routing endpoint sends queries to the right cluster using schema, hash, modulo, prefix or column-function rules, and tables or whole databases can be moved between clusters while the source stays online.",
+      "why": "Grouped lifecycle operations plus online data movement is a building block for sharded Postgres fleets that automation can rebalance without app changes."
+    },
+    {
+      "category": "vendors",
+      "title": "Amazon RDS for Db2 now supports CloudWatch Database Insights",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-rds-db2-cloudwatch-database-insights",
+      "source": "AWS What's New",
+      "summary": "RDS for Db2 instances can now use Database Insights in Standard mode for load and wait analysis, or Advanced mode, which adds slow-query capture above a chosen threshold and fleet-wide views. It is enabled per instance through the console, CLI or RDS API in all commercial and GovCloud Regions, billed at CloudWatch rates.",
+      "why": "Bringing Db2 onto the same telemetry surface as other RDS engines simplifies cross-engine fleet monitoring and any automated triage built on top of it."
+    },
+    {
+      "category": "vendors",
+      "title": "Spanner Graph algorithms reach general availability",
+      "url": "https://docs.cloud.google.com/spanner/docs/release-notes",
+      "source": "Spanner release notes",
+      "summary": "Built-in graph algorithms can now be called directly from Spanner Graph queries for work such as fraud detection, entity resolution and recommendations, with results written to Cloud Storage or back into Spanner. A separate update lets administrators set a database-wide default isolation level and read lock mode through DDL.",
+      "why": "In-database graph analytics and per-database transaction defaults both remove application-side plumbing that ops teams otherwise have to maintain."
+    },
+    {
+      "category": "vector",
+      "title": "BigQuery VECTOR_SEARCH gains single-query syntax",
+      "url": "https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/search_functions#vector_search",
+      "source": "Google Cloud documentation",
+      "summary": "BigQuery's VECTOR_SEARCH function now accepts a single query vector directly, a generally available syntax meant to speed up lookups that do not need a full query table. The change targets the common RAG pattern of embedding one user question and retrieving its nearest neighbours.",
+      "why": "Lower-overhead single-vector lookups make warehouse-resident embeddings more practical as a retrieval backend for interactive agents."
+    },
+    {
+      "category": "research",
+      "title": "Agent-Driven Optimization for Semantic Query Plans",
+      "url": "https://arxiv.org/abs/2612.26961",
+      "source": "arXiv",
+      "summary": "The authors present RAPTOR, an optimizer in which an LLM agent explores the data and plan performance, drafts candidate plans for pipelines that mix relational and LLM-powered operators, and learns cost and quality trade-offs as it goes. Against the MOAR baseline it found better plans on 28% of queries and matched quality at about 3.8x lower cost on the rest, while spending far less time and money on optimization itself.",
+      "why": "It points to agents replacing hand-written rule sets for optimizing the semantic SQL workloads that are starting to show up in production."
+    },
+    {
+      "category": "research",
+      "title": "From ICL to SFT: Rethinking Workload-Adapted Enterprise NL-to-SQL with Fine-Tuned SLMs",
+      "url": "https://arxiv.org/abs/2612.20252",
+      "source": "arXiv",
+      "summary": "This paper fine-tunes small open-weight language models on an enterprise database's own log of past natural-language questions and SQL, instead of prompting a large proprietary model with examples. Plain supervised fine-tuning reached accuracy comparable to few-shot prompting of a large model while cutting inference latency substantially.",
+      "why": "For in-house text-to-SQL, a small model trained on your own query history may beat paying for a frontier model on every request."
+    }
+  ]
+}
