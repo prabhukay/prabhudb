@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-20",
+  "publishedAt": "2026-12-20T12:55:00Z",
+  "headline": "A quieter weekend edition centred on operational control: Databricks adds an incident kill switch for AI gateway services, Aurora DSQL moves to three writable Regions, and a new paper shows a 3B model handling production text-to-SQL on an ERP schema.",
+  "items": [
+    {
+      "category": "agents",
+      "title": "Suspend and resume Unity Gateway services",
+      "url": "https://docs.databricks.com/aws/en/release-notes/product/2026/december#suspend-and-resume-unity-gateway-services",
+      "source": "Databricks release notes",
+      "summary": "Administrators can now pause an individual MCP, model or model-provider service behind Databricks Unity Gateway during an incident and bring it back afterwards, provided they hold metastore admin, ownership or MANAGE rights. The same December 18 notes add account-level REST APIs to list, inspect, suspend and resume MCP services across workspaces.",
+      "why": "A scriptable off switch for the tools agents call is the kind of control ops teams need before letting agents touch production data."
+    },
+    {
+      "category": "vendors",
+      "title": "Amazon Aurora DSQL now supports three-active multi-Region cluster peering",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/aurora-dsql-three-active-multi-region-cluster-peering/",
+      "source": "AWS What's New",
+      "summary": "Aurora DSQL can now peer three Regions so that every one of them accepts strongly consistent reads and writes, rather than pairing two active Regions with a witness. The topology is picked when the cluster is created.",
+      "why": "A third active Region changes failover planning for globally distributed Postgres-compatible workloads, since losing one Region still leaves two writable copies."
+    },
+    {
+      "category": "vendors",
+      "title": "AlloyDB adds PostgreSQL 19 compatibility in Preview",
+      "url": "https://docs.cloud.google.com/alloydb/docs/release-notes#December_16_2026",
+      "source": "AlloyDB release notes",
+      "summary": "AlloyDB for PostgreSQL clusters can now be created with PostgreSQL 19 compatibility as a Preview, using the gcloud beta commands or the v1beta API; the console does not offer it yet. A December 17 update also brings the Z4D machine series with large local Titanium SSD to three US Regions.",
+      "why": "With both AWS and Google previewing Postgres 19, now is the time to start compatibility testing ahead of fleet upgrades."
+    },
+    {
+      "category": "vendors",
+      "title": "Lakehouse Real-Time (Public Preview)",
+      "url": "https://docs.databricks.com/aws/en/release-notes/product/2026/december#lakehouse-real-time-public-preview",
+      "source": "Databricks release notes",
+      "summary": "Databricks has opened a public preview of Lakehouse Real-Time, a new serverless SQL warehouse type aimed at sub-second reads. Follow-up notes on December 17 add table lineage capture for its reads, including through views and CTEs.",
+      "why": "Low-latency serving from the lakehouse narrows the gap that usually forces teams to copy data into a separate operational store for apps and agents."
+    },
+    {
+      "category": "research",
+      "title": "AI-Powered Text-to-SQL System for Large Databases",
+      "url": "https://arxiv.org/abs/2612.28376",
+      "source": "arXiv",
+      "summary": "This paper describes a text-to-SQL pipeline for a real ERP system with 68 tables and over a thousand columns, combining an expert-reviewed schema and vocabulary store, hybrid BM25 plus dense retrieval, and deterministic SQL compilation, with a locally hosted Qwen2.5-3B model tuned by LoRA and then reinforcement learning with verifiable rewards. On 50 held-out questions it reached 92% table-selection accuracy and 98% rule compliance, roughly matching a hosted frontier model, for about one or two dollars of training compute.",
+      "why": "It is a practical blueprint for keeping enterprise text-to-SQL on small in-house models without giving up accuracy."
+    }
+  ]
+}
