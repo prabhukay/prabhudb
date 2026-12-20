@@ -22,7 +22,7 @@ export const LINKS = {
 // Newsletter: create a free account at https://buttondown.com, then put your
 // Buttondown username here. Leave blank to show a "coming soon" note instead.
 export const NEWSLETTER = {
-	buttondownUser: '',
+	buttondownUser: 'prabhu23',
 };
 
 // Visitor analytics: Cloudflare Web Analytics (free, no cookies, shows visits,
