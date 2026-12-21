@@ -64,6 +64,22 @@ export const SERIES: Series[] = [
 			{ slug: 'goldengate-migrate-oracle-to-postgresql', blurb: 'Names, types, no poolers, and logical decoding for the way back.' },
 		],
 	},
+	{
+		id: 'oracle-performance',
+		title: 'Oracle Database performance, from first look to materialized views',
+		description:
+			'An eight-part series for working DBAs: a tuning method built on DB time, triage of a slow database, Active Session History, reading the AWR report, optimizer statistics, indexing, histograms and materialized views. Each part has the SQL to run. Independent notes based on Oracle\'s public documentation for Oracle AI Database 26ai, not official Oracle material.',
+		parts: [
+			{ slug: 'oracle-tuning-101', blurb: 'DB time, CPU versus waits, wait classes and a top-down method.' },
+			{ slug: 'oracle-performance-investigation', blurb: 'Host, active sessions, blockers, top SQL and plans with actual row counts.' },
+			{ slug: 'oracle-ash-active-session-history', blurb: 'Samples as DB time, and ASH queries by SQL, plan line, object and blocker.' },
+			{ slug: 'oracle-awr-report', blurb: 'Snapshot ranges, a reading order, compare-periods reports and plan changes.' },
+			{ slug: 'oracle-optimizer-statistics', blurb: 'What the automatic job does, what to gather by hand, and how to roll back.' },
+			{ slug: 'oracle-indexing-strategy', blurb: 'What an index costs, which columns deserve one, and invisible indexes for testing.' },
+			{ slug: 'oracle-histograms', blurb: 'Skew, the four histogram types, SIZE AUTO and bind variables.' },
+			{ slug: 'oracle-materialized-views', blurb: 'Fast refresh, query rewrite and real-time materialized views.' },
+		],
+	},
 ];
 
 export function seriesFor(slug: string): { series: Series; index: number } | undefined {
