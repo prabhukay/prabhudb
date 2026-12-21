@@ -9,8 +9,6 @@ The Automatic Workload Repository is the database's flight recorder. Every hour 
 
 This part covers how AWR collects, how to choose the snapshot range, and an order for reading the report that gets you to the answer without reading everything. [Part 3](/blog/oracle-ash-active-session-history/) covered ASH, which is better for the last hour; AWR is better for comparing days and weeks.
 
-> **What was tested.** I wrote this from Oracle's public documentation for Oracle AI Database 26ai. The queries and report excerpts were not produced from a real database for this article. AWR, its reports and the `DBA_HIST_` views are part of the Oracle Diagnostics Pack on Enterprise Edition: check your license. Section names in the report can differ slightly between releases. These are independent notes, not official Oracle material.
-
 ## How AWR collects
 
 Oracle's tuning guide states the defaults: a snapshot **once every hour**, kept for **8 days**, stored in `SYSAUX`. Check yours:

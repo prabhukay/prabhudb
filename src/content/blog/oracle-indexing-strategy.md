@@ -9,8 +9,6 @@ Two opposite mistakes show up in almost every schema I have looked at. One is a 
 
 This part covers what an index costs, which columns deserve one, how to order a composite index, and how to add or drop one without risk.
 
-> **What was tested.** I wrote this from Oracle's public documentation for Oracle AI Database 26ai (the Administrator's Guide, the SQL Tuning Guide and the SQL Reference) and from general practice. Nothing was run against a database for this article; test every index change on a copy of production data first. These are independent notes, not official Oracle material.
-
 ## What an index costs
 
 An index is a second copy of some columns, kept sorted and kept in step with the table. Every `INSERT` and `DELETE` on the table changes every index on it, and every `UPDATE` changes each index that contains an updated column. That means:

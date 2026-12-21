@@ -9,8 +9,6 @@ Take an `ORDERS` table with ten million rows and a `STATUS` column with five val
 
 A **histogram** is how the optimizer learns that the data is uneven. This part covers what histograms are, how Oracle decides to create them, and when they help or hurt.
 
-> **What was tested.** I wrote this from Oracle's public documentation for Oracle AI Database 26ai (the SQL Tuning Guide's histogram and cursor sharing chapters, and the reference for the statistics views). Nothing was run against a database for this article, so test any change to `METHOD_OPT` first. These are independent notes, not official Oracle material.
-
 ## The default: uniform distribution
 
 The SQL Tuning Guide states the starting point: by default the optimizer assumes a uniform distribution of rows across the distinct values in a column. Without a histogram, the estimated rows for `col = value` is the table's row count divided by the column's number of distinct values (NDV). For uniform data, such as a primary key or a well-spread customer ID, that is accurate and a histogram adds nothing. For skewed data, it can be wildly wrong.

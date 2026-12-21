@@ -9,8 +9,6 @@ tags: ['oracle', 'sql-tuning', 'observability']
 
 ASH is the tool I reach for first when the problem is recent. This part covers how it samples, how to turn samples into time, and a set of queries that answer most "what happened?" questions.
 
-> **What was tested.** I wrote this from Oracle's public documentation for Oracle AI Database 26ai. The queries were not run against a database for this article, so test them first. ASH and its views are part of the Oracle Diagnostics Pack on Enterprise Edition: check that you are licensed before querying them. These are independent notes, not official Oracle material.
-
 ## How ASH samples
 
 Oracle's tuning guide describes the mechanism: ASH samples all active sessions every second and stores the samples in a circular buffer in the SGA. An active session is one that is connected and either on CPU or waiting for an event outside the Idle wait class. Idle sessions are not sampled, so the volume of data follows the work done, not the number of connections.
