@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-21",
+  "publishedAt": "2026-12-21T12:45:00Z",
+  "headline": "A light pre-holiday edition: Databricks lets custom MCP tools render interactive apps inside Genie One, Aurora DSQL picks up PostgreSQL triggers, and Pinecone and a new arXiv paper both push hybrid retrieval forward.",
+  "items": [
+    {
+      "category": "agents",
+      "title": "MCP Apps in Genie One",
+      "url": "https://docs.databricks.com/aws/en/release-notes/product/2026/december#mcp-apps-in-genie-one",
+      "source": "Databricks release notes",
+      "summary": "When a tool exposed by a custom MCP service returns an MCP App, Genie One now renders that interactive interface directly in the chat, just below the tool call. The December 18 notes do not give it a preview or beta label.",
+      "why": "Letting internal MCP tools return a working UI rather than raw text makes it practical to put operational runbooks and approval steps in front of an agent's user."
+    },
+    {
+      "category": "vendors",
+      "title": "Dashboards and live data in Genie One (Beta)",
+      "url": "https://docs.databricks.com/aws/en/release-notes/product/2026/december#dashboards-in-genie-one-beta",
+      "source": "Databricks release notes",
+      "summary": "Genie One can now assemble dashboards as artifacts, complete with KPIs, charts, filters and multiple pages, which can be refreshed and questioned in natural language. A companion beta re-runs an artifact's metric views each time it is opened, under the viewer's own permissions, and Genie decides between live and snapshot data from the prompt.",
+      "why": "Running agent-built reports under the viewer's identity keeps row-level access rules intact instead of freezing whatever the author could see."
+    },
+    {
+      "category": "vendors",
+      "title": "Amazon Aurora DSQL now supports PostgreSQL triggers",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/aurora-dsql-triggers/",
+      "source": "AWS What's New",
+      "summary": "Aurora DSQL now runs PL/pgSQL trigger functions on INSERT, UPDATE and DELETE, with before, after and INSTEAD OF timing, row or statement granularity, WHEN conditions, transition tables and deferrable constraint triggers. The December 18 announcement says the feature is available in every Region that offers Aurora DSQL at no extra charge.",
+      "why": "Triggers were a common blocker when moving existing Postgres schemas such as audit tables onto the distributed service."
+    },
+    {
+      "category": "vendors",
+      "title": "Compromised credential protection for PATs and OAuth secrets",
+      "url": "https://docs.databricks.com/aws/en/release-notes/product/2026/december#compromised-credential-protection-for-pats-and-oauth-secrets",
+      "source": "Databricks release notes",
+      "summary": "Databricks now watches for leaked personal access tokens and OAuth secrets, alerts the owner, and can automatically revoke the credential or strip its high-risk scopes. The December 19 entry says the protection is switched on by default.",
+      "why": "As more agents and pipelines authenticate with long-lived tokens, automatic revocation shortens the window between a leak and a lockout."
+    },
+    {
+      "category": "vector",
+      "title": "Fuse several rankings in one search",
+      "url": "https://docs.pinecone.io/guides/search/reciprocal-rank-fusion",
+      "source": "Pinecone docs",
+      "summary": "Pinecone document-index searches can now combine several scoring clauses in a single request and merge them server-side with reciprocal rank fusion, with per-clause weights or windows set through an alias. Each clause is billed separately and counts against the namespace query rate limit; the same December 18 release moves Python SDK 11.1.0 off orjson because of unpatched advisories.",
+      "why": "Server-side fusion removes a round of client glue code from hybrid lexical-plus-vector retrieval, but the per-clause billing is worth modelling before switching."
+    },
+    {
+      "category": "research",
+      "title": "A Composable Graph Index for Hybrid Vector Search",
+      "url": "https://arxiv.org/abs/2612.25910",
+      "source": "arXiv",
+      "summary": "The authors propose iPreGraph, which partitions objects by attribute into groups of varying size, builds reusable base proximity graphs, and stitches edges from them at query time into a graph tailored to each Boolean filter, instead of maintaining one index per predicate. Across five real datasets with numeric, categorical and mixed filters it led the baselines on most workloads at 90% recall@10, with up to 41.7 times the throughput of the fastest competitor.",
+      "why": "Filtered vector search is where most production ANN deployments lose performance, so an index that composes per-filter graphs cheaply is directly relevant to RAG over tenant- or attribute-scoped data."
+    }
+  ]
+}
