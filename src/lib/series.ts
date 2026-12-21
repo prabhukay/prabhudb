@@ -51,6 +51,19 @@ export const SERIES: Series[] = [
 			{ slug: 'goldengate-active-active-conflicts', blurb: 'Loop prevention with tags and automatic conflict resolution.' },
 		],
 	},
+	{
+		id: 'goldengate-migrations',
+		title: 'Database migrations with Oracle GoldenGate',
+		description:
+			'A five-part series on moving a live database with Oracle GoldenGate 26ai: on premises to the cloud, one cloud to another, SQL Server to Oracle, Oracle to MySQL and Oracle to PostgreSQL. Each part is a self-contained guide with setup, a gap-free initial load, caveats, use cases and a way back. Builds on the Oracle GoldenGate series. Independent notes based on Oracle\'s public documentation, not official Oracle material.',
+		parts: [
+			{ slug: 'goldengate-migrate-onprem-to-cloud', blurb: 'On-premises Oracle to Autonomous AI Database, with OCI GoldenGate doing the apply.' },
+			{ slug: 'goldengate-migrate-cloud-to-cloud', blurb: 'Amazon RDS for Oracle to OCI: rdsadmin procedures, a capture hub and no dump files.' },
+			{ slug: 'goldengate-migrate-sqlserver-to-oracle', blurb: 'CDC capture, the purge task and an initial load from a snapshot LSN.' },
+			{ slug: 'goldengate-migrate-oracle-to-mysql', blurb: 'Types, InnoDB and utf8mb4, no BATCHSQL, and binary logs for the way back.' },
+			{ slug: 'goldengate-migrate-oracle-to-postgresql', blurb: 'Names, types, no poolers, and logical decoding for the way back.' },
+		],
+	},
 ];
 
 export function seriesFor(slug: string): { series: Series; index: number } | undefined {
