@@ -9,8 +9,6 @@ Some queries are slow because they do a lot of work, not because the plan is wro
 
 That is what a **materialized view** is: a query whose result is stored as a table and kept up to date. With **query rewrite**, the optimizer uses it automatically for queries that never mention it. This final part covers when that is the right tool and how to build one that refreshes cheaply.
 
-> **What was tested.** I wrote this from Oracle's public documentation for Oracle AI Database 26ai (the Data Warehousing Guide and the SQL and PL/SQL references). Nothing was run against a database for this article, so build and test on a copy first. These are independent notes, not official Oracle material.
-
 ## When a materialized view is the right fix
 
 Use one when all of these are true:

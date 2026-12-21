@@ -9,8 +9,6 @@ In [Part 2](/blog/oracle-performance-investigation/) the root of the bad plan wa
 
 This part is about what Oracle already does for you, what you should add, and what is better left alone.
 
-> **What was tested.** I wrote this from Oracle's public documentation for Oracle AI Database 26ai (the SQL Tuning Guide and the `DBMS_STATS` reference). The calls were not run against a database for this article, so try them on a test system first. Some features below are limited to Exadata or to certain editions; the text names them. These are independent notes, not official Oracle material.
-
 ## What the optimizer uses
 
 | Statistics | What they hold | Where to see them |

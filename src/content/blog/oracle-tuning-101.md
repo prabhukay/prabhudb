@@ -9,8 +9,6 @@ Most Oracle performance problems are solved by finding the right thing to look a
 
 It runs in eight parts. This one sets out the vocabulary and the method. The next three are about investigation: a slow database right now, Active Session History, and the AWR report. The last four are about the fixes that come up most often: optimizer statistics, indexes, histograms and materialized views.
 
-> **What was tested.** I wrote this series from Oracle's public documentation for Oracle AI Database 26ai, linked in each part, and from general practice. Nothing here was run against a database for this article, so treat the queries as a starting point and test them on a non-production system first. Most of it applies equally to 19c; where a feature is newer or limited to certain platforms, the text says so. These are independent notes, not official Oracle material.
-
 ## What "slow" means
 
 Users report slowness in their own terms: the month-end report took 40 minutes instead of 10, the order screen hangs for three seconds. Before opening a single view, turn the complaint into something you can measure:

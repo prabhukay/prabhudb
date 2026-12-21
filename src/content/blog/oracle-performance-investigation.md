@@ -9,8 +9,6 @@ The phone rings: "the database is slow". [Part 1](/blog/oracle-tuning-101/) set 
 
 The order matters. Each step narrows the problem and tells you which step to skip next.
 
-> **What was tested.** I wrote this from Oracle's public documentation for Oracle AI Database 26ai and from general practice. The queries were not run against a database for this article, so test them on a non-production system first. Views marked as needing the Diagnostics or Tuning Pack require that license on Enterprise Edition. These are independent notes, not official Oracle material.
-
 ## Step 1: is the host the problem?
 
 Before looking inside the database, look at the machine it runs on. If the host is out of CPU or swapping, every session suffers and nothing inside Oracle will explain it.
