@@ -1,61 +1,117 @@
 ---
-title: 'Oracle to MongoDB with GoldenGate: Extract, a trail and the MongoDB handler'
-description: 'A hands-on guide to replicating Oracle Database tables into MongoDB collections with Oracle GoldenGate and its MongoDB handler: the architecture, the properties, how rows become documents, a gap-free initial load, the data type traps, monitoring, and when another tool fits better.'
+title: 'Oracle to MongoDB with GoldenGate: a complete setup, caveats and use cases'
+description: 'A self-contained, hands-on guide to replicating Oracle Database tables into MongoDB collections with Oracle GoldenGate and its MongoDB handler: both installs, preparing Oracle and MongoDB, Extract, distribution path and Replicat, a gap-free initial load, how rows become documents, monitoring, every caveat in one place, and the use cases it fits best.'
 pubDate: 2026-12-20
 tags: ['goldengate', 'mongodb', 'replication', 'oracle']
 ---
 
-The [GoldenGate series](/series/oracle-goldengate/) moved changes from one Oracle database to another. This article keeps the same source and swaps the target: committed changes in Oracle tables arrive, a second or two later, as documents in MongoDB collections. Typical reasons are a new service that reads MongoDB while the system of record stays on Oracle, a read model for an API, or a gradual move of one domain off Oracle.
+The [GoldenGate series](/series/oracle-goldengate/) moved changes from one Oracle database to another. This guide keeps Oracle as the source and makes MongoDB the target: committed changes in Oracle tables arrive, a second or two later, as documents in MongoDB collections.
 
-The capture side is exactly what the series built. What changes is the apply side: the Replicat no longer talks SQL to a database. It loads a Java handler that turns each trail record into a MongoDB write.
+Everything you need to build it is on this page, from preparing the databases to proving that a row arrived. Where the series covers a topic in more depth there is a link, but you don't need it to follow along.
 
-> **What was tested.** I wrote this from Oracle's and MongoDB's public documentation, linked throughout and listed at the end. I did not have an Oracle and MongoDB environment to run it against, so treat the commands and properties as a starting point for a test environment, not a verified runbook. Where I am interpreting rather than quoting the documentation, the text says so.
+> **What was tested.** I wrote this from Oracle's and MongoDB's public documentation, linked throughout and listed at the end. I did not have an Oracle and MongoDB environment to run it against, so treat the commands and properties as a starting point for a test environment, not a verified runbook. Where I am interpreting rather than quoting the documentation, the text says so. These are independent notes, not official Oracle or MongoDB material.
 
-## The architecture
+## How it works
 
 ```text
 Oracle Database ──redo──▶ Extract ──trail ea──▶ Distribution path
- (pdbeast)               (Oracle GoldenGate          │
-                          deployment)                ▼
-                                          Receiver Service
-                                          (GoldenGate for DAA deployment)
-                                                     │ trail ea
-                                                     ▼
-                                          Replicat + MongoDB handler ──▶ MongoDB
+ (PDB pdbeast)           (GoldenGate for Oracle          │
+                          deployment "east")             ▼
+                                              Receiver Service
+                                              (GoldenGate for DAA deployment "daa")
+                                                         │ trail ea
+                                                         ▼
+                                              Replicat + MongoDB handler ──▶ MongoDB replica set
 ```
 
-Two products are involved:
+1. **Extract** reads the Oracle redo and writes each committed change to a **trail**, a set of files in GoldenGate's own format.
+2. A **distribution path** sends the trail over the network to the target deployment's **Receiver Service**.
+3. **Replicat** reads the trail and hands each record to the **MongoDB handler**, a Java module that turns it into a MongoDB insert, update or delete.
 
-- **Oracle GoldenGate for Oracle** runs the Extract, as in [Part 3](/blog/goldengate-first-replication/). It reads redo and writes a trail.
-- **Oracle GoldenGate for Distributed Applications and Analytics (GG for DAA)**, the product once called GoldenGate for Big Data, runs the Replicat. Oracle's documentation describes its Java delivery module as "loaded by the GoldenGate Replicat process", and the MongoDB handler is one of the targets it ships with.
+Two products are involved, each with its own deployment:
 
-Each product has its own deployment. The trail moves between them the way it did in Part 3: a distribution path on the Oracle deployment sends it to the Receiver Service on the GG for DAA deployment. Oracle's OCI quickstart for Autonomous Database to OCI Streaming uses this same pattern, with an Oracle deployment for the source and a Big Data deployment for the target, and the receiver path created automatically by the distribution path.
+- **Oracle GoldenGate for Oracle** runs the Extract.
+- **Oracle GoldenGate for Distributed Applications and Analytics (GG for DAA)**, once called GoldenGate for Big Data, runs the Replicat. Its documentation describes the Java delivery module as "loaded by the GoldenGate Replicat process", and the MongoDB handler ships with it.
 
-GG for DAA is a separate product and install, so check its licensing with Oracle before you plan around it.
+Oracle's OCI quickstart for Autonomous Database to OCI Streaming uses the same layout: an Oracle deployment for the source, a Big Data deployment for the target, and a distribution path between them.
 
-## Versions and prerequisites
+## Best use cases
 
-| Piece | What the documentation says |
+This combination fits when the source of truth stays on Oracle and MongoDB needs a live, flat copy of some of its tables.
+
+| Use case | Example | Why it fits |
+|---|---|---|
+| A new service on MongoDB reading Oracle data | A mobile API reads products and prices from MongoDB, while the ERP keeps writing them in Oracle. | Changes arrive in seconds, and the ERP does not change. |
+| Offloading reads from Oracle | Order status lookups move from the Oracle OLTP database to MongoDB. | The read traffic leaves the database that takes the writes. |
+| A gradual move of one domain off Oracle | The catalog moves to MongoDB first, while orders stay on Oracle for now. | The new store stays current until the application switches, and Oracle keeps running untouched. |
+| Feeding search, personalization or AI features | Product descriptions and attributes flow into MongoDB, where Atlas Search or vector search indexes them. | The index follows the source within seconds, without nightly batch jobs. |
+| An event history or audit store | Order status changes land in MongoDB for a customer-facing timeline. | Every committed change is captured from redo, including ones the application did not log. |
+
+It is a weaker fit when you need documents shaped differently from the tables, two-way sync, or a one-time copy. The last section covers those.
+
+## The lab in this guide
+
+| Item | Name used here |
 |---|---|
-| GG for DAA | Release 26ai is current. The handler pages linked here are from the 26ai documentation. |
-| MongoDB server | The dependency table lists MongoDB 5.x for the handler. Decimal128 needs 3.4 or later, and `enableTransactions` needs 4.0 or later. |
-| MongoDB Java driver | Not bundled. GG for DAA 21.8 and later uses the 4.x driver (the handler page lists 4.6.0). Fetch it with the dependency downloader script `mongodb.sh`. |
-| MongoDB topology | A replica set. Sharded collections are listed as untested. |
-| Oracle source | Prepared exactly as in [Part 2](/blog/goldengate-prepare-oracle-database/): archive logging, force logging, the GoldenGate user and supplemental logging. |
+| Oracle database | Oracle AI Database 26ai, multitenant, source PDB `pdbeast`, schema `shop` |
+| GoldenGate for Oracle | 26ai deployment `east` on host `east-host` |
+| GG for DAA | 26ai deployment `daa` on host `daa-host` |
+| MongoDB | Replica set `rs0` on `mongo1`, `mongo2` and `mongo3`, database `shop` |
+| Trail | `ea` |
+| Processes | Extract `exte`, distribution path `dpm`, Replicat `rmgo` |
 
-The dependency downloader lives in the GG for DAA install:
+Replace the names with your own. In a lab you can run both GoldenGate deployments on one host; the commands are the same.
+
+## Step 1: install both products and create the deployments
+
+Install GoldenGate for Oracle on a host that can reach the Oracle database, and GG for DAA on a host that can reach MongoDB. Each install gets a deployment, created with the configuration assistant:
 
 ```bash
-cd $OGG_HOME/opt/DependencyDownloader
-./mongodb.sh <driver-version>
-# libraries land in dependencies/mongodb_<driver-version>/
+cd $OGG_HOME/bin
+./oggca.sh
 ```
 
-The version has to exist in Maven Central. Note the directory it prints, because `gg.classpath` will point at it.
+The assistant creates a Service Manager (Oracle recommends one per host) and a deployment with its Administration, Distribution, Receiver and Performance Metrics ports. Keep **Enable Security** selected, which is the default, and keep the Deployment Home outside the Software Home. Note the Receiver Service port of `daa`, because the distribution path in Step 6 needs it.
 
-## Step 1: the source table and its supplemental logging
+GG for DAA is a separate product with its own installer and license, so check the licensing with Oracle before you plan around it.
 
-The running example is one table:
+## Step 2: prepare the Oracle database
+
+These are the settings Extract needs. [Part 2](/blog/goldengate-prepare-oracle-database/) explains each one in detail.
+
+**Archive logging, forced logging and minimal supplemental logging**, in `CDB$ROOT`:
+
+```sql
+SELECT log_mode, force_logging, supplemental_log_data_min FROM v$database;
+
+-- only if log_mode is NOARCHIVELOG (needs a restart, so schedule it):
+SHUTDOWN IMMEDIATE
+STARTUP MOUNT
+ALTER DATABASE ARCHIVELOG;
+ALTER DATABASE OPEN;
+
+ALTER DATABASE FORCE LOGGING;
+ALTER DATABASE ADD SUPPLEMENTAL LOG DATA SUBSET DATABASE REPLICATION;
+ALTER SYSTEM SWITCH LOGFILE;
+ALTER SYSTEM SET enable_goldengate_replication = TRUE SCOPE = BOTH;
+```
+
+Keep archived logs on disk long enough for Extract to recover from its longest likely stop, and make sure your backup tool's deletion policy knows that GoldenGate still needs them.
+
+**A capture user** in the source PDB. On 26ai, the `OGG_CAPTURE` role carries the privileges:
+
+```sql
+ALTER SESSION SET CONTAINER = pdbeast;
+CREATE TABLESPACE gg_data DATAFILE SIZE 1G AUTOEXTEND ON;
+CREATE USER ggadmin IDENTIFIED BY "<strong password>"
+  DEFAULT TABLESPACE gg_data QUOTA UNLIMITED ON gg_data;
+GRANT CONNECT, RESOURCE TO ggadmin;
+GRANT OGG_CAPTURE TO ggadmin;
+```
+
+On 21c and earlier, follow the user and privilege page for your release instead, because the roles are new in 26ai.
+
+**The source table.** The running example is one table with a primary key:
 
 ```sql
 CREATE TABLE shop.orders (
@@ -68,26 +124,81 @@ CREATE TABLE shop.orders (
 );
 ```
 
-For a MongoDB target, log **all columns**:
+**A credential alias and table-level supplemental logging.** Open the Admin Client and connect to the `east` deployment:
 
 ```text
+adminclient
+CONNECT https://east-host:<admin-port> DEPLOYMENT east AS <oggadmin> PASSWORD <password>
+ALTER CREDENTIALSTORE ADD USER ggadmin@pdbeast ALIAS ggeast DOMAIN OracleGoldenGate
 DBLOGIN USERIDALIAS ggeast DOMAIN OracleGoldenGate
 ADD TRANDATA shop.orders ALLCOLS
 INFO TRANDATA shop.orders
 ```
 
-Here is why. MongoDB does not let you change `_id`, so the handler turns a primary key update into a delete of the old document and an insert of the new one, and Oracle's handler page recommends a complete before image for that insert. The page names the `GETUPDATEBEFORES` and `NOCOMPRESSUPDATES` parameters, but for an Oracle source the reference for `COMPRESSUPDATES` says to use `LOGALLSUPCOLS` instead. `LOGALLSUPCOLS` is on by default for Oracle in 26ai and writes every supplementally logged column into the before image, so with `ALLCOLS` that image is the whole row. This mapping is my reading of the two pages; check it with a primary key update in your test (Step 7).
+The Admin Client prompts for the database password, so it never lands in a file.
 
-If you never update primary keys, the default key-only logging from Part 2 works for inserts, updates and deletes. `ALLCOLS` costs some redo, so decide per table.
+`ALLCOLS` logs every column, and for a MongoDB target that matters. MongoDB does not let you change `_id`, so the handler turns a primary key update into a delete of the old document and an insert of the new one, and Oracle's handler page recommends a complete before image for that insert. The page names the `GETUPDATEBEFORES` and `NOCOMPRESSUPDATES` parameters, but for an Oracle source the reference for `COMPRESSUPDATES` points to `LOGALLSUPCOLS` instead. `LOGALLSUPCOLS` is on by default for Oracle in 26ai and writes every supplementally logged column into the before image, so with `ALLCOLS` that image is the whole row. This mapping is my reading of the two pages, and Step 9 tests it.
 
-## Step 2: Extract and the distribution path
+If no application ever updates primary keys, plain `ADD TRANDATA shop.orders` (key columns only) is enough and writes less redo.
 
-This is Part 3 unchanged, run against the Oracle deployment:
+## Step 3: prepare MongoDB
+
+**A replica set.** The handler writes to a replica set; sharded collections are listed as untested. For a lab, start each `mongod` with `--replSet rs0`, then initiate once from `mongosh`:
+
+```javascript
+rs.initiate({
+  _id: "rs0",
+  members: [
+    { _id: 0, host: "mongo1.example.com:27017" },
+    { _id: 1, host: "mongo2.example.com:27017" },
+    { _id: 2, host: "mongo3.example.com:27017" }
+  ]
+})
+```
+
+**A user for GoldenGate** that can write to the target database and nothing else:
+
+```javascript
+use admin
+db.createUser({
+  user: "ogg_apply",
+  pwd: passwordPrompt(),
+  roles: [ { role: "readWrite", db: "shop" } ]
+})
+```
+
+**Indexes before data.** MongoDB creates a collection on its first insert, with only the `_id` index. Create the indexes your readers need before the initial load, so you don't build them later on a busy collection:
+
+```javascript
+use shop
+db.createCollection("orders")
+db.orders.createIndex({ order_id: 1 }, { unique: true })
+db.orders.createIndex({ customer_id: 1, created_at: -1 })
+```
+
+**TLS.** Use TLS between GG for DAA and MongoDB, and put the CA certificate in a Java trust store on the `daa` host for Step 7.
+
+## Step 4: give GG for DAA the MongoDB driver
+
+The MongoDB Java driver is not bundled. GG for DAA ships a dependency downloader that fetches it from Maven Central:
+
+```bash
+cd $OGG_HOME/opt/DependencyDownloader
+./mongodb.sh <driver-version>
+# libraries land in dependencies/mongodb_<driver-version>/
+```
+
+The version has to exist in Maven Central. GG for DAA 21.8 and later uses the 4.x driver (the handler page lists 4.6.0), and the dependency table lists MongoDB 5.x as the supported server line. Note the directory the script prints, because `gg.classpath` will point at it.
+
+## Step 5: add the Extract
+
+On the `east` deployment, still logged in with `DBLOGIN`:
 
 ```text
 REGISTER EXTRACT exte DATABASE
 ADD EXTRACT exte, INTEGRATED TRANLOG, BEGIN NOW
 ADD EXTTRAIL ea, EXTRACT exte
+EDIT PARAMS exte
 ```
 
 ```text
@@ -97,33 +208,56 @@ EXTTRAIL ea
 TABLE shop.orders;
 ```
 
+- `REGISTER` creates the logmining session in the database that feeds the Extract.
+- `BEGIN NOW` captures from this moment. Anything committed earlier is the initial load's job (Step 8).
+- Because the Extract connects to the PDB, `TABLE` takes two-part names. Add one `TABLE` line per table, or `TABLE shop.*;` for the whole schema.
+
+Don't start it yet. Step 8 sets the order.
+
+## Step 6: add the distribution path
+
+The Distribution Service on `east` sends trail `ea` to the Receiver Service on `daa`:
+
 ```text
 ADD DISTPATH dpm SOURCE trail://localhost:<east-distribution-port>/services/v2/sources?trail=ea
                  TARGET wss://daa-host:<daa-receiver-port>/services/v2/targets?trail=ea
-START DISTPATH dpm
 ```
 
-Don't start the Extract with real data until you have read Step 5. The order of operations for the initial load matters more here than it did with an Oracle target.
+- `wss://` encrypts the trail in transit.
+- The path must also log in to the `daa` deployment. `ADD DISTPATH` takes an `AUTHENTICATION` clause for that (a credential alias, a certificate or OAuth). Set it up the way your security team expects, not with a shared admin password.
+- If the `daa` network accepts no incoming connections, create a receiver path on `daa` that pulls the trail instead.
 
-## Step 3: the Replicat and its properties
+## Step 7: add the Replicat with the MongoDB handler
 
-Oracle's page for adding a MongoDB Replicat offers classic and coordinated Replicats; the parallel Replicat that [Part 6](/blog/goldengate-choosing-replicat/) recommends for database targets is not among the choices. Start with classic. In the GG for DAA web UI: Administration Service, Add Replicat, choose the trail `ea`, and pick **MongoDB** as the target. The UI fills in a properties file with the handler's settings and marks what you must change with `TODO`.
+**The web UI is the easiest way.** On the `daa` deployment's Administration Service, choose Add Replicat, a classic Replicat, trail `ea`, and **MongoDB** as the target. The UI writes a properties file with the handler's settings and marks what you must change with `TODO`. Oracle's page for a MongoDB Replicat offers classic and coordinated Replicats; the parallel Replicat that [Part 6](/blog/goldengate-choosing-replicat/) recommends for database targets is not among the choices. Start with classic.
 
-The parameter file is short, because the target is described in properties, not in a `TARGETDB` login:
+**From the Admin Client**, the same thing looks like this:
+
+```text
+CONNECT https://daa-host:<admin-port> DEPLOYMENT daa AS <oggadmin> PASSWORD <password>
+ADD REPLICAT rmgo, EXTTRAIL ea
+EDIT PARAMS rmgo
+```
 
 ```text
 REPLICAT rmgo
+TARGETDB LIBFILE libggjava.so SET property=/u02/Deployment/etc/conf/ogg/rmgo.properties
 GROUPTRANSOPS 1000
 SOURCECATALOG pdbeast
 MAP shop.orders, TARGET "shop"."orders";
 ```
 
-The properties file (`rmgo.properties`):
+- `TARGETDB LIBFILE libggjava.so` loads the Java delivery module and names its properties file. Oracle's Add Replicat page shows this line for a coordinated Replicat; use your own deployment's configuration directory in the path.
+- `SOURCECATALOG pdbeast` names the source PDB once, so the `MAP` can use two-part names.
+- The quoted target pins the MongoDB database and collection, in lower case.
+- `GROUPTRANSOPS` sets how many operations go in one bulk write.
+
+**The properties file**, `rmgo.properties`:
 
 ```properties
 gg.handlerlist=mongodb
 gg.handler.mongodb.type=mongodb
-gg.handler.mongodb.clientURI=mongodb://ogg_apply@mongo1.example.com:27017,mongo2.example.com:27017,mongo3.example.com:27017/?replicaSet=rs0&authSource=admin&authMechanism=SCRAM-SHA-256&tls=true
+gg.handler.mongodb.clientURI=mongodb://ogg_apply:<password>@mongo1.example.com:27017,mongo2.example.com:27017,mongo3.example.com:27017/?replicaSet=rs0&authSource=admin&authMechanism=SCRAM-SHA-256&tls=true
 gg.handler.mongodb.WriteConcern={"w": "majority", "wtimeout": "10000"}
 gg.handler.mongodb.bulkWrite=true
 gg.handler.mongodb.CheckMaxRowSizeLimit=true
@@ -132,29 +266,116 @@ gg.handler.mongodb.enableDecimal128=true
 
 gg.schema.normalize=lowercase
 gg.classpath=/u01/ogg_daa/opt/DependencyDownloader/dependencies/mongodb_<driver-version>/*
-jvm.bootoptions=-Xms512m -Xmx2048m -Djavax.net.ssl.trustStore=/u01/ogg_daa/certs/truststore.jks -Djavax.net.ssl.trustStorePassword=<from-your-secrets-store>
+jvm.bootoptions=-Xms512m -Xmx2048m -Djavax.net.ssl.trustStore=/u01/ogg_daa/certs/truststore.jks -Djavax.net.ssl.trustStorePassword=<trust-store-password>
 ```
-
-What each line is for:
 
 | Property | Why it is set this way |
 |---|---|
-| `clientURI` | A replica set URI with SCRAM-SHA-256 and TLS, which Oracle's page lists as the recommended method. Keep the password out of the file: the page shows how to store the URI in the GoldenGate credential store instead, under 256 characters. X.509, LDAP and Kerberos are documented too. |
-| `WriteConcern` | Only `w` and `wtimeout` are accepted. `majority` means a primary failover cannot roll the write back. If `wtimeout` expires, MongoDB returns an error but [does not undo the write](https://www.mongodb.com/docs/manual/reference/write-concern/), so a retry after that error must be safe to repeat. |
-| `bulkWrite` | The default and Oracle's recommendation. Operations are cached until the commit and sent in one request; `GROUPTRANSOPS` sets the batch size. The handler ignores the usual `gg.handler.<name>.mode=op|tx` setting. |
-| `CheckMaxRowSizeLimit` | Checks each document against MongoDB's [16 MiB limit](https://www.mongodb.com/docs/manual/core/document/#document-size-limit) before sending it. Over the limit, Replicat abends with a clear reason instead of a confusing server error. It costs a little throughput. |
-| `upsert` | Off. With it on, an update for a missing document creates one, which hides initial load mistakes (see the data type section). |
-| `enableDecimal128` | On by default. Source types that need exact decimals map to Decimal128 instead of 64-bit doubles. Leave it on for money. |
-| `gg.schema.normalize` | Oracle column names arrive in upper case. This setting writes them as lower-case field names, which is what MongoDB developers expect. |
-| `jvm.bootoptions` | The trust store for TLS. A missing trust store shows up as `PKIX path building failed`. |
+| `clientURI` | A replica set URI with SCRAM-SHA-256 and TLS, the method Oracle's page recommends. The password sits in this file, so restrict the file to the GoldenGate OS user. Oracle's page also shows storing a URI in the GoldenGate credential store (under 256 characters) for X.509, and documents LDAP and Kerberos. |
+| `WriteConcern` | Only `w` and `wtimeout` are accepted. `majority` means a primary failover cannot roll the write back. If `wtimeout` expires, MongoDB returns an error but [does not undo the write](https://www.mongodb.com/docs/manual/reference/write-concern/), so a retry must be safe to repeat. |
+| `bulkWrite` | The default and Oracle's recommendation. Operations are cached until the commit and sent in one request. |
+| `CheckMaxRowSizeLimit` | Checks each document against MongoDB's [16 MiB limit](https://www.mongodb.com/docs/manual/core/document/#document-size-limit) before sending it, so an oversized row stops Replicat with a clear reason. It costs a little throughput. |
+| `upsert` | Off, so initial load mistakes are not hidden (see the caveats). |
+| `enableDecimal128` | On by default. Source types that need exact decimals become Decimal128 instead of doubles. Leave it on for money. |
+| `gg.schema.normalize` | Writes the upper-case Oracle column names as lower-case field names. |
+| `gg.classpath` | The driver directory from Step 4. |
+| `jvm.bootoptions` | Memory for the handler's JVM and the TLS trust store. A missing trust store shows up as `PKIX path building failed`. |
 
-The handler page spells the bulk write property both `bulkWrite` and `BulkWrite`; check the properties file the UI generates for your release and keep its spelling.
+Optionally, `gg.handler.mongodb.enableTransactions=true` writes each source transaction as a MongoDB multi-document transaction (MongoDB 4.0 or later). Without it, readers can briefly see part of a source transaction. Turn it on if they would act on that partial state, and expect lower throughput.
 
-`enableTransactions=true` makes the handler write each source transaction as a MongoDB multi-document transaction (MongoDB 4.0 or later). Without it, a bulk write is not atomic across documents, and a reader can see half of a source transaction for a moment. Turn it on if readers would act on that partial state; expect lower throughput.
+## Step 8: start it, in the right order
+
+**If the tables are empty**, start everything:
+
+```text
+-- on east
+START EXTRACT exte
+START DISTPATH dpm
+-- on daa
+START REPLICAT rmgo
+```
+
+**If the tables already hold data**, MongoDB needs a copy of that data first, and the ongoing replication has to pick up exactly where the copy ends. Every change must be in the copy or in the trail, never in both and never in neither. [Part 4](/blog/goldengate-initial-load-instantiation/) explains why. Here it matters even more, because the MongoDB handler ignores updates for missing documents instead of failing.
+
+Data Pump cannot write to MongoDB, so use GoldenGate's **initial load Extract**. It reads the tables as of one SCN and writes their rows to a trail as inserts. Oracle documents this as precise instantiation for Oracle sources and lists heterogeneous loads as a use case.
+
+1. **Start capture first.** Run `START EXTRACT exte` and `START DISTPATH dpm`, and leave `rmgo` stopped.
+2. **Pick the instantiation SCN.** Wait until transactions that were open before the Extract was registered have finished, then take the SCN. Oracle's procedure uses this query:
+
+   ```sql
+   SELECT MIN(scn) AS instantiation_scn
+     FROM (SELECT MIN(start_scn) AS scn FROM gv$transaction
+           UNION ALL
+           SELECT current_scn FROM gv$database);
+   ```
+
+   The SCN must be later than the Extract's registration SCN.
+3. **Run the initial load Extract** on `east`, reading the table as of that SCN:
+
+   ```text
+   ADD EXTRACT extinit SOURCEISTABLE
+   EDIT PARAMS extinit
+   ```
+
+   ```text
+   EXTRACT extinit
+   USERIDALIAS ggeast DOMAIN OracleGoldenGate
+   EXTFILE il MEGABYTES 2000 PURGE
+   TABLE shop.orders, SQLPREDICATE "AS OF SCN 1624963";
+   ```
+
+   ```text
+   START EXTRACT extinit
+   ```
+
+   Add a second distribution path that sends trail `il` to `daa`.
+4. **Apply it with a second Replicat**, `rmgoil`, that reads `il` and uses a copy of `rmgo.properties`. Let it finish, compare counts (Step 9), and stop it.
+5. **Start the ongoing Replicat at the SCN:**
+
+   ```text
+   START REPLICAT rmgo ATCSN 1624963
+   ```
+
+Oracle's procedure uses `ATCSN`, while Part 4's Data Pump method used `AFTERCSN`. The difference only matters for a transaction that committed at exactly that SCN. Against MongoDB, replaying its insert would stop Replicat with a duplicate key error, so test this boundary before you rely on it. Leave `HANDLECOLLISIONS` out, because it hides real errors along with the overlap.
+
+## Step 9: prove it works
+
+Run this on Oracle one statement at a time, and look at MongoDB after each commit:
+
+```sql
+INSERT INTO shop.orders (order_id, customer_id, status, amount, notes)
+  VALUES (1042, 77, 'NEW', 129.95, NULL);
+COMMIT;
+UPDATE shop.orders SET status = 'PAID' WHERE order_id = 1042;
+COMMIT;
+UPDATE shop.orders SET order_id = 1043 WHERE order_id = 1042;   -- primary key update
+COMMIT;
+DELETE FROM shop.orders WHERE order_id = 1043;
+COMMIT;
+```
+
+```javascript
+use shop
+db.orders.find({ order_id: { $in: [1042, 1043] } })
+db.orders.aggregate([
+  { $limit: 1 },
+  { $project: { id: { $type: "$_id" }, order_id: { $type: "$order_id" },
+                amount: { $type: "$amount" }, created_at: { $type: "$created_at" } } }
+])
+```
+
+The second query shows the BSON type of each field, which settles the type questions below for your release. Then ask GoldenGate what it did:
+
+```text
+STATS EXTRACT exte, TABLE shop.orders          -- on east
+STATS REPLICAT rmgo, TABLE pdbeast.shop.orders  -- on daa
+```
+
+If Extract counted the operations and Replicat did not, look at the distribution path and the Replicat report. If neither counted them, look at the Extract report and the supplemental logging. After an initial load, compare `SELECT COUNT(*) FROM shop.orders` with `db.orders.countDocuments()` at a quiet moment, and spot-check the newest rows field by field.
 
 ## How rows become documents
 
-One table maps to one collection, one row to one document. After the insert `INSERT INTO shop.orders VALUES (1042, 77, 'NEW', 129.95, SYSTIMESTAMP, NULL)` you can expect a document shaped like this:
+One table becomes one collection, and one row becomes one document. After the insert in Step 9 you can expect something like this:
 
 ```javascript
 {
@@ -168,15 +389,11 @@ One table maps to one collection, one row to one document. After the insert `INS
 }
 ```
 
-The shape is my expectation from the documentation, not captured output. The `_id` rule is documented, the type of each field is not, so check it (Step 7).
+That shape is my expectation from the documentation, not captured output. The `_id` rule is documented, but the type of each field is not, which is why Step 9 checks it.
 
-**Names.** MongoDB only has two-part names, database and collection. If you let the target default, the handler joins the source catalog and schema with an underscore, so `PDBEAST.SHOP.ORDERS` becomes database `pdbeast_shop`, collection `orders` (or the upper-case version). An explicit quoted target in the `MAP` statement, as above, avoids surprises. MongoDB names are case-sensitive, so `ORDERS` and `orders` are two collections.
+**`_id`.** The handler builds `_id` from the primary key values joined by colons, `value1:value2:value3` for a three-column key. MongoDB requires `_id` to be [unique and immutable](https://www.mongodb.com/docs/manual/core/document/#the-_id-field).
 
-**`_id`.** The handler builds `_id` from the primary key values joined by colons: `value1:value2:value3` for a three-column key. MongoDB requires `_id` to be [unique and immutable](https://www.mongodb.com/docs/manual/core/document/#the-_id-field). Consequences:
-
-- Applications that look documents up by `_id` must use the handler's format. Query by `order_id`, with its own index, if you can.
-- Every source row must be unique by its key. A table with no primary key and duplicate rows makes Replicat abend with a duplicate key error. Give such tables a key, or define one with `KEYCOLS` in the Extract.
-- A composite key whose values can contain a colon could, in principle, produce the same `_id` for two different rows (`'a:b','c'` and `'a','b:c'`). That is my inference from the documented format, so check your key data if it allows colons.
+**Names.** MongoDB has only two-part names, database and collection. Without an explicit target, the handler joins the source catalog and schema with an underscore, so `PDBEAST.SHOP.ORDERS` would land in a database called `pdbeast_shop`. The quoted target in the `MAP` statement avoids that. MongoDB names are case-sensitive, so `ORDERS` and `orders` are two different collections.
 
 **Operations.**
 
@@ -186,84 +403,33 @@ The shape is my expectation from the documentation, not captured output. The `_i
 | `UPDATE` | The matching document is updated. With `upsert=true`, a missing document is inserted. |
 | `UPDATE` of the primary key | A delete of the old `_id` and an insert of the new one. |
 | `DELETE` | The document with that `_id` is deleted. |
-| `TRUNCATE` | Not supported by the handler. Extract's default, `IGNORETRUNCATES`, does not capture them anyway, so the collection keeps its documents. |
-| DDL | Not propagated. A new column shows up as a new field in documents written after it; existing documents do not get it. A dropped column stays in old documents. |
+| `TRUNCATE` | Not supported. Extract's default, `IGNORETRUNCATES`, does not capture truncates anyway, so the collection keeps its documents. |
+| DDL | Not propagated. A new column shows up as a new field in documents written after it; older documents do not get it. A dropped column stays in older documents. |
 
-Plan for truncates explicitly. If a batch job on Oracle truncates a staging table every night, either keep that table out of replication or agree with the application team on who clears the collection.
+**Data types.** GG for DAA lists these BSON types for the handler: 32-bit and 64-bit integers, Double, Date, String, binary data, and Decimal128 when `enableDecimal128` is on. It does not publish a column-by-column Oracle mapping, so treat this table as what to expect, and then check it:
 
-## Step 4: the data type traps
-
-GG for DAA documents these BSON types for the handler: 32-bit and 64-bit integers, Double, Date, String, binary data, and Decimal128 when `enableDecimal128` is on. It does not publish a column-by-column Oracle mapping, and the [What's Supported](https://docs.oracle.com/en/database/goldengate/big-data/26/gadbd/overview-articles.html) section lists the limits that matter most:
-
-| Oracle | Expect in MongoDB | Trap |
+| Oracle | Expect in MongoDB | Watch for |
 |---|---|---|
-| `NUMBER(p,s)` with decimals | Decimal128 | With `enableDecimal128=false` it becomes a Double, and 0.1 + 0.2 stops being 0.3. |
+| `NUMBER(p,s)` with decimals | Decimal128 | With `enableDecimal128=false` it becomes a Double and loses exactness. |
 | `NUMBER` integers | Integer or Decimal128 | Check which. MongoDB compares numbers across types, but application code with typed models usually expects one. |
-| `DATE`, `TIMESTAMP` | Date | Millisecond precision only. `TIMESTAMP(6)` and `TIMESTAMP(9)` values are truncated to milliseconds. |
-| `TIMESTAMP WITH TIME ZONE` | Not supported | Convert to UTC on the source side (a virtual column, or a column the application writes) and replicate that. |
+| `DATE`, `TIMESTAMP` | Date | Millisecond precision only. |
+| `TIMESTAMP WITH TIME ZONE` | Not supported | Convert to UTC on the source side and replicate that. |
 | `VARCHAR2`, `CHAR` | String | `CHAR` padding comes along. |
-| `CLOB`, `BLOB`, `RAW` | String or binary data | Any row whose document would exceed 16 MiB cannot be replicated at all. |
+| `CLOB`, `BLOB`, `RAW` | String or binary data | A row whose document passes 16 MiB cannot be replicated. |
 
-Time zones deserve a test of their own. Oracle `DATE` and `TIMESTAMP` have no zone, BSON Date is UTC, and GoldenGate processes default to GMT unless the Replicat sets `SETENV (TZ=...)`. Insert a row with a known local time and confirm the instant MongoDB stores is the one you meant.
+## Monitoring
 
-One more limit from the same list is easy to miss: **missed updates and deletes are not detected; they are ignored.** With a database target, an update for a missing row abends Replicat with `ORA-01403` ([Part 8](/blog/goldengate-troubleshooting-replicat-errors/)), which at least tells you something is wrong. Here the update simply does nothing. That makes the initial load the place where correctness is won or lost.
-
-## Step 5: an initial load without gaps or duplicates
-
-[Part 4](/blog/goldengate-initial-load-instantiation/) used Data Pump. Data Pump cannot write to MongoDB, so use GoldenGate's own **initial load Extract**, which reads the tables and writes their rows to a trail as inserts. Oracle documents this as precise instantiation for Oracle sources and lists heterogeneous loads as a use case. The same MongoDB handler then applies those inserts.
-
-1. **Start CDC capture first.** Register and start `exte` (Step 2) and its distribution path. Do not start `rmgo` yet.
-2. **Pick the instantiation SCN.** Wait for transactions that were open before registration to finish, then take the SCN. Oracle's procedure checks open transactions with `gv$transaction` and uses this query when none are open:
-
-   ```sql
-   SELECT MIN(scn) AS instantiation_scn
-     FROM (SELECT MIN(start_scn) AS scn FROM gv$transaction
-           UNION ALL
-           SELECT current_scn FROM gv$database);
-   ```
-
-   The instantiation SCN must be later than the Extract's registration SCN.
-3. **Run the initial load Extract** on the Oracle deployment, reading the table as of that SCN:
-
-   ```text
-   ADD EXTRACT extinit SOURCEISTABLE
-   ```
-
-   ```text
-   EXTRACT extinit
-   USERIDALIAS ggeast DOMAIN OracleGoldenGate
-   EXTFILE il MEGABYTES 2000 PURGE
-   TABLE shop.orders, SQLPREDICATE "AS OF SCN 1624963";
-   ```
-
-   Send trail `il` to the GG for DAA deployment with a second distribution path.
-4. **Apply it with a second Replicat** (`rmgoil`) that uses the same properties as `rmgo` and reads `il`. Let it finish, check the counts (Step 7), and stop it.
-5. **Start the CDC Replicat at the SCN:**
-
-   ```text
-   START REPLICAT rmgo ATCSN 1624963
-   ```
-
-Oracle's procedure uses `ATCSN`, while Part 4's Data Pump method used `AFTERCSN` with `FLASHBACK_SCN`. The difference only matters if a transaction committed at exactly that SCN, and against MongoDB the symptom would be a duplicate key error on its insert. Test this boundary before you rely on it.
-
-Oracle's own MongoDB-to-Autonomous migration recipe runs the CDC Replicat with `HANDLECOLLISIONS` until it catches up. With an Oracle source you can avoid that, for the reasons Part 4 gives: `HANDLECOLLISIONS` hides real errors as well as overlap.
-
-If you change your mind about `upsert=true`, remember what it does with this source: an Oracle update carries the key and the changed columns, so an upsert against a missing document creates a document with only those fields. It looks like data and is wrong.
-
-## Step 6: monitoring
-
-The process commands from the series work against the GG for DAA deployment:
+The usual commands work against the `daa` deployment:
 
 ```text
 INFO REPLICAT rmgo, DETAIL
-STATS REPLICAT rmgo, TABLE pdbeast.shop.orders
 LAG REPLICAT rmgo
 VIEW REPORT rmgo
 ```
 
-The report file and the handler's log are where handler errors show up: connection failures, authentication, document size and duplicate keys.
+Handler errors (connection, authentication, document size, duplicate keys) show up in the report file and the handler's log.
 
-The heartbeat tables from [Part 7](/blog/goldengate-lag-heartbeat-monitoring/) need a target database table, so they do not carry over directly. A simple substitute is a probe row:
+The heartbeat tables from [Part 7](/blog/goldengate-lag-heartbeat-monitoring/) need a target database table, so they don't carry over. A probe row measures end-to-end lag instead:
 
 ```sql
 CREATE TABLE shop.gg_probe (id NUMBER PRIMARY KEY, ts TIMESTAMP);
@@ -274,7 +440,7 @@ UPDATE shop.gg_probe SET ts = SYSTIMESTAMP WHERE id = 1;
 COMMIT;
 ```
 
-Replicate it like any table, and measure end-to-end lag in MongoDB:
+Add `shop.gg_probe` to the Extract and to the Replicat `MAP`, then read the lag in MongoDB:
 
 ```javascript
 db.gg_probe.aggregate([
@@ -282,68 +448,70 @@ db.gg_probe.aggregate([
 ])
 ```
 
-Alert when it grows. Allow for the time zone handling from Step 4 when you read the number.
-
-## Step 7: prove it works
-
-Run these in a test environment before anything else, and keep the output.
-
-```sql
--- Oracle
-INSERT INTO shop.orders (order_id, customer_id, status, amount, notes)
-  VALUES (1042, 77, 'NEW', 129.95, NULL);
-COMMIT;
-UPDATE shop.orders SET status = 'PAID' WHERE order_id = 1042;
-COMMIT;
-UPDATE shop.orders SET order_id = 1043 WHERE order_id = 1042;   -- primary key update
-COMMIT;
-DELETE FROM shop.orders WHERE order_id = 1043;
-COMMIT;
-```
-
-After each commit, look at the collection:
-
-```javascript
-use shop
-db.orders.find({ order_id: { $in: [1042, 1043] } })
-db.orders.aggregate([
-  { $limit: 1 },
-  { $project: { id: { $type: "$_id" }, order_id: { $type: "$order_id" },
-                amount: { $type: "$amount" }, created_at: { $type: "$created_at" } } }
-])
-```
-
-The second query shows the BSON type of each field, which settles the mapping questions in Step 4 for your release. After the initial load, compare `SELECT COUNT(*) FROM shop.orders` with `db.orders.countDocuments()` at a quiet moment, and spot-check the newest rows field by field.
+Alert when it grows, and allow for the time zone caveat below when you read the number.
 
 ## Troubleshooting
 
 | Symptom | Likely cause |
 |---|---|
-| Replicat abends with a duplicate key error | A table without a unique key, a key collision in `_id`, or an initial load that overlaps CDC. |
+| Replicat abends with a duplicate key error | A table without a unique key, two keys that build the same `_id`, or an initial load that overlaps the ongoing replication. |
 | `ClassNotFoundException` at start | `gg.classpath` does not point at the driver, or the driver is too old for Decimal128. |
 | `PKIX path building failed` | The JVM does not trust the MongoDB certificate. Fix the trust store in `jvm.bootoptions`. |
+| Authentication failed | Wrong `authSource` or mechanism in the URI, or the user lacks `readWrite` on the target database. |
 | Abend on document size | A row larger than 16 MiB, usually a LOB. Exclude the column or store it elsewhere. |
 | `BulkWriteException` in the log | One operation in a batch failed. The handler's undo is best effort; if it fails, reconcile the collection by hand. |
-| Updates "missing" in MongoDB, no error | The documents were never there. Recheck the initial load. |
-| Fields in upper case | `gg.schema.normalize=lowercase` is missing. |
+| Updates missing in MongoDB, with no error | The documents were never there. Recheck the initial load. |
+| Extract counts the change, Replicat does not | The distribution path is stopped or failing, or the `MAP` does not match the table name. |
+| Field names in upper case | `gg.schema.normalize=lowercase` is missing. |
 
-## When to choose this, and when not to
+## Caveats
 
-**Choose GoldenGate with the MongoDB handler** when you already run GoldenGate on the Oracle side, you want committed changes in MongoDB with low lag, and a flat copy is fine: one table to one collection, one row to one document.
+Everything that can surprise you, in one place. Most come from Oracle's What's Supported list and the handler page. The ones marked *(inferred)* are my reading.
 
-**Look elsewhere when:**
+**Correctness**
 
-- **You want nested documents**, for example orders with their lines embedded. The handler does not join tables. You can replicate flat collections and build the nested shape inside MongoDB with an aggregation that writes to another collection, or stream through Kafka and reshape there.
+- **Missed updates and deletes are silently ignored.** An update for a document that is not there does nothing and raises no error. With an Oracle target you would get `ORA-01403` ([Part 8](/blog/goldengate-troubleshooting-replicat-errors/)); here you get nothing. The initial load must be exact.
+- **Every row needs a unique key.** A table with no primary key and duplicate rows makes Replicat abend with a duplicate key error. Give such tables a key, or define one with `KEYCOLS`.
+- **`_id` is the key values joined by colons.** Applications that look documents up by `_id` must use that format, so query by the original key column where you can. A composite key whose values can contain a colon could build the same `_id` for two rows, such as `'a:b','c'` and `'a','b:c'` *(inferred from the documented format)*.
+- **`upsert=true` can create partial documents.** An Oracle update carries the key and the changed columns, so an upsert against a missing document creates one with only those fields *(inferred)*.
+- **Bulk writes are not atomic across documents** unless `enableTransactions` is on, and the handler's undo after a failed batch is best effort.
+- **The `ATCSN` boundary** in the initial load needs a test, as Step 8 explains.
+
+**What is not replicated**
+
+- **No `TRUNCATE` and no DDL.** Decide who clears a collection when Oracle truncates a table, and expect old documents to keep dropped columns and lack new ones.
+- **No nested documents.** One row becomes one flat document. The handler does not join tables or embed child rows.
+- **One direction only.** Changes made in MongoDB do not flow back to Oracle in this setup, so treat the collections as read-only copies.
+
+**Data types and size**
+
+- **Dates stop at milliseconds.** `TIMESTAMP(6)` and `TIMESTAMP(9)` values are truncated.
+- **`TIMESTAMP WITH TIME ZONE` is not supported.**
+- **Time zones need a test.** Oracle `DATE` and `TIMESTAMP` carry no zone, BSON Date is UTC, and GoldenGate processes default to GMT unless the Replicat sets `SETENV (TZ=...)`. Insert a known local time and check the instant MongoDB stores.
+- **16 MiB per document.** Large LOBs can make a row impossible to replicate.
+- **No column-by-column type mapping is published**, so check the types in Step 9.
+
+**Platform and operations**
+
+- **Two products, two deployments, two licenses.** GG for DAA is separate from GoldenGate for Oracle.
+- **Sharded MongoDB collections are listed as untested.** Other clouds' MongoDB-compatible APIs are a separate question; check Oracle's certification matrix before assuming they behave the same.
+- **No parallel Replicat** for this target, only classic or coordinated. A coordinated Replicat must not send changes for the same documents down different threads.
+- **The documentation has small inconsistencies.** The bulk write property is spelled both `bulkWrite` and `BulkWrite`, and the driver versions differ between paragraphs. Keep the spelling the UI generates for your release.
+- **No heartbeat tables.** Use a probe row to measure lag.
+
+## When another tool fits better
+
+- **You want nested documents**, for example orders with their lines embedded. Replicate flat collections and build the nested shape inside MongoDB with an aggregation that writes to another collection, or stream through Kafka and reshape there.
 - **You want an open-source stack.** The [Debezium Oracle connector](https://debezium.io/documentation/reference/stable/connectors/oracle.html) captures changes into Kafka, and the [MongoDB Kafka sink connector's CDC handlers](https://www.mongodb.com/docs/kafka-connector/current/sink-connector/fundamentals/change-data-capture/) apply Debezium events to MongoDB. You run Kafka in exchange.
-- **It is a one-time copy with remodeling.** [MongoDB Relational Migrator](https://www.mongodb.com/docs/relational-migrator/jobs/sync-jobs/) maps relational tables to embedded documents. Its documentation now says it offers snapshot jobs only, with no continuous sync.
-- **The application only needs a MongoDB API over Oracle data.** Oracle Database's API for MongoDB lets MongoDB drivers talk to Oracle directly, with no second copy to keep in sync. The same handler can also write to that API when the target is Oracle JSON collections.
+- **It is a one-time copy with remodeling.** [MongoDB Relational Migrator](https://www.mongodb.com/docs/relational-migrator/jobs/sync-jobs/) maps relational tables to embedded documents. Its documentation says it offers snapshot jobs only, with no continuous sync.
+- **The application only needs a MongoDB API over Oracle data.** Oracle Database's API for MongoDB lets MongoDB drivers talk to Oracle directly, with no second copy to keep in sync.
 
 ## Summary
 
-- Extract runs on the Oracle deployment as in the series; GG for DAA runs the Replicat with the MongoDB handler, and a distribution path joins them.
-- `_id` is the primary key values joined by colons, so every row needs a unique key, and key updates become a delete plus an insert.
-- Truncate and DDL are not replicated, dates stop at milliseconds, zoned timestamps are not supported, and documents cap at 16 MiB.
-- Missed updates and deletes are silently ignored, so get the initial load exactly right: initial load Extract `AS OF SCN`, then CDC from that SCN, without `HANDLECOLLISIONS`.
-- Test a primary key update, the field types and the time zones before you trust it.
+- Extract runs on a GoldenGate for Oracle deployment, GG for DAA runs the Replicat with the MongoDB handler, and a distribution path joins them.
+- Prepare Oracle as for any GoldenGate source and log all columns if keys can change. Give MongoDB a replica set, a `readWrite` user and its indexes before the data arrives.
+- `_id` is the primary key values joined by colons, and key updates become a delete plus an insert.
+- Load existing data with an initial load Extract `AS OF SCN`, then start the ongoing Replicat at that SCN, without `HANDLECOLLISIONS`.
+- Read the caveats before production: missed updates are ignored, truncate and DDL are not replicated, dates stop at milliseconds and documents at 16 MiB.
 
-Sources: [MongoDB handler (GG for DAA 26)](https://docs.oracle.com/en/database/goldengate/big-data/26/gadbd/mongodb-handler.html) · [GG for DAA overview, What's Supported and Dependency Downloader](https://docs.oracle.com/en/database/goldengate/big-data/26/gadbd/overview-articles.html) · [Add Replicat (GG for DAA 26)](https://docs.oracle.com/en/database/goldengate/big-data/26/gadbd/add-replicat.html) · [Add a Replicat for MongoDB (OCI GoldenGate)](https://docs.oracle.com/en/cloud/paas/goldengate-service/ocigg/replicate/add-a-replicat-for-mongodb.html) · [Replicate from Autonomous AI Transaction Processing to OCI Streaming](https://docs.oracle.com/en/cloud/paas/goldengate-service/ocigg/quickstarts/replicate-data-from-atp-to-oci-streaming.html) · [Precise instantiation using initial load Extract](https://docs.oracle.com/en/database/goldengate/core/26/coredoc/instantiate-add-initial-load-extract-using-admin-client.html) · [COMPRESSUPDATES](https://docs.oracle.com/en/database/goldengate/core/26/reference/compressupdates-nocompressupdates.html) · [UPDATERECORDFORMAT](https://docs.oracle.com/en/database/goldengate/core/26/reference/updaterecordformat.html) · [GETTRUNCATES](https://docs.oracle.com/en/database/goldengate/core/26/reference/gettruncates-ignoretruncates.html) · [MongoDB documents and `_id`](https://www.mongodb.com/docs/manual/core/document/) · [MongoDB write concern](https://www.mongodb.com/docs/manual/reference/write-concern/)
+Sources: [MongoDB handler (GG for DAA 26)](https://docs.oracle.com/en/database/goldengate/big-data/26/gadbd/mongodb-handler.html) · [GG for DAA overview, What's Supported and Dependency Downloader](https://docs.oracle.com/en/database/goldengate/big-data/26/gadbd/overview-articles.html) · [Add Replicat (GG for DAA 26)](https://docs.oracle.com/en/database/goldengate/big-data/26/gadbd/add-replicat.html) · [Add a Replicat for MongoDB (OCI GoldenGate)](https://docs.oracle.com/en/cloud/paas/goldengate-service/ocigg/replicate/add-a-replicat-for-mongodb.html) · [Replicate from Autonomous AI Transaction Processing to OCI Streaming](https://docs.oracle.com/en/cloud/paas/goldengate-service/ocigg/quickstarts/replicate-data-from-atp-to-oci-streaming.html) · [Add a deployment with OGGCA](https://docs.oracle.com/en/database/goldengate/core/26/coredoc/deploy-add-deployment.html) · [Precise instantiation using initial load Extract](https://docs.oracle.com/en/database/goldengate/core/26/coredoc/instantiate-add-initial-load-extract-using-admin-client.html) · [COMPRESSUPDATES](https://docs.oracle.com/en/database/goldengate/core/26/reference/compressupdates-nocompressupdates.html) · [UPDATERECORDFORMAT](https://docs.oracle.com/en/database/goldengate/core/26/reference/updaterecordformat.html) · [GETTRUNCATES](https://docs.oracle.com/en/database/goldengate/core/26/reference/gettruncates-ignoretruncates.html) · [MongoDB documents and `_id`](https://www.mongodb.com/docs/manual/core/document/) · [MongoDB write concern](https://www.mongodb.com/docs/manual/reference/write-concern/)
