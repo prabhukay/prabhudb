@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-23",
+  "publishedAt": "2026-12-23T12:38:00Z",
+  "headline": "A quiet holiday-week edition: AlloyDB makes its cheaper proxy-model AI functions generally available, Databricks takes its Oracle CDC connector GA and upgrades ai_mask, and a new paper makes late-interaction retrieval refinement exact and batch-invariant.",
+  "items": [
+    {
+      "category": "vendors",
+      "title": "Optimized AI functions in AlloyDB for PostgreSQL are generally available",
+      "url": "https://docs.cloud.google.com/alloydb/docs/release-notes#December_21_2026",
+      "source": "Google Cloud AlloyDB release notes",
+      "summary": "AlloyDB's optimized AI functions, which train a small local proxy model so that most rows skip a remote LLM call, reached GA on December 21. Online training is now on by default, early queries wait up to 60 seconds for training before running locally, and a new parameter chooses between auto, random, stratified and uncertainty sampling.",
+      "why": "Pushing LLM-based filtering and classification into SQL only scales if per-row model calls get cheap, so knowing how the proxy is trained and when queries block matters before turning it on in production."
+    },
+    {
+      "category": "replication",
+      "title": "Oracle integrated change data capture (CDC) connector is now generally available",
+      "url": "https://docs.databricks.com/gcp/en/release-notes/product/2026/december#oracle-integrated-change-data-capture-cdc-connector-is-now-generally-available",
+      "source": "Databricks release notes",
+      "summary": "The Lakeflow Connect connector that reads Oracle changes through LogMiner and applies them to Unity Catalog tables in a single pipeline is GA as of December 22. It joins the managed ingestion connectors rather than requiring a separate replication tool in front of the lakehouse.",
+      "why": "Teams feeding Oracle operational data into analytics and AI pipelines now have one more supported CDC path to weigh against dedicated replication products."
+    },
+    {
+      "category": "vendors",
+      "title": "ai_mask now supports a version 2.0 signature (Beta)",
+      "url": "https://docs.databricks.com/gcp/en/release-notes/product/2026/december#ai_mask-now-supports-a-version-20-signature-beta",
+      "source": "Databricks release notes",
+      "summary": "A new opt-in version of the ai_mask SQL function takes a list of system-defined classifiers and redacts matching data using a detection model Databricks built for the purpose. Version 1.0 stays the default unless a query passes the version option.",
+      "why": "Masking sensitive values inside SQL before text reaches an LLM or agent is becoming a standard guardrail, and a purpose-built detector is easier to reason about than a general prompt."
+    },
+    {
+      "category": "vendors",
+      "title": "Amazon RDS for PostgreSQL announces new Extended Support minor versions for 13, 12 and 11",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-rds-postgresql-extended-support/",
+      "source": "AWS What's New",
+      "summary": "AWS shipped new Extended Support minor releases for PostgreSQL 13, 12 and 11 on RDS on December 22, continuing security and critical bug fixes for major versions past community end of life. Upgrades can go through Blue/Green deployments, in-place minor upgrades or snapshot restores.",
+      "why": "Fleets still carrying end-of-life Postgres majors need to schedule these patches while planning the paid exit to a supported major version."
+    },
+    {
+      "category": "agents",
+      "title": "Send Model Serving endpoint metrics to Datadog or New Relic",
+      "url": "https://docs.databricks.com/gcp/en/release-notes/product/2026/december#send-model-serving-endpoint-metrics-to-datadog-or-new-relic",
+      "source": "Databricks release notes",
+      "summary": "Databricks Model Serving endpoints can now export request counts and latency straight to Datadog or New Relic, with the vendor API key held in a Unity Catalog connection. The December 21 entry does not state a preview label.",
+      "why": "Model endpoints that back agents and in-database AI calls belong on the same dashboards and alerting as the databases they serve."
+    },
+    {
+      "category": "research",
+      "title": "Exact, Batch-Invariant and Fast Test-Time Query Optimization for Late-Interaction Retrieval",
+      "url": "https://arxiv.org/abs/2612.31005",
+      "source": "arXiv",
+      "summary": "ExactTTO refines query embeddings at search time against a frozen candidate pool for ColBERT-style retrievers, using tensor cores only to prune candidates and then recomputing scores exactly in FP32 so rankings never depend on batch size. The authors show that a TF32 shortcut reorders the top-100 for 81.6% of refined queries, while their executor stays bit-identical to the reference and runs 5.93 times faster than a prior FP32 scorer on an A100.",
+      "why": "Reproducible ranking under batching is a real operational requirement for RAG services that must audit or replay retrieval results."
+    }
+  ]
+}
