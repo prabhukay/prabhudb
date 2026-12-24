@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-24",
+  "publishedAt": "2026-12-24T12:40:00Z",
+  "headline": "A light Christmas Eve edition led by operations plumbing: Databricks takes its asynchronous AI Functions API GA and adds resumable Zerobus streams, while the Postgres ecosystem ships PostgreSQL 19-ready lock-wait analysis, a new Pgpool-II line and fresh Aurora minor versions.",
+  "items": [
+    {
+      "category": "vendors",
+      "title": "AI Functions Asynchronous API is now generally available",
+      "url": "https://docs.databricks.com/aws/en/release-notes/product/2026/december#ai-functions-asynchronous-api-is-now-generally-available",
+      "source": "Databricks release notes",
+      "summary": "Databricks made its asynchronous batch API for AI Functions generally available on December 22, letting outside applications submit large LLM-in-SQL jobs, including ai_decide calls, and collect results later. For work that already runs inside scheduled pipelines, the docs point instead to the AI Function tasks in Lakeflow Jobs, which remain in Beta.",
+      "why": "Running row-by-row model calls as submitted batches rather than blocking queries is how LLM functions get predictable cost and throughput on large tables."
+    },
+    {
+      "category": "replication",
+      "title": "Zerobus Ingest persistent streams are in Beta",
+      "url": "https://docs.databricks.com/aws/en/release-notes/product/2026/december#zerobus-ingest-persistent-streams-are-in-beta",
+      "source": "Databricks release notes",
+      "summary": "Zerobus Ingest, the direct-write path into Lakeflow Connect, gained persistent streams in Beta on December 23. A stream now keeps its position so a producer can pick up after a failure, with exactly-once delivery into the target tables.",
+      "why": "Exactly-once, resumable ingestion removes much of the dedupe and replay logic teams otherwise build around change and event feeds."
+    },
+    {
+      "category": "vendors",
+      "title": "pg_statviz 1.3: lock wait analysis for PostgreSQL 19",
+      "url": "https://www.postgresql.org/about/news/pg_statviz-13-lock-wait-analysis-for-postgresql-19-in-time-for-the-holidays-3497/",
+      "source": "PostgreSQL News",
+      "summary": "The pg_statviz extension, which snapshots cumulative statistics inside the database and charts them with a Python tool that can also generate AI-assisted reports, added a lock-wait module built on PostgreSQL 19's new pg_stat_lock view. It tracks waits longer than deadlock_timeout, total wait time and fast-path overflows per lock type, records more lock, I/O, WAL and replication slot settings, and upgrades with a plain ALTER EXTENSION and no restart.",
+      "why": "Lock contention is one of the hardest incidents to diagnose after the fact, and stored per-lock-type history is the raw material both humans and triage agents need."
+    },
+    {
+      "category": "vendors",
+      "title": "Pgpool-II 4.8.0 released",
+      "url": "https://www.postgresql.org/about/news/pgpool-ii-480-released-3503/",
+      "source": "PostgreSQL News",
+      "summary": "The first stable 4.8 release of the Postgres connection pooler and load balancer understands PostgreSQL 19 syntax, remembers recent table writes across sessions to keep reads consistent, can take replication lag from an external command and reloads SSL certificates without a restart. It also drops support for the old version 2 wire protocol, so very old clients need checking before an upgrade.",
+      "why": "Session-aware read routing and hot certificate reloads cut two common sources of stale reads and planned downtime in pooled Postgres fleets."
+    },
+    {
+      "category": "vendors",
+      "title": "Amazon Aurora PostgreSQL 18.7, 17.12, 16.16, 15.20 and 14.25",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-aurora-postgresql-18-7-17-12-16-16-15-20-14-25/",
+      "source": "AWS What's New",
+      "summary": "AWS shipped new Aurora PostgreSQL minor versions across five major lines on December 23, carrying community bug and security fixes. They can be applied in a maintenance window or picked up through automatic minor version upgrades.",
+      "why": "Fleet operators should line these up with their patch cadence, since security-fix minors across every supported major are exactly what automated upgrade policies are meant to absorb."
+    }
+  ]
+}
