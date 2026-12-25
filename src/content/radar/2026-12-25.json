@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-25",
+  "publishedAt": "2026-12-25T12:45:00Z",
+  "headline": "A short Christmas Day edition about guardrails for agents and patch hygiene: MongoDB's MCP server closes off risky write paths, a new benchmark finds that even passing cloud-ops agents often take unsafe steps, and AWS rolls out fresh SQL Server updates and wider direct-to-Iceberg ingestion.",
+  "items": [
+    {
+      "category": "agents",
+      "title": "MongoDB MCP Server v3.6.0",
+      "url": "https://github.com/mongodb-js/mongodb-mcp-server/releases/tag/v3.6.0",
+      "source": "GitHub (mongodb-js)",
+      "summary": "The December 23 release of MongoDB's Model Context Protocol server adds observability tools and Iceberg catalog support, and lets schema inference draw on a collection's validator descriptions. It also tightens what an agent can do by accident: explain now refuses pipelines containing $out or $merge, write stages are blocked in exported aggregations, update-many checks its update document, and exports are scoped to the client that created them, fixing a published security advisory.",
+      "why": "Agents with database access need the tool layer itself to refuse destructive or cross-tenant actions, and these are exactly the kinds of guardrails to look for in any database MCP server."
+    },
+    {
+      "category": "research",
+      "title": "CloudOpsBench: Evaluating AI Agents on Real-World Cloud Operations Tasks",
+      "url": "https://arxiv.org/abs/2612.35297",
+      "source": "arXiv",
+      "summary": "Researchers built a 45-task benchmark of cloud operations jobs run against a high-fidelity AWS emulator and graded each attempt on the final state, the safety of every action and the cost. Across ten models and six agent harnesses the best setup succeeded on 61% of attempts, most stayed under half, and nearly a fifth of the successful attempts still did something unsafe along the way.",
+      "why": "Scoring the path as well as the outcome is the right lens for autonomous provisioning, where a correct end state reached through an unsafe step is still an incident."
+    },
+    {
+      "category": "vendors",
+      "title": "Amazon RDS supports the latest Cumulative Update and GDR updates for Microsoft SQL Server",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-rds-supports-latest-cumulative-update-gdr-microsoft-sql-server/",
+      "source": "AWS What's New",
+      "summary": "On December 24 AWS made new engine builds available on RDS for SQL Server 2017, 2019, 2022 and 2025, covering the latest cumulative updates plus security GDR fixes, applied through the console, SDK or CLI. A matching set for RDS Custom for SQL Server arrived two days earlier.",
+      "why": "Security-fix builds across four major versions at once are a test of how well a fleet's automated patch pipeline handles mixed-version estates."
+    },
+    {
+      "category": "vendors",
+      "title": "Amazon S3 Tables direct row writes into Apache Iceberg expand to 9 more Regions",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-s3-tables-direct-streaming-ingestion-additional-regions/",
+      "source": "AWS What's New",
+      "summary": "The PutRows API, which lets applications stream JSON or Avro rows straight into Iceberg tables in S3 Tables while the service validates the schema, writes Parquet and compacts files, is now offered in nine more Regions across North America, Asia Pacific and Europe. Rows become queryable from engines such as Athena, Redshift, Spark and DuckDB within roughly a minute.",
+      "why": "Managed row-level ingestion into open tables removes a layer of streaming infrastructure that teams otherwise run to land operational data for analytics and AI."
+    }
+  ]
+}
