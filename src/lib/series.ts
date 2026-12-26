@@ -80,6 +80,22 @@ export const SERIES: Series[] = [
 			{ slug: 'oracle-materialized-views', blurb: 'Fast refresh, query rewrite and real-time materialized views.' },
 		],
 	},
+	{
+		id: 'postgres-performance',
+		title: 'PostgreSQL performance, from first look to schema design',
+		description:
+			"An eight-part series for developers and DBAs: a tuning method built on pg_stat_statements and wait events, reading EXPLAIN ANALYZE, planner statistics, when to index and when not to, VACUUM and autovacuum, schema design, the server settings that matter, and a closing checklist of dos and don'ts. Each part has SQL you can run, written for PostgreSQL 19 with notes for older releases.",
+		parts: [
+			{ slug: 'postgres-tuning-101', blurb: 'Running or waiting, pg_stat_statements, a top-down method and triage queries.' },
+			{ slug: 'postgres-sql-tuning-explain', blurb: 'Reading EXPLAIN ANALYZE, estimated versus actual rows, and the rewrites that fix plans.' },
+			{ slug: 'postgres-planner-statistics', blurb: 'pg_stats, ANALYZE, statistics targets and extended statistics for correlated columns.' },
+			{ slug: 'postgres-when-to-index', blurb: 'What an index costs, when it helps, partial, expression and covering indexes.' },
+			{ slug: 'postgres-vacuum-autovacuum', blurb: 'Dead rows, autovacuum thresholds, HOT updates, the xmin horizon and wraparound.' },
+			{ slug: 'postgres-design-for-performance', blurb: 'Types, keys, constraints, TOAST and when partitioning helps or hurts.' },
+			{ slug: 'postgres-memory-checkpoints-connections', blurb: 'Memory, checkpoints, connection pooling, timeouts and logging.' },
+			{ slug: 'postgres-dos-and-donts', blurb: 'The whole series as a checklist, and the first hour on a slow server.' },
+		],
+	},
 ];
 
 export function seriesFor(slug: string): { series: Series; index: number } | undefined {
