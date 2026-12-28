@@ -96,6 +96,24 @@ export const SERIES: Series[] = [
 			{ slug: 'postgres-dos-and-donts', blurb: 'The whole series as a checklist, and the first hour on a slow server.' },
 		],
 	},
+	{
+		id: 'production-db-troubleshooting',
+		title: 'Production DB troubleshooting: Oracle',
+		description:
+			'A ten-part runbook series for the incidents that take production Oracle databases down: a hung single instance, one hung RAC instance, a whole RAC database hung, lock chains and deadlocks, a stuck archiver, memory errors, ORA-01555 and ORA-01652, runaway CPU, running out of sessions, and ORA-00600. Each part starts from the symptom and gives the commands to find the cause and the safest way out.',
+		parts: [
+			{ slug: 'oracle-database-hang-hanganalyze', blurb: 'Preliminary connections, HANGANALYZE, wait chains and the final blocker.' },
+			{ slug: 'oracle-rac-instance-hang', blurb: 'GV$ views, LMS, Blocker Resolver, eviction and draining one instance.' },
+			{ slug: 'oracle-rac-database-hang', blurb: 'Every instance stuck at once: recovery area, ASM, interconnect or a global lock.' },
+			{ slug: 'oracle-lock-contention-deadlocks', blurb: 'TX and TM enqueues, the locked row, unindexed foreign keys and ORA-00060.' },
+			{ slug: 'oracle-archiver-stuck-recovery-area-full', blurb: 'ORA-00257, freeing space with RMAN, restore points and standby lag.' },
+			{ slug: 'oracle-ora-04031-04036-memory-errors', blurb: 'Shared pool exhaustion, literal SQL and sessions past the PGA limit.' },
+			{ slug: 'oracle-ora-01555-ora-01652-undo-temp', blurb: 'Snapshot too old with V$UNDOSTAT, and who is filling TEMP.' },
+			{ slug: 'oracle-runaway-session-high-cpu', blurb: 'From an OS process ID to the SQL, the plan change and CANCEL SQL.' },
+			{ slug: 'oracle-sessions-processes-exhausted', blurb: 'ORA-00020, connection storms, pool sizing and listener rate limits.' },
+			{ slug: 'oracle-ora-00600-incidents-adrci', blurb: 'Impact first, then ADRCI, corruption checks and a package for Support.' },
+		],
+	},
 ];
 
 export function seriesFor(slug: string): { series: Series; index: number } | undefined {

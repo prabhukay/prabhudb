@@ -44,6 +44,7 @@ export const TOPICS = [
 	{ group: 'Languages & tools', tag: 'goldengate', label: 'Oracle GoldenGate', blurb: 'Follow changes from capture to apply, measure lag and plan a cutover.' },
 	{ group: 'Database operations', tag: 'backup-recovery', label: 'Backup & recovery', blurb: 'Restore a copy and reconcile it against a transaction the application acknowledged.' },
 	{ group: 'Database operations', tag: 'sql-tuning', label: 'SQL tuning', blurb: 'Check query semantics, test an index and measure what the optimizer actually does.' },
+	{ group: 'Database operations', tag: 'troubleshooting', label: 'Production troubleshooting', blurb: 'Find the blocker in a hung database, free a stuck archiver and read an ORA-00600.' },
 	{ group: 'Database operations', tag: 'observability', label: 'Observability', blurb: 'Set seasonal alert thresholds and measure replication lag with heartbeats.' },
 	{ group: 'Database operations', tag: 'dataops', label: 'DataOps', blurb: 'Check what arrived after an initial load, a schema change or a restore.' },
 	{ group: 'Database operations', tag: 'cloud', label: 'Cloud & migration', blurb: 'Move a live database, plan the cutover and keep a path back.' },
