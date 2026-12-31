@@ -1,7 +1,7 @@
 ---
 title: 'How an AI agent deleted a company''s database in 9 seconds, and the guardrails that would have stopped it'
 description: 'An AI coding agent in Cursor deleted a startup''s production database and its backups with one API call. What went wrong, why the prompt was never the safety boundary, and the credential, backup and approval guardrails that would have stopped it.'
-pubDate: 2027-01-05
+pubDate: 2026-12-31
 tags: ['ai-agents', 'backup-recovery', 'data-integrity']
 draft: false
 ---
