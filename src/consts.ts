@@ -6,7 +6,7 @@ export const SITE = {
 	shortName: 'PrabhuDB',
 	tagline: 'Field notes on database engineering',
 	description:
-		'Prabhu Krishnaswamy writes about Oracle, PostgreSQL and MongoDB, with field notes on replication, Python, AI, backup and recovery, and a digest covering ETL.',
+		'Prabhu Krishnaswamy writes about Oracle, PostgreSQL, MySQL, MongoDB, DynamoDB, Redshift and CockroachDB, with field notes on replication, Python, AI, backup and recovery, and a digest covering ETL.',
 	author: 'Prabhu Krishnaswamy',
 	locale: 'en_US',
 };
@@ -37,7 +37,11 @@ export const ANALYTICS = {
 export const TOPICS = [
 	{ group: 'Database engines', tag: 'oracle', label: 'Oracle Database', blurb: 'Supplemental logging, Data Pump and the SCN that ties a copy to a redo stream.' },
 	{ group: 'Database engines', tag: 'postgres', label: 'PostgreSQL', blurb: 'Read a query plan, test a proposed index and search runbooks with pgvector.' },
+	{ group: 'Database engines', tag: 'mysql', label: 'MySQL', blurb: 'Read InnoDB from the inside, tune with EXPLAIN ANALYZE and run GTID replication.' },
 	{ group: 'Database engines', tag: 'mongodb', label: 'MongoDB', blurb: 'Build aggregation pipelines with PyMongo and retrieve runbooks with vector search.' },
+	{ group: 'Database engines', tag: 'dynamodb', label: 'Amazon DynamoDB', blurb: 'Model access patterns, size capacity, find hot keys and write safely with conditions.' },
+	{ group: 'Database engines', tag: 'redshift', label: 'Amazon Redshift', blurb: 'Choose distribution and sort keys, load with COPY and tune warehouse queries.' },
+	{ group: 'Database engines', tag: 'cockroachdb', label: 'CockroachDB', blurb: 'Ranges and Raft, keys without hotspots, retry loops and multi-region tables.' },
 	{ group: 'Database engines', tag: 'sqlite', label: 'SQLite', blurb: 'Restore a snapshot on your laptop or use the SQLite authorizer to restrict a SQL tool.' },
 	{ group: 'Languages & tools', tag: 'python', label: 'Python', blurb: 'Database drivers, connection pools and tests you can run with a scripted model.' },
 	{ group: 'Languages & tools', tag: 'ai-agents', label: 'AI for database operations', blurb: 'Limit what an agent can execute, check its answers and send risky changes for approval.' },
