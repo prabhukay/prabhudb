@@ -1,7 +1,7 @@
 ---
 title: 'The database outages that taught us the most'
 description: 'Six public database incidents, from GitLab''s 2017 data loss to Snowflake''s 13-hour outage in 2025: what happened, the root cause in plain words, the lesson, and what you can check on Monday.'
-pubDate: 2027-01-19
+pubDate: 2026-12-31
 tags: ['troubleshooting', 'backup-recovery', 'observability']
 draft: false
 ---

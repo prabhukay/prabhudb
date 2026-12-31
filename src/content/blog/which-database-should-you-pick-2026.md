@@ -1,7 +1,7 @@
 ---
 title: 'Which database should you pick? A plain guide for 2026'
 description: 'A workload-first guide to choosing a database in 2026: PostgreSQL and MySQL for general relational work, Oracle and SQL Server in the enterprise, MongoDB for documents, DynamoDB for key-value at scale, CockroachDB for distributed SQL, Snowflake, Redshift, BigQuery and Databricks for analytics, SQLite and DuckDB for local work, and Redis as a cache. With a decision table and the questions to ask first.'
-pubDate: 2027-01-26
+pubDate: 2026-12-31
 tags: ['cloud', 'postgres', 'mysql', 'mongodb', 'dynamodb']
 draft: false
 ---

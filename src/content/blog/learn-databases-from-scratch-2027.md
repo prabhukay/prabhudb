@@ -1,7 +1,7 @@
 ---
 title: 'How I''d learn databases from scratch in 2027'
 description: 'A New Year roadmap in nine stages, from your first SELECT to vector search and AI agents. For each stage: what to learn, one small project, and how you know you are done. Free tools and official learning material only.'
-pubDate: 2027-01-08
+pubDate: 2026-12-31
 tags: ['postgres', 'python', 'sql-tuning']
 draft: false
 ---

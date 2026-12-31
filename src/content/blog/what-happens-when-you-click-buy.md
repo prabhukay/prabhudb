@@ -1,7 +1,7 @@
 ---
 title: 'What happens inside a database when you click ''Buy'''
 description: 'Follow one online order through a PostgreSQL database: the connection pool, the transaction, a row lock on the last item in stock, the write-ahead log that makes COMMIT survive a crash, replicas, caches, and what happens when the payment fails or two people want the same thing.'
-pubDate: 2027-01-15
+pubDate: 2026-12-31
 tags: ['postgres', 'data-integrity', 'replication']
 draft: false
 ---

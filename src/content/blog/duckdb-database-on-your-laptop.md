@@ -1,7 +1,7 @@
 ---
 title: 'DuckDB: the database on your laptop that''s changing small-data analytics'
 description: 'What DuckDB is, why analysts and Python users reach for it, how to query CSV, Parquet and S3 files with plain SQL, how it works with pandas and Polars, and when a warehouse, SQLite or PostgreSQL is still the better choice.'
-pubDate: 2027-01-22
+pubDate: 2026-12-31
 tags: ['python', 'sql-tuning', 'sqlite']
 draft: false
 ---
