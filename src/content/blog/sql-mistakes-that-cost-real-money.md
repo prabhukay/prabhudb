@@ -1,7 +1,7 @@
 ---
 title: 'SQL mistakes that cost real money'
 description: 'Nine everyday database habits that quietly raise a cloud bill: N+1 queries from ORMs, SELECT * on pay-per-scan warehouses, missing indexes, functions on indexed columns, OFFSET pagination, unbounded queries, unpooled connections, idle dev clusters and cross-region traffic. What each looks like, why it costs money, and the fix.'
-pubDate: 2027-02-02
+pubDate: 2026-12-31
 tags: ['sql-tuning', 'cloud']
 draft: false
 ---

@@ -1,7 +1,7 @@
 ---
 title: 'Oracle AI Database 26ai for people who don''t run Oracle'
 description: 'A plain-language tour of Oracle AI Database 26ai for developers and architects who live in PostgreSQL, MySQL or MongoDB: what the release is, what AI Vector Search, Select AI and JSON Relational Duality actually do, short SQL for each, how to try it for free, and what the skeptics say.'
-pubDate: 2027-01-29
+pubDate: 2026-12-31
 tags: ['oracle', 'ai-agents', 'autonomous-db']
 draft: false
 ---

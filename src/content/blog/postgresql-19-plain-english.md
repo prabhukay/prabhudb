@@ -1,7 +1,7 @@
 ---
 title: 'PostgreSQL 19 in plain English: the changes worth knowing'
 description: 'What PostgreSQL 19 changes for the people who build on it and run it: REPACK for bloat without downtime, plan advice to pin a good query plan, WAIT FOR LSN for read-your-writes on replicas, logical replication without a restart, sequence replication, smarter autovacuum, self-sizing I/O workers and faster foreign keys. Plus the upgrade notes that can bite.'
-pubDate: 2027-01-12
+pubDate: 2026-12-31
 tags: ['postgres']
 draft: false
 ---

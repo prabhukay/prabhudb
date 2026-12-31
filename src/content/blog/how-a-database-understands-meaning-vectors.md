@@ -1,7 +1,7 @@
 ---
 title: 'How a database ''understands'' meaning: vectors and RAG without the math'
 description: 'A plain-language guide to embeddings, similarity search, HNSW and IVF indexes, and retrieval-augmented generation: how a database finds text by meaning instead of keywords, where vectors are stored today, and the mistakes that make AI answers worse.'
-pubDate: 2027-02-05
+pubDate: 2026-12-31
 tags: ['ai-agents', 'postgres', 'mongodb']
 draft: false
 ---
