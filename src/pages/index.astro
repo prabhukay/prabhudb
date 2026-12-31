@@ -12,7 +12,7 @@ const [posts, digests] = await Promise.all([getPosts(), getDigests()]);
 const byId = new Map(posts.map((post) => [post.id, post]));
 const publishedTags = new Set(posts.flatMap((post) => post.data.tags));
 const publishedTopics = TOPICS.filter((topic) => publishedTags.has(topic.tag));
-const featuredTags = ['oracle', 'goldengate', 'postgres', 'mongodb', 'sqlite'];
+const featuredTags = ['oracle', 'goldengate', 'postgres', 'mysql', 'mongodb', 'dynamodb', 'redshift', 'cockroachdb', 'sqlite'];
 const featuredTopics = featuredTags.flatMap((tag) => publishedTopics.filter((topic) => topic.tag === tag));
 const subjects = publishedTopics.filter((topic) => !featuredTags.includes(topic.tag));
 const etlPath = latestEtlPath(digests);
