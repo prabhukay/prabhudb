@@ -97,6 +97,22 @@ export const SERIES: Series[] = [
 		],
 	},
 	{
+		id: 'amazon-emr',
+		title: 'Amazon EMR, from first cluster to production',
+		description:
+			'An eight-part series for DBAs and data engineers on Amazon EMR: how EMR works and its two release trains (emr-7.x and the Spark-only emr-spark-8.x), a first cluster on EC2, EMR Serverless, pulling Oracle, PostgreSQL and MySQL tables into S3 with Spark JDBC, Iceberg tables kept current with MERGE INTO, Spark tuning, cost control with Spot and managed scaling, and troubleshooting. Each part has the commands and code to run, written for emr-spark-8.2.0 with notes for emr-7.x.',
+		parts: [
+			{ slug: 'emr-how-it-works', blurb: 'EC2, Serverless or EKS, the 7.x and 8.x release trains, nodes, S3 and billing.' },
+			{ slug: 'emr-first-cluster-ec2', blurb: 'Default roles, create-cluster, a PySpark step, its logs and auto-termination.' },
+			{ slug: 'emr-serverless-spark-jobs', blurb: 'Applications, job runs, runtime roles, capacity limits and scaling profiles.' },
+			{ slug: 'emr-spark-jdbc-database-extract', blurb: 'Partitioned JDBC reads, what the source database sees, and a consistent SCN cut.' },
+			{ slug: 'emr-iceberg-cdc-merge', blurb: 'Glue catalog tables, MERGE INTO for change data, time travel and maintenance.' },
+			{ slug: 'emr-spark-performance-tuning', blurb: 'The Spark UI, executor memory, AQE, broadcast joins, file layout and committers.' },
+			{ slug: 'emr-cost-scaling-spot', blurb: 'Idle clusters, instance fleets, Spot, managed scaling, Graviton and Serverless limits.' },
+			{ slug: 'emr-troubleshooting', blurb: 'Failed steps, logs, YARN memory kills, S3 503s and the alarms to set.' },
+		],
+	},
+	{
 		id: 'production-db-troubleshooting',
 		title: 'Production DB troubleshooting: Oracle',
 		description:
