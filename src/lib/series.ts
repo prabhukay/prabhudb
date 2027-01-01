@@ -130,6 +130,58 @@ export const SERIES: Series[] = [
 			{ slug: 'oracle-ora-00600-incidents-adrci', blurb: 'Impact first, then ADRCI, corruption checks and a package for Support.' },
 		],
 	},
+	{
+		id: 'mysql-hands-on',
+		title: 'MySQL for DBAs: InnoDB internals to replication',
+		description:
+			'A five-part hands-on series for MySQL 8.4: how InnoDB stores and changes rows, finding slow queries with statement digests and EXPLAIN ANALYZE, indexing InnoDB tables, locks and deadlocks, and GTID replication. Every example was run on a real MySQL server, with the output shown.',
+		parts: [
+			{ slug: 'mysql-innodb-how-it-works', blurb: 'Clustered index, buffer pool, redo, undo, MVCC and the doublewrite buffer.' },
+			{ slug: 'mysql-explain-analyze-query-tuning', blurb: 'Statement digests, the sys schema, the slow log and EXPLAIN ANALYZE.' },
+			{ slug: 'mysql-indexing-innodb', blurb: 'Covering indexes, column order, invisible indexes, histograms and online DDL.' },
+			{ slug: 'mysql-locking-deadlocks', blurb: 'Record, gap and next-key locks, metadata locks and the deadlock report.' },
+			{ slug: 'mysql-replication-gtid', blurb: 'GTID setup, replica monitoring, lag, parallel apply and safe recovery.' },
+		],
+	},
+	{
+		id: 'dynamodb-hands-on',
+		title: 'Amazon DynamoDB for database engineers',
+		description:
+			'A five-part series for relational DBAs and developers: keys and access patterns, secondary indexes and single-table design, capacity and hot partitions, conditional writes and transactions, and Streams, TTL, backups and global tables. Every Python example runs with boto3.',
+		parts: [
+			{ slug: 'dynamodb-data-modeling-keys', blurb: 'Partition and sort keys, item collections, Query versus Scan, access patterns first.' },
+			{ slug: 'dynamodb-single-table-design-gsi', blurb: 'GSIs, LSIs, projections, sparse and overloaded indexes.' },
+			{ slug: 'dynamodb-capacity-throttling-hot-partitions', blurb: 'Capacity arithmetic, throttling, retries and finding hot keys.' },
+			{ slug: 'dynamodb-transactions-conditional-writes', blurb: 'Optimistic locking, atomic counters, transactions and idempotency tokens.' },
+			{ slug: 'dynamodb-streams-ttl-backup', blurb: 'Change data with Streams, TTL expiry, point-in-time recovery and global tables.' },
+		],
+	},
+	{
+		id: 'redshift-hands-on',
+		title: 'Amazon Redshift for DBAs',
+		description:
+			'A five-part series for OLTP DBAs running a Redshift warehouse on RA3 or Serverless: the architecture and what differs from PostgreSQL, distribution and sort keys, loading with COPY and MERGE, query tuning and workload management, and routine maintenance. Each part has the SQL to run.',
+		parts: [
+			{ slug: 'redshift-architecture-for-dbas', blurb: 'Leader and compute nodes, slices, columnar blocks, zone maps and encodings.' },
+			{ slug: 'redshift-distribution-sort-keys', blurb: 'Distribution styles, join-friendly keys, skew and sort keys.' },
+			{ slug: 'redshift-loading-copy-unload', blurb: 'COPY from S3, load errors, staging tables with MERGE, and UNLOAD to Parquet.' },
+			{ slug: 'redshift-query-tuning-explain', blurb: 'Redistribution steps in EXPLAIN, SYS views, WLM and concurrency scaling.' },
+			{ slug: 'redshift-maintenance-vacuum-analyze-mvs', blurb: 'VACUUM, ANALYZE, materialized views, snapshots and a weekly health check.' },
+		],
+	},
+	{
+		id: 'cockroachdb-hands-on',
+		title: 'CockroachDB for DBAs: distributed SQL in practice',
+		description:
+			'A five-part series for PostgreSQL and Oracle DBAs: how ranges, Raft and leaseholders store your data, primary keys that avoid hotspots, transactions and the 40001 retry loop, multi-region tables and survival goals, and troubleshooting performance with EXPLAIN ANALYZE and contention data.',
+		parts: [
+			{ slug: 'cockroachdb-architecture-ranges-raft', blurb: 'Layers, ranges, replicas, Raft, leaseholders and what a node failure does.' },
+			{ slug: 'cockroachdb-schema-primary-keys-hotspots', blurb: 'Sequential keys, UUIDs, hash-sharded indexes and STORING columns.' },
+			{ slug: 'cockroachdb-transactions-retries', blurb: 'SERIALIZABLE and READ COMMITTED, retry errors and a working retry loop.' },
+			{ slug: 'cockroachdb-multi-region', blurb: 'Regions, survival goals, and REGIONAL BY TABLE, REGIONAL BY ROW and GLOBAL tables.' },
+			{ slug: 'cockroachdb-performance-troubleshooting', blurb: 'EXPLAIN ANALYZE, statement statistics, contention events and index recommendations.' },
+		],
+	},
 ];
 
 export function seriesFor(slug: string): { series: Series; index: number } | undefined {
