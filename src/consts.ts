@@ -46,6 +46,7 @@ export const TOPICS = [
 	{ group: 'Languages & tools', tag: 'python', label: 'Python', blurb: 'Database drivers, connection pools and tests you can run with a scripted model.' },
 	{ group: 'Languages & tools', tag: 'ai-agents', label: 'AI for database operations', blurb: 'Limit what an agent can execute, check its answers and send risky changes for approval.' },
 	{ group: 'Languages & tools', tag: 'goldengate', label: 'Oracle GoldenGate', blurb: 'Follow changes from capture to apply, measure lag and plan a cutover.' },
+	{ group: 'Languages & tools', tag: 'emr', label: 'Amazon EMR', blurb: 'Run Spark on EMR or EMR Serverless, land database tables in Iceberg and keep the bill in check.' },
 	{ group: 'Database operations', tag: 'backup-recovery', label: 'Backup & recovery', blurb: 'Restore a copy and reconcile it against a transaction the application acknowledged.' },
 	{ group: 'Database operations', tag: 'sql-tuning', label: 'SQL tuning', blurb: 'Check query semantics, test an index and measure what the optimizer actually does.' },
 	{ group: 'Database operations', tag: 'troubleshooting', label: 'Production troubleshooting', blurb: 'Find the blocker in a hung database, free a stuck archiver and read an ORA-00600.' },
