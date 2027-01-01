@@ -1,0 +1,31 @@
+{
+  "date": "2027-01-01",
+  "publishedAt": "2027-01-01T12:55:00Z",
+  "headline": "A short New Year's Day edition from a quiet holiday week: AWS makes re-keying a database a blue/green switchover instead of a restore, Google adds request tagging to Firestore for usage attribution, and a new study finds that LLM agents improve text-to-SQL models only when they adapt their plans to results.",
+  "items": [
+    {
+      "category": "vendors",
+      "title": "Amazon RDS Blue/Green Deployments now support changing database encryption with minimal downtime",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-rds-blue-green-encryption-changes/",
+      "source": "AWS What's New",
+      "summary": "Since December 29 the green side of an RDS Blue/Green Deployment can use a different KMS key from the blue side, so an unencrypted database can be encrypted, or an encrypted one moved to a new key, while replication keeps the two in sync until a short switchover. It covers Aurora MySQL and PostgreSQL plus RDS for MySQL, PostgreSQL and MariaDB in all Regions, replacing the old snapshot-and-restore route with its long outage.",
+      "why": "Key rotation and encryption remediation across a fleet become a scriptable, low-downtime operation rather than a planned outage per database."
+    },
+    {
+      "category": "vendors",
+      "title": "Request tags available for Firestore in Datastore mode and Firestore with MongoDB compatibility",
+      "url": "https://docs.cloud.google.com/release-notes",
+      "source": "Google Cloud release notes",
+      "summary": "In a December 29 preview, applications can attach their own tags to requests sent to Firestore in Datastore mode or to Firestore with MongoDB compatibility. The tags then show up in the usage insights dashboard, so traffic and cost can be broken down by caller, feature or tenant.",
+      "why": "Tagging requests at the source is the simplest way to tell which service, job or agent is driving load on a shared database."
+    },
+    {
+      "category": "research",
+      "title": "AutoResearch-SQL: Evaluating LLM Agents for Text-to-SQL Model Improvement",
+      "url": "https://arxiv.org/abs/2612.41495",
+      "source": "arXiv",
+      "summary": "This holiday-week paper gives six LLM research agents a fixed 384 GPU-hour budget to improve a Gemma 4 12B text-to-SQL model, judged by execution accuracy on BIRD-dev, and also rates plans proposed by 13 LLMs. Plans that looked best on paper produced models worse than their baselines when followed rigidly, while every agent that revised its plan from intermediate results beat its baseline, with one lifting accuracy from 65.25% to 69.10% over three rounds.",
+      "why": "It is a useful reminder that agents working on data systems need tight feedback loops from real measurements, not just a persuasive plan."
+    }
+  ]
+}
